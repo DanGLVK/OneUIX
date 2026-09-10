@@ -25,4 +25,5 @@ object Package {
     const val WATCH_MANAGER = "com.samsung.android.app.watchmanager"
     const val WEATHER = "com.sec.android.daemonapp"
     const val VIDEO = "com.samsung.android.video"
+    const val AIRVIEW_DICTIONARY = "com.samsung.android.service.airviewdictionary"
 }

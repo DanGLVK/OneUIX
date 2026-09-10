@@ -33,4 +33,4 @@ object PreferenceSerializer : Serializer<Preference> {
     override val defaultValue: Preference = Preference()
 }
 
-val Context.dataStore by dataStore("whatever", PreferenceSerializer)
+val Context.dataStore by dataStore("preference.json", PreferenceSerializer)

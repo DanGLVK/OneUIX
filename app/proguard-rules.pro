@@ -23,6 +23,15 @@
     <init>();
 }
 
+# Keep all Power Menu Action implementations and their methods
+# These are called by Samsung SystemUI via the ActionViewModel interface
+-keep class * implements com.samsung.android.globalactions.presentation.viewmodel.ActionViewModel {
+    *;
+}
+
+# Preserve names of Samsung classes used in hooks and casts
+-keepnames class com.samsung.android.globalactions.** { *; }
+
 -keep class androidx.datastore.DataStoreFile {
     public static java.io.File dataStoreFile(android.content.Context, java.lang.String);
 }

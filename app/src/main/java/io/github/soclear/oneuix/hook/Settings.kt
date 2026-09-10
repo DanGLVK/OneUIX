@@ -9,7 +9,7 @@ import android.widget.TextView
 import de.robv.android.xposed.XC_MethodHook
 import de.robv.android.xposed.XC_MethodReplacement.returnConstant
 import de.robv.android.xposed.XposedBridge
-import de.robv.android.xposed.XposedBridge.hookMethod
+import de.robv.android.xposed.XposedHelpers
 import de.robv.android.xposed.XposedHelpers.findAndHookMethod
 import de.robv.android.xposed.XposedHelpers.findMethodExactIfExists
 import de.robv.android.xposed.XposedHelpers.getObjectField
@@ -48,7 +48,7 @@ object Settings {
                 loadPackageParam.classLoader,
                 "setAppLabelAndIcon",
                 PackageInfo::class.java,
-                $$"com.android.settingslib.applications.ApplicationsState$AppEntry",
+                "com.android.settingslib.applications.ApplicationsState\$AppEntry",
                 callback
             )
         } catch (t: Throwable) {
@@ -123,7 +123,7 @@ object Settings {
                 "supportOutdoorMode",
                 Context::class.java
             )?.let {
-                hookMethod(it, returnConstant(true))
+                XposedBridge.hookMethod(it, returnConstant(true))
             }
         } catch (t: Throwable) {
             XposedBridge.log(t)
@@ -176,7 +176,7 @@ object Settings {
         )
 
         findAndHookMethod(
-            "com.samsung.android.settings.autopoweronoff.AutoPowerOnOffSettings$2",
+            "com.samsung.android.settings.autopoweronoff.AutoPowerOnOffSettings\$2",
             loadPackageParam.classLoader,
             "resetSettings",
             Context::class.java,
@@ -198,7 +198,7 @@ object Settings {
     }
 
     fun spoofPhoneStatusAsOfficial(loadPackageParam: LoadPackageParam) {
-        if (loadPackageParam.processName != Package.SETTINGS) return
+        if (loadPackageParam.packageName != Package.SETTINGS) return
         try {
             findAndHookMethod(
                 "com.samsung.android.settings.deviceinfo.SecDeviceInfoUtils",

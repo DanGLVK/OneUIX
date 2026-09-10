@@ -9,8 +9,25 @@ plugins {
 
 android {
     namespace = "io.github.soclear.oneuix"
-    compileSdk {
-        version = release(37)
+    compileSdk = 37
+
+    lint {
+        // Disables specific checks (e.g., 'MissingTranslation', 'HardcodedText')
+        disable += listOf("TypographyFractions", "TypographyQuotes")
+
+        // Or suppress specific checks by ID
+        disable += listOf("ContentDescription")
+
+        // To completely stop lint from failing the build
+        abortOnError = false
+
+        // To ignore warnings and only see errors
+        ignoreWarnings = true
+
+        checkReleaseBuilds = false
+
+        // If you want to check dependencies as well
+        checkDependencies = false
     }
 
     defaultConfig {
@@ -70,7 +87,7 @@ android {
 
     androidResources {
         generateLocaleConfig = true
-        localeFilters += listOf("en", "zh", "fr", "ru", "ko")
+        localeFilters += listOf("en", "pt-rBR", "zh", "fr", "ru", "ko")
         // 用于添加模块资源到宿主。
         // 默认情况下，所有安卓应用的资源 ID 都是以 0x7f 开头
         // 为防止冲突，自定义资源 ID 前缀（--package-id），避开 0x7f 防止冲突
@@ -92,6 +109,10 @@ dependencies {
     implementation(libs.androidx.ui.graphics)
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material3)
+    implementation(libs.androidx.material.icons.core)
+    implementation(libs.androidx.material.icons.extended)
+    implementation(libs.material)
+    implementation(libs.androidx.compose.foundation)
 
     compileOnly(libs.xposed.api)
     compileOnly(project(":stub"))

@@ -9,6 +9,7 @@ import de.robv.android.xposed.XC_MethodHook
 import de.robv.android.xposed.XposedBridge
 import de.robv.android.xposed.XposedBridge.hookAllConstructors
 import de.robv.android.xposed.XposedBridge.hookAllMethods
+import de.robv.android.xposed.XposedHelpers.findAndHookMethod
 import de.robv.android.xposed.XposedHelpers.findClass
 import de.robv.android.xposed.XposedHelpers.findFieldIfExists
 import de.robv.android.xposed.callbacks.XC_LoadPackage.LoadPackageParam
@@ -82,7 +83,7 @@ internal object HideBatteryIconHook {
         try {
             hookAllMethods(
                 findClass(
-                    $$"com.android.systemui.battery.BatteryMeterViewController$3",
+                    "com.android.systemui.battery.BatteryMeterViewController\$3",
                     loadPackageParam.classLoader
                 ),
                 "onBatteryLevelChanged",
@@ -92,12 +93,12 @@ internal object HideBatteryIconHook {
         }
 
         try {
-            hookAllMethods(
-                findClass(
-                    "com.android.systemui.battery.BatteryMeterView",
-                    loadPackageParam.classLoader
-                ),
+            findAndHookMethod(
+                "com.android.systemui.battery.BatteryMeterView",
+                loadPackageParam.classLoader,
                 "updateColors",
+                Int::class.javaPrimitiveType,
+                Int::class.javaPrimitiveType,
                 object : XC_MethodHook() {
                     override fun afterHookedMethod(param: MethodHookParam) {
                         val batteryMeterView = resolveBatteryMeterView(param.thisObject) ?: return
@@ -158,7 +159,7 @@ internal object HideBatteryIconHook {
 
     private fun resolveBatteryMeterView(instance: Any): Any? {
         if (instance is View) return instance
-        val controller = readFieldValue(instance, listOf($$"this$0")) ?: return null
+        val controller = readFieldValue(instance, listOf("this\$0")) ?: return null
         return readFieldValue(controller, listOf("mView"))
     }
 

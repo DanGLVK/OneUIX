@@ -1,5 +1,6 @@
 package io.github.soclear.oneuix.hook.util
 
+import android.annotation.SuppressLint
 import de.robv.android.xposed.XSharedPreferences
 import io.github.soclear.oneuix.BuildConfig
 import io.github.soclear.oneuix.data.IgnoreUnknownKeysJson
@@ -7,18 +8,49 @@ import io.github.soclear.oneuix.data.Preference
 import java.io.File
 
 object PreferenceProvider {
-    val preference: Preference? = try {
-        IgnoreUnknownKeysJson.decodeFromString<Preference>(getPreferenceFile().readText())
-    } catch (_: Throwable) {
-        // 如果一个用户启用模块后，没有点过任何偏好设置
-        // 那么调用 getPreferenceFile().readText() 会 FileNotFoundException
-        // 导致 preference 为空，于是不会有任何 hook 生效
-        // 意料之外，情理之中
-        null
-    }
+    private const val PREFERENCE_FILE_NAME = "preference.json"
+    private const val DISCOVERY_FILE_NAME = "discovery.json"
+
+    val preference: Preference?
+        get() = try {
+            val file = getPreferenceFile()
+            if (file.exists()) {
+                IgnoreUnknownKeysJson.decodeFromString<Preference>(file.readText())
+            } else null
+        } catch (_: Throwable) {
+            null
+        }
 
     fun getPreferenceFile(): File {
-        val path = XSharedPreferences(BuildConfig.APPLICATION_ID).file.parent
-        return File(path, Preference.FILE_NAME)
+        return getFile(PREFERENCE_FILE_NAME)
+    }
+
+    fun getDiscoveryFile(): File {
+        return getFile(DISCOVERY_FILE_NAME)
+    }
+
+    private fun getFile(fileName: String): File {
+        val prefs = XSharedPreferences(BuildConfig.APPLICATION_ID)
+        val path = if (prefs.file != null) {
+            prefs.file.parentFile
+        } else {
+            val user0Path = File("/data/user/0/${BuildConfig.APPLICATION_ID}/shared_prefs")
+            if (user0Path.exists()) user0Path else File("/data/data/${BuildConfig.APPLICATION_ID}/shared_prefs")
+        }
+        val file = File(path, fileName)
+
+        if (!file.exists() && path != null) {
+            try {
+                if (!path.exists()) path.mkdirs()
+                file.writeText("{}")
+                @SuppressLint("SetWorldReadable")
+                file.setReadable(true, false)
+                @SuppressLint("SetWorldWritable")
+                file.setWritable(true, false)
+            } catch (_: Throwable) {
+            }
+        }
+
+        return file
     }
 }

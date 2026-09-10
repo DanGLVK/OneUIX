@@ -1,10 +1,8 @@
 package io.github.soclear.oneuix.hook
 
 import de.robv.android.xposed.IXposedHookZygoteInit
-import de.robv.android.xposed.IXposedHookInitPackageResources
 import de.robv.android.xposed.IXposedHookLoadPackage
 import de.robv.android.xposed.IXposedHookZygoteInit.StartupParam
-import de.robv.android.xposed.callbacks.XC_InitPackageResources.InitPackageResourcesParam
 import de.robv.android.xposed.callbacks.XC_LoadPackage.LoadPackageParam
 import io.github.soclear.oneuix.BuildConfig
 import io.github.soclear.oneuix.data.Package
@@ -14,7 +12,8 @@ import io.github.soclear.oneuix.hook.util.PreferenceProvider
 import io.github.soclear.oneuix.hook.util.addAssetPath
 
 
-class Main : IXposedHookLoadPackage, IXposedHookInitPackageResources, IXposedHookZygoteInit {
+@Suppress("unused")
+class Main : IXposedHookLoadPackage, IXposedHookZygoteInit {
     override fun initZygote(startupParam: StartupParam) {
         modulePath = startupParam.modulePath
     }
@@ -57,6 +56,16 @@ class Main : IXposedHookLoadPackage, IXposedHookInitPackageResources, IXposedHoo
 
                 if (preference.android.disableScreenWakeOnPowerUnplugged) {
                     Android.disableScreenWakeOnPowerUnplugged(lpparam)
+                }
+
+                if (preference.systemUI.other.hideCutoutInReversePortrait) {
+                    SystemUI.hideCutoutInReversePortrait(lpparam)
+                }
+            }
+
+            Package.AIRVIEW_DICTIONARY -> {
+                if (preference.other.useSPenGoogleTranslate) {
+                    SPen.switchTranslateSource(lpparam, useGoogle = true)
                 }
             }
 
@@ -175,6 +184,10 @@ class Main : IXposedHookLoadPackage, IXposedHookInitPackageResources, IXposedHoo
                     Android.setBlockableNotificationChannel()
                 }
 
+                if (preference.android.supportAppJumpBlock) {
+                    CoreRune.supportAppJumpBlock(lpparam)
+                }
+
                 if (preference.settings.showForcePeakRefreshRatePreference) {
                     Settings.showForcePeakRefreshRatePreference(lpparam)
                 }
@@ -199,20 +212,16 @@ class Main : IXposedHookLoadPackage, IXposedHookInitPackageResources, IXposedHoo
                     Settings.supportAnyFont(lpparam)
                 }
 
-                if (preference.android.supportAppJumpBlock) {
-                    CoreRune.supportAppJumpBlock(lpparam)
-                }
-
-                if (preference.systemUI.statusBar.supportRealTimeNetworkSpeed) {
-                    Network.supportRealTimeNetworkSpeed(lpparam)
-                }
-
                 if (preference.settings.supportAutoPowerOnOff) {
                     Settings.supportAutoPowerOnOff(lpparam)
                 }
 
                 if (preference.settings.spoofPhoneStatusAsOfficial) {
                     Settings.spoofPhoneStatusAsOfficial(lpparam)
+                }
+
+                if (preference.systemUI.statusBar.supportRealTimeNetworkSpeed) {
+                    Network.supportRealTimeNetworkSpeed(lpparam)
                 }
             }
 
@@ -234,12 +243,78 @@ class Main : IXposedHookLoadPackage, IXposedHookInitPackageResources, IXposedHoo
                 }
             }
 
+            Package.WATCH_MANAGER -> {
+                if (preference.other.bypassWatchPairingRegionCheck ||
+                    preference.other.watchPairingConnectionMode != WatchPairing.MODE_NONE
+                ) {
+                    WatchPairing.init(
+                        lpparam = lpparam,
+                        bypassRegionCheck = preference.other.bypassWatchPairingRegionCheck,
+                        connectionMode = preference.other.watchPairingConnectionMode,
+                        supplementChinaWearOsGms = preference.other.supplementChinaWearOsGms
+                    )
+                }
+            }
+
             Package.SYSTEMUI -> {
+                SystemUI.hookFloatingFeatures(lpparam)
                 if (preference.android.setBlockableNotificationChannel) {
                     Android.setBlockableNotificationChannel()
                 }
                 if (preference.systemUI.other.autoExpandNotifications) {
                     SystemUI.autoExpandNotifications(lpparam)
+                }
+
+                if (preference.systemUI.statusBar.hideBatteryIcon) {
+                    HideBatteryIconHook.apply(lpparam)
+                }
+
+                if (preference.systemUI.statusBar.hideBatteryPercentageSign) {
+                    SystemUI.hideBatteryPercentageSign(lpparam)
+                }
+
+                if (preference.systemUI.statusBar.showBluetoothConnectedIcon) {
+                    SystemUI.showBluetoothConnectedIcon(lpparam)
+                }
+
+                if (preference.systemUI.statusBar.addBatteryLevelText) {
+                    SystemUI.addBatteryLevelText(
+                        lpparam,
+                        preference.systemUI.statusBar.hideBatteryLevelTextPercentageSign,
+                        preference.systemUI.statusBar.hideBatteryLevelTextChargingIcon
+                    )
+                }
+
+                if (preference.systemUI.other.customPowerMenu) {
+                    addAssetPath(modulePath)
+                    PowerMenu.hookPowerMenuActions(lpparam, preference.systemUI.other.powerMenuActions)
+                }
+
+                run {
+                    val widthScale = if (preference.systemUI.statusBar.setBatteryIconWidthScale) {
+                        preference.systemUI.statusBar.batteryIconWidthScale
+                    } else null
+                    val heightScale = if (preference.systemUI.statusBar.setBatteryIconHeightScale) {
+                        preference.systemUI.statusBar.batteryIconHeightScale
+                    } else null
+                    SystemUI.setBatteryIconScale(lpparam, widthScale, heightScale)
+                }
+
+                if (preference.systemUI.statusBar.doubleTapStatusBarToSleep) {
+                    SystemUI.doubleTapStatusBarToSleep(lpparam)
+                }
+
+                if (preference.systemUI.statusBar.hideLockscreenStatusBar) {
+                    SystemUI.hideLockscreenStatusBar(lpparam)
+                }
+
+                if (preference.systemUI.statusBar.hideSecureFolderStatusBarIcon) {
+                    SystemUI.hideSecureFolderStatusBarIcon(lpparam)
+                }
+
+                if (preference.systemUI.statusBar.modifyStatusBarMaxNotificationIcons) {
+                    val max = preference.systemUI.statusBar.statusBarMaxNotificationIcons
+                    SystemUI.setStatusBarMaxNotificationIcons(lpparam, max)
                 }
 
                 run {
@@ -254,34 +329,9 @@ class Main : IXposedHookLoadPackage, IXposedHookInitPackageResources, IXposedHoo
                     SystemUI.setStatusBarPaddingDp(lpparam, leftPaddingDp, rightPaddingDp)
                 }
 
-                run {
-                    val widthScale = if (preference.systemUI.statusBar.setBatteryIconWidthScale) {
-                        preference.systemUI.statusBar.batteryIconWidthScale
-                    } else null
-                    val heightScale = if (preference.systemUI.statusBar.setBatteryIconHeightScale) {
-                        preference.systemUI.statusBar.batteryIconHeightScale
-                    } else null
-                    SystemUI.setBatteryIconScale(lpparam, widthScale, heightScale)
-                }
-
-                if (preference.systemUI.statusBar.hideBatteryIcon) {
-                    HideBatteryIconHook.apply(lpparam)
-                }
-
-                if (preference.systemUI.statusBar.addBatteryLevelText) {
-                    SystemUI.addBatteryLevelText(
-                        lpparam,
-                        preference.systemUI.statusBar.hideBatteryLevelTextPercentageSign,
-                        preference.systemUI.statusBar.hideBatteryLevelTextChargingIcon,
-                    )
-                }
-
-                if (preference.systemUI.statusBar.supportRealTimeNetworkSpeed) {
-                    Network.supportRealTimeNetworkSpeed(lpparam)
-                }
-
-                if (preference.systemUI.statusBar.showSeparateUpDownNetworkSpeeds) {
-                    Network.showSeparateUpDownNetworkSpeeds(lpparam)
+                if (preference.systemUI.statusBar.setCustomCarrierName) {
+                    SystemUI.setCustomCarrierName(lpparam, preference.systemUI.statusBar.customCarrierName)
+                    SystemUI.hookQSCarrierText(lpparam, preference.systemUI.statusBar.customCarrierName)
                 }
 
                 if (preference.systemUI.statusBar.setStatusBarClockFormat) {
@@ -289,12 +339,16 @@ class Main : IXposedHookLoadPackage, IXposedHookInitPackageResources, IXposedHoo
                     SystemUI.setStatusBarClockFormat(lpparam, format)
                 }
 
-                if (preference.systemUI.statusBar.updateStatusBarClockEverySecond) {
-                    SystemUI.updateStatusBarClockEverySecond(lpparam)
+                if (preference.systemUI.statusBar.showSeparateUpDownNetworkSpeeds) {
+                    Network.showSeparateUpDownNetworkSpeeds(lpparam)
                 }
 
-                if (preference.systemUI.statusBar.hideSecureFolderStatusBarIcon) {
-                    SystemUI.hideSecureFolderStatusBarIcon(lpparam)
+                if (preference.systemUI.statusBar.supportRealTimeNetworkSpeed) {
+                    Network.supportRealTimeNetworkSpeed(lpparam)
+                }
+
+                if (preference.systemUI.statusBar.updateStatusBarClockEverySecond) {
+                    SystemUI.updateStatusBarClockEverySecond(lpparam)
                 }
 
                 if (preference.systemUI.statusBar.restoreBluetoothStatusBarIcon) {
@@ -308,32 +362,28 @@ class Main : IXposedHookLoadPackage, IXposedHookInitPackageResources, IXposedHoo
                     )
                 }
 
-                if (preference.systemUI.statusBar.doubleTapStatusBarToSleep) {
-                    SystemUI.doubleTapStatusBarToSleep(lpparam)
+                if (preference.systemUI.qs.addBrightnessProgressToQsBar) {
+                    SystemUI.addBrightnessProgressToQsBar(lpparam)
                 }
 
-                if (preference.systemUI.statusBar.modifyStatusBarMaxNotificationIcons) {
-                    val max = preference.systemUI.statusBar.statusBarMaxNotificationIcons
-                    SystemUI.setStatusBarMaxNotificationIcons(lpparam, max)
+                if (preference.systemUI.qs.addVolumeProgressToQsBar) {
+                    SystemUI.addVolumeProgressToQsBar(lpparam)
                 }
 
-                if (preference.systemUI.statusBar.setCustomCarrierName) {
-                    SystemUI.setCustomCarrierName(lpparam, preference.systemUI.statusBar.customCarrierName)
+                if (preference.systemUI.qs.alwaysExpandQsTileChunk) {
+                    SystemUI.alwaysExpandQsTileChunk(lpparam)
                 }
 
-                if (preference.systemUI.statusBar.hideLockscreenStatusBar) {
-                    SystemUI.hideLockscreenStatusBar(lpparam)
+                if (preference.systemUI.qs.alwaysShowTimeDateOnQs) {
+                    SystemUI.alwaysShowTimeDateOnQs(lpparam)
                 }
 
-                if (preference.settings.supportOutdoorMode) {
-                    SystemUI.supportOutdoorMode(lpparam)
+                if (preference.systemUI.qs.disableDeviceControlUiOverride) {
+                    SystemUI.disableDeviceControlUiOverride(lpparam)
                 }
 
-                run {
-                    val monospaced = preference.systemUI.qs.setQsClockMonospaced
-                    val modifyTextSize = preference.systemUI.qs.modifyQSClockTextSize
-                    val textSize = preference.systemUI.qs.qsClockTextSize
-                    SystemUI.setQsClockStyle(lpparam, monospaced, modifyTextSize, textSize)
+                if (preference.systemUI.qs.enableExtraBrightnessOutdoorMode) {
+                    SystemUI.enableExtraBrightnessOutdoorMode(lpparam)
                 }
 
                 if (preference.systemUI.qs.hideDeviceControlQsTile) {
@@ -344,8 +394,8 @@ class Main : IXposedHookLoadPackage, IXposedHookInitPackageResources, IXposedHoo
                     SystemUI.hideSmartViewQsTile(lpparam)
                 }
 
-                if (preference.systemUI.qs.turnOn5gQsTile) {
-                    Network.turnOn5gQsTile(lpparam)
+                if (preference.systemUI.qs.hideQsLabels) {
+                    SystemUI.hideQsLabels(lpparam)
                 }
 
                 run {
@@ -370,24 +420,19 @@ class Main : IXposedHookLoadPackage, IXposedHookInitPackageResources, IXposedHoo
                     SystemUI.hideQsBar(lpparam, qsBarSet)
                 }
 
-                if (preference.systemUI.qs.alwaysExpandQsTileChunk) {
-                    SystemUI.alwaysExpandQsTileChunk(lpparam)
-                }
-
-                if (preference.systemUI.qs.alwaysShowTimeDateOnQs) {
-                    SystemUI.alwaysShowTimeDateOnQs(lpparam)
-                }
-
-                if (preference.systemUI.qs.addBrightnessProgressToQsBar) {
-                    SystemUI.addBrightnessProgressToQsBar(lpparam)
-                }
-
-                if (preference.systemUI.qs.addVolumeProgressToQsBar) {
-                    SystemUI.addVolumeProgressToQsBar(lpparam)
-                }
-
                 if (preference.systemUI.qs.showTraditionalChineseDateOnQS) {
                     SystemUI.showTraditionalChineseDateOnQS(lpparam)
+                }
+
+                run {
+                    val monospaced = preference.systemUI.qs.setQsClockMonospaced
+                    val modifyTextSize = preference.systemUI.qs.modifyQSClockTextSize
+                    val textSize = preference.systemUI.qs.qsClockTextSize
+                    SystemUI.setQsClockStyle(lpparam, monospaced, modifyTextSize, textSize)
+                }
+
+                if (preference.systemUI.qs.turnOn5gQsTile) {
+                    Network.turnOn5gQsTile(lpparam)
                 }
 
                 if (preference.systemUI.aod.hideAODStatusBar) {
@@ -398,28 +443,57 @@ class Main : IXposedHookLoadPackage, IXposedHookInitPackageResources, IXposedHoo
                     SystemUI.aodLockSupportLunar(lpparam)
                 }
 
+                if (preference.systemUI.musicWaves.customizeMusicWaves) {
+                    val numWaves = preference.systemUI.musicWaves.numWaves
+                    val cycleCount = preference.systemUI.musicWaves.cycleCount
+                    val phaseShift = preference.systemUI.musicWaves.phaseShift
+                    val stepX = preference.systemUI.musicWaves.stepX
+                    SystemUI.setMusicWaves(lpparam, numWaves, cycleCount, phaseShift, stepX)
+                }
+
+                if (preference.systemUI.other.disableMediaPlayerMarquee) {
+                    SystemUI.disableMediaPlayerMarquee(lpparam)
+                }
+
+                if (preference.systemUI.other.disableNotificationShadows) {
+                    SystemUI.disableNotificationShadows(lpparam)
+                }
+
+                if (preference.systemUI.other.disableProgressBarOutline) {
+                    SystemUI.disableProgressBarOutline(lpparam)
+                }
+
                 if (preference.systemUI.other.disableScreenshotCaptureSound) {
                     SystemUI.disableScreenshotCaptureSound(lpparam)
                 }
+
+                if (preference.systemUI.aod.disableLockscreenWidgetBlur) {
+                    SystemUI.disableLockscreenWidgetBlur(lpparam)
+                }
+
+                if (preference.systemUI.other.enableNotificationExpansionAnimation) {
+                    SystemUI.enableNotificationExpansionAnimation(lpparam)
+                }
+
+                if (preference.systemUI.other.enable5BarSignalStrength) {
+                    SystemUI.enable5BarSignalStrength(lpparam)
+                }
+
                 if (preference.systemUI.other.disableNotificationGrouping) {
                     SystemUI.disableNotificationGrouping(lpparam)
                 }
+
                 if (preference.systemUI.other.hideOngoingActivityMedia) {
-                    SystemUI.hideOngoingActivityMedia(
-                        lpparam,
-                        preference.systemUI.other.hideOngoingActivityMediaPackages
-                            .split(",")
-                            .map { it.trim() }
-                            .filter { it.isNotEmpty() }
-                            .toSet()
-                    )
+                    val packages = preference.systemUI.other.hideOngoingActivityMediaPackages
+                        .split(",")
+                        .map { it.trim() }
+                        .filter { it.isNotEmpty() }
+                        .toSet()
+                    SystemUI.hideOngoingActivityMedia(lpparam, packages)
                 }
-                if (preference.systemUI.other.customPowerMenu) {
-                    addAssetPath(modulePath)
-                    PowerMenu.hookPowerMenuActions(
-                        lpparam,
-                        preference.systemUI.other.powerMenuActions,
-                    )
+
+                if (preference.systemUI.other.useBreezyWeather) {
+                    SystemUI.useBreezyWeather(lpparam)
                 }
             }
 
@@ -442,46 +516,17 @@ class Main : IXposedHookLoadPackage, IXposedHookInitPackageResources, IXposedHoo
                 }
             }
 
-            Package.WEATHER -> {
-                if (preference.other.setWeatherProviderCN) {
-                    Weather.setProviderCN(lpparam)
-                }
-            }
-
             Package.VIDEO -> {
                 if (preference.other.showMorePlaybackSpeeds) {
                     Video.showMorePlaybackSpeeds(lpparam)
                 }
             }
 
-            Package.WATCH_MANAGER -> {
-                if (preference.other.bypassWatchPairingRegionCheck ||
-                    preference.other.watchPairingConnectionMode != WatchPairing.MODE_NONE
-                ) {
-                    WatchPairing.init(
-                        lpparam = lpparam,
-                        bypassRegionCheck = preference.other.bypassWatchPairingRegionCheck,
-                        connectionMode = preference.other.watchPairingConnectionMode,
-                        supplementChinaWearOsGms = preference.other.supplementChinaWearOsGms
-                    )
+            Package.WEATHER -> {
+                if (preference.other.setWeatherProviderCN) {
+                    Weather.setProviderCN(lpparam)
                 }
             }
-
-            "com.samsung.android.service.airviewdictionary" -> {
-                if (preference.other.useSPenGoogleTranslate) {
-                    SPen.switchTranslateSource(lpparam, useGoogle = true)
-                }
-            }
-        }
-    }
-
-    override fun handleInitPackageResources(resparam: InitPackageResourcesParam) {
-        if (resparam.packageName != Package.SYSTEMUI) {
-            return
-        }
-        val preference = PreferenceProvider.preference ?: return
-        if (preference.systemUI.statusBar.hideBatteryPercentageSign) {
-            SystemUI.hideBatteryPercentageSign(resparam)
         }
     }
 

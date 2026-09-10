@@ -10,6 +10,7 @@ import de.robv.android.xposed.XposedHelpers.findAndHookMethod
 import de.robv.android.xposed.XposedHelpers.findClass
 import de.robv.android.xposed.XposedHelpers.findClassIfExists
 import de.robv.android.xposed.XposedHelpers.setBooleanField
+import de.robv.android.xposed.XposedHelpers.setStaticBooleanField
 import de.robv.android.xposed.XposedHelpers.setStaticIntField
 import de.robv.android.xposed.callbacks.XC_LoadPackage.LoadPackageParam
 import io.github.soclear.oneuix.data.Package
@@ -114,27 +115,61 @@ object Android {
     }
 
     // 移除充电器时禁止亮屏
-    // PowerManagerService.updateIsPoweredLocked 在插拔充电器时会调用 wakePowerGroupLocked 点亮屏幕，
-    // 唤醒理由字符串为 "android.server.power:PLUGGED:" + mIsPowered。
-    // 拔出充电器时 mIsPowered 为 false，拦截该次唤醒即可（插入仍正常亮屏）。
+    // 包含两种方案的组合：
+    // 1. 拦截 wakePowerGroupLocked：针对拔出充电器或无线充电断开时的唤醒理由进行拦截。
+    // 2. 修改系统标志（三星专用）：禁用 SEC_FEATURE_WAKEUP_WHEN_PLUG_CHANGED 和 mWakeUpWhenPluggedOrUnpluggedConfig。
     fun disableScreenWakeOnPowerUnplugged(loadPackageParam: LoadPackageParam) {
         if (loadPackageParam.packageName != Package.ANDROID) return
         try {
+            val pmsClass = findClass(
+                "com.android.server.power.PowerManagerService",
+                loadPackageParam.classLoader
+            )
+
+            // 方案 1：拦截具体的唤醒调用
             hookAllMethods(
-                findClass(
-                    "com.android.server.power.PowerManagerService",
-                    loadPackageParam.classLoader
-                ),
+                pmsClass,
                 "wakePowerGroupLocked",
                 object : XC_MethodHook() {
                     override fun beforeHookedMethod(param: MethodHookParam) {
                         val details = param.args.getOrNull(3) as? String ?: return
-                        if (details == "android.server.power:PLUGGED:false") {
+
+                        // 拦截拔出充电器 (PLUGGED:false)
+                        if (details.contains("PLUGGED") && (details.endsWith("false") || details.endsWith("0"))) {
                             param.result = null
+                            return
+                        }
+
+                        // 拦截无线充电断开
+                        if (details == "android.server.power:POWER") {
+                            if (isCallerWirelessChargerDetector()) {
+                                param.result = null
+                            }
+                        }
+                    }
+
+                    private fun isCallerWirelessChargerDetector(): Boolean {
+                        return Thread.currentThread().stackTrace.any {
+                            it.className.contains("WirelessChargerMotionDetector")
                         }
                     }
                 }
             )
+
+            // 方案 2：修改底层配置标志（三星专用）
+            val utilClass = findClassIfExists(
+                "com.android.server.power.PowerManagerUtil",
+                loadPackageParam.classLoader
+            )
+            if (utilClass != null) {
+                setStaticBooleanField(utilClass, "SEC_FEATURE_WAKEUP_WHEN_PLUG_CHANGED", false)
+            }
+
+            findAndHookMethod(pmsClass, "readConfigurationLocked", object : XC_MethodHook() {
+                override fun afterHookedMethod(param: MethodHookParam) {
+                    setBooleanField(param.thisObject, "mWakeUpWhenPluggedOrUnpluggedConfig", false)
+                }
+            })
         } catch (t: Throwable) {
             XposedBridge.log(t)
         }

@@ -19,20 +19,16 @@ object WatchPairing {
         supplementChinaWearOsGms: Boolean,
     ) {
         if (lpparam.packageName != Package.WATCH_MANAGER) return
-
         XposedBridge.log("OneUIX: WatchPairing init: bypassRegionCheck=$bypassRegionCheck, connectionMode=$connectionMode")
-
         if (bypassRegionCheck) {
             bypassRegionCheck(lpparam)
             disableCscCheck(lpparam)
             bypassPairingProblemCheck(lpparam)
             spoofCscValue(lpparam)
         }
-
         if (connectionMode != MODE_NONE) {
             spoofChinaEdition(lpparam, connectionMode)
         }
-
         if (connectionMode == MODE_WEAROS_CN && supplementChinaWearOsGms) {
             supplementChinaWearOsGms(lpparam)
         }
@@ -98,10 +94,9 @@ object WatchPairing {
     private fun bypassPairingProblemCheck(lpparam: LoadPackageParam) {
         try {
             val problemClass = XposedHelpers.findClass(
-                $$"com.samsung.android.app.watchmanager.setupwizard.pairing.PairingProblemChecker$Problem",
+                "com.samsung.android.app.watchmanager.setupwizard.pairing.PairingProblemChecker\$Problem",
                 lpparam.classLoader
             )
-
             XposedHelpers.findAndHookMethod(
                 "com.samsung.android.app.watchmanager.setupwizard.pairing.PairingProblemChecker",
                 lpparam.classLoader,

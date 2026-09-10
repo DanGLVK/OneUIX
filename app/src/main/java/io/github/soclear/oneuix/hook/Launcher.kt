@@ -64,13 +64,33 @@ object Launcher {
                     memoryTextView = TextView(activity).apply {
                         setTextColor(Color.WHITE)
                         typeface = Typeface.MONOSPACE
-                        setShadowLayer(5f, 0f, 0f, Color.BLACK)
+                        textSize = 13f // Slightly larger
+
+                        // Add a dark semi-transparent background pill
+                        background = android.graphics.drawable.GradientDrawable().apply {
+                            setColor(Color.parseColor("#99000000")) // 60% Black
+                            cornerRadius = 24f // Rounded edges
+                        }
+                        // Add padding inside the pill
+                        val paddingHorizontal = dpToPx(16, decorView)
+                        val paddingVertical = dpToPx(8, decorView)
+                        setPadding(paddingHorizontal, paddingVertical, paddingHorizontal, paddingVertical)
+
+                        // CRITICAL FIX: Force the view to render on top of the thumbnails
+                        elevation = 100f // Sets a high Z-index
+                        translationZ = 100f // Ensures it stays above animated elements
+
                         layoutParams = FrameLayout.LayoutParams(
                             FrameLayout.LayoutParams.WRAP_CONTENT,
                             FrameLayout.LayoutParams.WRAP_CONTENT
                         ).apply {
                             gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
-                            bottomMargin = dpToPx(0, decorView)
+
+                            // Better margin handling for landscape
+                            val isLandscape = resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+                            // Use a smaller margin in landscape because the screen is shorter
+                            val bottomMarginDp = if (isLandscape) 40 else 150
+                            bottomMargin = dpToPx(bottomMarginDp, decorView)
                         }
                     }
                     decorView.addView(memoryTextView)
@@ -107,30 +127,27 @@ object Launcher {
 
             fun getMemoryText(): String {
                 activityManager?.getMemoryInfo(memoryInfo) ?: return ""
-                val leftText = formatMemory(memoryInfo.availMem, memoryInfo.totalMem)
+                val ramText = formatMemory(memoryInfo.availMem, memoryInfo.totalMem, "RAM")
                 val swapFree = File("/proc/meminfo").readLines()
-                    .first { it.startsWith("SwapFree:") }
-                    .split(Regex("\\s+"))[1].toLong() * 1024
-                val rightText = formatMemory(swapFree, swapTotal)
-                return "$leftText   $rightText"
+                    .firstOrNull { it.startsWith("SwapFree:") }
+                    ?.split(Regex("\\s+"))?.get(1)?.toLongOrNull()?.times(1024) ?: 0L
+                val swapText = formatMemory(swapFree, swapTotal, "Swap")
+
+                return "$ramText  |  $swapText" // Side-by-side
             }
 
-            fun formatMemory(freeBytes: Long, totalBytes: Long): String {
-                val freeBytesDouble = freeBytes.toDouble()
-                val totalBytesDouble = totalBytes.toDouble()
-                val divisor = 1024 * 1024 * 1024
-                val freeGB = freeBytesDouble / divisor
-                val freePercentage = (freeBytesDouble / totalBytes * 100).roundToInt()
-                val usedGB = (totalBytesDouble - freeBytesDouble) / divisor
-                val usedPercentage = 100 - freePercentage
-                val totalGB = totalBytesDouble / divisor
-                return "%.2fG %d%% %.2fG %d%% %.2fG".format(
-                    freeGB,
-                    freePercentage,
-                    usedGB,
-                    usedPercentage,
-                    totalGB
-                )
+            fun formatMemory(freeBytes: Long, totalBytes: Long, prefix: String): String {
+                val divisor = 1024.0 * 1024.0 * 1024.0
+                val totalGB = totalBytes / divisor
+                val usedGB = (totalBytes - freeBytes) / divisor
+
+                val usedPercentage = if (totalBytes > 0) {
+                    ((totalBytes - freeBytes).toDouble() / totalBytes * 100).roundToInt()
+                } else {
+                    0
+                }
+
+                return "%s: %.1fG/%.1fG (%d%%)".format(prefix, usedGB, totalGB, usedPercentage)
             }
         }
 
@@ -143,7 +160,7 @@ object Launcher {
             )
 
             findAndHookMethod(
-                $$"com.android.systemui.shared.system.TaskStackChangeListeners$Impl",
+                "com.android.systemui.shared.system.TaskStackChangeListeners\$Impl",
                 loadPackageParam.classLoader,
                 "onTaskRemoved",
                 Int::class.javaPrimitiveType,
@@ -168,7 +185,7 @@ object Launcher {
             loadPackageParam.classLoader
         ).getConstructor()
         val constraintLayoutLayoutParamsConstructor = findClass(
-            $$"androidx.constraintlayout.widget.ConstraintLayout$LayoutParams",
+            "androidx.constraintlayout.widget.ConstraintLayout\$LayoutParams",
             loadPackageParam.classLoader
         ).getConstructor(
             Int::class.javaPrimitiveType,
@@ -203,7 +220,7 @@ object Launcher {
                     }
 
                     addTextView(
-                        leftTextView,
+                        leftTextView!!,
                         true,
                         clearAllButton,
                         constraintLayout,
@@ -212,7 +229,7 @@ object Launcher {
                     )
 
                     addTextView(
-                        rightTextView,
+                        rightTextView!!,
                         false,
                         clearAllButton,
                         constraintLayout,
@@ -318,8 +335,8 @@ object Launcher {
                 activityManager?.getMemoryInfo(memoryInfo) ?: return "" to ""
                 val leftText = formatMemory(memoryInfo.availMem, memoryInfo.totalMem)
                 val swapFree = File("/proc/meminfo").readLines()
-                    .first { it.startsWith("SwapFree:") }
-                    .split(Regex("\\s+"))[1].toLong() * 1024
+                    .firstOrNull { it.startsWith("SwapFree:") }
+                    ?.split(Regex("\\s+"))?.get(1)?.toLongOrNull()?.times(1024) ?: 0L
                 val rightText = formatMemory(swapFree, swapTotal)
                 return leftText to rightText
             }
@@ -327,7 +344,7 @@ object Launcher {
             fun formatMemory(freeBytes: Long, totalBytes: Long): String {
                 val freeBytesDouble = freeBytes.toDouble()
                 val totalBytesDouble = totalBytes.toDouble()
-                val divisor = 1024 * 1024 * 1024
+                val divisor = 1024.0 * 1024.0 * 1024.0
                 val freeGB = freeBytesDouble / divisor
                 val freePercentage = (freeBytesDouble / totalBytes * 100).roundToInt()
                 val usedGB = (totalBytesDouble - freeBytesDouble) / divisor
@@ -354,7 +371,7 @@ object Launcher {
             )
 
             findAndHookMethod(
-                $$"com.android.systemui.shared.system.TaskStackChangeListeners$Impl",
+                "com.android.systemui.shared.system.TaskStackChangeListeners\$Impl",
                 loadPackageParam.classLoader,
                 "onTaskRemoved",
                 Int::class.javaPrimitiveType,
@@ -368,7 +385,6 @@ object Launcher {
     fun removeShortcutBadge(loadPackageParam: LoadPackageParam) {
         if (loadPackageParam.packageName != Package.LAUNCHER) return
         try {
-            // 阻止工作资料（ WORK_APP ）/安全文件夹（ SECURE_FOLDER ）/即时应用（ INSTANT_APP ）/中国可卸载应用（ CHINA_REMOVABLE ）等角标
             findAndHookMethod(
                 "com.honeyspace.ui.common.iconview.AppShortcutBadgeCreator",
                 loadPackageParam.classLoader,
@@ -382,7 +398,6 @@ object Launcher {
         }
 
         try {
-            // 阻止深度快捷方式右下角的小图标
             findAndHookMethod(
                 "com.honeyspace.ui.common.iconview.DeepShortcutIconSupplier",
                 loadPackageParam.classLoader,
@@ -398,6 +413,7 @@ object Launcher {
     }
 
     fun hideAppsSearchBar(loadPackageParam: LoadPackageParam) {
+        if (loadPackageParam.packageName != Package.LAUNCHER) return
         try {
             findAndHookConstructor(
                 "com.honeyspace.ui.honeypots.appscreen.presentation.AppsSearchBar",

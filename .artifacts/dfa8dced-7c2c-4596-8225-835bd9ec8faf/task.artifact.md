@@ -1,0 +1,7 @@
+- [ ] Resolve conflicts in build files (build.gradle.kts, AndroidManifest.xml, gradle-wrapper.properties)
+- [ ] Remove Floating Feature code from Data layer (Preference.kt, SettingViewModel.kt)
+- [ ] Resolve conflicts and clean up Hooks (Main.kt, SystemUI.kt, ESIM.kt)
+- [ ] Relocate FakedComposeView.kt
+- [ ] Resolve conflicts and clean up UI (SettingScreen.kt, ListPaneCategory.kt, DetailPanes)
+- [ ] Resolve conflicts in resources (strings.xml, bluetooth.xml)
+- [ ] Verify build and functionality

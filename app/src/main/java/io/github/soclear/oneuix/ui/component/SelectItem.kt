@@ -36,7 +36,9 @@ fun SelectItem(
             supportingContent = {
                 Text(entries.getOrElse(selectedIndex) { summary ?: "" })
             },
-            leadingContent = icon?.let { { Icon(it, title) } },
+            leadingContent = icon?.let {
+                { Icon(it, title) }
+            },
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable { expanded = true }

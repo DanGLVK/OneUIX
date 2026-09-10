@@ -2,6 +2,15 @@ package io.github.soclear.oneuix.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
+val BluePrimary = Color(0xFF0381FE)
+val BlueSecondary = Color(0xFF1B6EB0)
+
+val LightBackground = Color(0xFFF2F2F7)
+val LightSurface = Color(0xFFFFFFFF)
+
+val DarkBackground = Color(0xFF000000)
+val DarkSurface = Color(0xFF1C1C1E)
+
 val Purple80 = Color(0xFFD0BCFF)
 val PurpleGrey80 = Color(0xFFCCC2DC)
 val Pink80 = Color(0xFFEFB8C8)

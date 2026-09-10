@@ -23,12 +23,6 @@ import io.github.soclear.oneuix.data.Package
 import java.lang.reflect.Field
 import java.util.Collections
 import java.util.WeakHashMap
-import kotlin.collections.any
-import kotlin.collections.component1
-import kotlin.collections.component2
-import kotlin.collections.get
-import kotlin.collections.ifEmpty
-import kotlin.collections.set
 
 @SuppressLint("StaticFieldLeak")
 object ESIM {
@@ -65,6 +59,10 @@ object ESIM {
         "no service"
     )
 
+    private val slotNames = listOf("slotId", "mSlotId", "slotIndex", "mSlotIndex")
+    private val subIdNames = listOf("subId", "mSubId", "subscriptionId", "mSubscriptionId")
+    private val carrierTextNames = listOf("carrierText", "mCarrierText", "carrierTextShort", "mCarrierTextShort", "networkName", "mNetworkName")
+
     fun workaroundPhysicalEsimAdapter(loadPackageParam: LoadPackageParam, simSlotMode: Int) {
         if (loadPackageParam.packageName != Package.SYSTEMUI) return
         val selectedSlots = selectedPhysicalEsimAdapterSlots(simSlotMode)
@@ -78,10 +76,10 @@ object ESIM {
                 "constructAndBind",
                 object : XC_MethodHook() {
                     override fun afterHookedMethod(param: MethodHookParam) {
-                        val context = param.args[0] as? Context
+                        val context = param.args.getOrNull(0) as? Context
                         updatePhysicalEsimAdapterContext(context)
                         updateUnavailableCarrierTexts(context)
-                        val viewModel = param.args[3] ?: return
+                        val viewModel = param.args.getOrNull(3) ?: return
                         val subId = getMobileViewModelSubId(viewModel)
                         val slot = subId
                             ?.let(SubscriptionManager::getSlotIndex)
@@ -158,11 +156,15 @@ object ESIM {
                 findAndHookMethod(
                     legacyStatusBarMobileView,
                     "applyMobileState",
-                    $$"com.android.systemui.statusbar.phone.StatusBarSignalPolicy$MobileIconState",
+                    "com.android.systemui.statusbar.phone.StatusBarSignalPolicy\$MobileIconState",
                     object : XC_MethodHook() {
                         override fun afterHookedMethod(param: MethodHookParam) {
                             val state = param.args[0] ?: return
-                            val slot = SubscriptionManager.getSlotIndex(getIntField(state, "subId"))
+                            val subId = (readFieldValue(state, subIdNames) as? Int) ?: SubscriptionManager.INVALID_SUBSCRIPTION_ID
+                            val slot = SubscriptionManager.getSlotIndex(subId).takeIf { it >= 0 }
+                                ?: (readFieldValue(state, slotNames) as? Int)
+                                ?: return
+
                             if (slot in selectedSlots) {
                                 val view = param.thisObject as? View
                                 updateCarrierSlotAvailabilityFromMobileState(
@@ -205,7 +207,7 @@ object ESIM {
         try {
             findAndHookMethod(
                 "com.android.keyguard.CarrierTextManager", loadPackageParam.classLoader, "postToCallback",
-                $$"com.android.keyguard.CarrierTextManager$CarrierTextCallbackInfo", object : XC_MethodHook() {
+                "com.android.keyguard.CarrierTextManager\$CarrierTextCallbackInfo", object : XC_MethodHook() {
                     override fun beforeHookedMethod(param: MethodHookParam) {
                         sanitizeCarrierTextCallbackInfo(
                             info = param.args[0] ?: return,
@@ -224,21 +226,27 @@ object ESIM {
     private fun getMobileViewModelSlot(viewModel: Any): Int? {
         runCatching {
             val commonImpl = getObjectField(viewModel, "commonImpl")
-            val slot = getIntField(commonImpl, "slotId")
-            if (slot >= 0) return slot
+            val slot = readFieldValue(commonImpl, slotNames) as? Int
+            if (slot != null && slot >= 0) return slot
         }
 
         runCatching {
-            val subId = callMethod(viewModel, "getSubscriptionId") as Int
-            val slot = SubscriptionManager.getSlotIndex(subId)
-            if (slot >= 0) return slot
+            val subId = (callMethod(viewModel, "getSubscriptionId") as? Int)
+                ?: (readFieldValue(viewModel, subIdNames) as? Int)
+            if (subId != null) {
+                val slot = SubscriptionManager.getSlotIndex(subId)
+                if (slot >= 0) return slot
+            }
         }
 
-        return null
+        return readFieldValue(viewModel, slotNames) as? Int
     }
 
     private fun getMobileViewModelSubId(viewModel: Any): Int? =
-        runCatching { callMethod(viewModel, "getSubscriptionId") as Int }
+        runCatching { 
+            (callMethod(viewModel, "getSubscriptionId") as? Int)
+                ?: (readFieldValue(viewModel, subIdNames) as? Int)
+        }
             .getOrNull()
             ?.takeIf(SubscriptionManager::isValidSubscriptionId)
 
@@ -283,7 +291,8 @@ object ESIM {
         synchronized(unavailableCarrierSlots) { slot in unavailableCarrierSlots }
 
     private fun updateCarrierSlotAvailabilityFromMobileState(state: Any, slot: Int, context: Context?) {
-        val unavailable = getUnavailableServiceState(context, getIntField(state, "subId"))
+        val subId = (readFieldValue(state, subIdNames) as? Int) ?: SubscriptionManager.INVALID_SUBSCRIPTION_ID
+        val unavailable = getUnavailableServiceState(context, subId)
             ?: isUnavailableMobileStateText(state)
 
         synchronized(unavailableCarrierSlots) {
@@ -337,9 +346,13 @@ object ESIM {
             state,
             listOf(
                 "contentDescription",
+                "mContentDescription",
                 "typeContentDescription",
+                "mTypeContentDescription",
                 "networkName",
-                "carrierName"
+                "mNetworkName",
+                "carrierName",
+                "mCarrierName"
             )
         )?.toString().orEmpty()
 
@@ -353,14 +366,14 @@ object ESIM {
             return
         }
 
-        val carrierText = readFieldValue(info, listOf("carrierText", "carrierTextShort"))
+        val carrierText = readFieldValue(info, carrierTextNames)
             ?.toString()
             .orEmpty()
         if (carrierText.isEmpty()) return
 
         val unavailableSlots = mutableSetOf<Int>()
         val availableSlots = mutableSetOf<Int>()
-        readIntArrayField(info, listOf("subscriptionIds", "subs", "subIds"))
+        readIntArrayField(info, listOf("subscriptionIds", "subs", "subIds", "mSubscriptionIds", "mSubs", "mSubIds"))
             ?.forEach { subId ->
                 val slot = SubscriptionManager.getSlotIndex(subId)
                 if (slot !in selectedSlots) return@forEach
@@ -375,12 +388,10 @@ object ESIM {
             unavailableCarrierSlots.removeAll(availableSlots)
             if (unavailableSlots.isNotEmpty()) {
                 unavailableCarrierSlots.addAll(unavailableSlots)
-                setFieldValue(info, "carrierText", "")
-                setFieldValue(info, "carrierTextShort", "")
+                setFieldValue(info, carrierTextNames, "")
             } else if (availableSlots.isEmpty() && isUnavailableCarrierText(carrierText)) {
                 unavailableCarrierSlots.addAll(selectedSlots)
-                setFieldValue(info, "carrierText", "")
-                setFieldValue(info, "carrierTextShort", "")
+                setFieldValue(info, carrierTextNames, "")
             }
         }
     }
@@ -391,7 +402,7 @@ object ESIM {
         selectedSlots: Set<Int>,
         context: Context?
     ) {
-        val subscriptionIds = readIntArrayField(info, listOf("subscriptionIds", "subs", "subIds"))
+        val subscriptionIds = readIntArrayField(info, listOf("subscriptionIds", "subs", "subIds", "mSubscriptionIds", "mSubs", "mSubIds"))
         val originalCarriers = carrierList.values
         val sanitizedCarriers = originalCarriers.toMutableList()
         val unavailableSelectedSlots = mutableSetOf<Int>()
@@ -422,17 +433,18 @@ object ESIM {
             }
         }
 
-        synchronized(unavailableCarrierSlots) {
+        val changed = synchronized(unavailableCarrierSlots) {
+            val prevSize = unavailableCarrierSlots.size
             unavailableCarrierSlots.removeAll(availableSelectedSlots)
             unavailableCarrierSlots.addAll(unavailableSelectedSlots)
+            unavailableCarrierSlots.size != prevSize || unavailableSelectedSlots.isNotEmpty()
         }
 
-        if (unavailableSelectedSlots.isEmpty()) return
-
-        writeCarrierListField(carrierList, sanitizedCarriers)
-        val carrierText = buildCarrierText(originalCarriers, sanitizedCarriers)
-        setFieldValue(info, "carrierText", carrierText)
-        setFieldValue(info, "carrierTextShort", carrierText)
+        if (changed) {
+            writeCarrierListField(carrierList, sanitizedCarriers)
+            val carrierText = buildCarrierText(originalCarriers, sanitizedCarriers)
+            setFieldValue(info, carrierTextNames, carrierText)
+        }
     }
 
     private fun getCarrierSlot(index: Int, subscriptionIds: IntArray?): Int? {
@@ -556,15 +568,25 @@ object ESIM {
     private fun readCarrierListField(info: Any): CarrierListField? {
         val field = findField(
             info,
-            listOf("listOfCarriers", "carrierTextList", "carrierTexts", "networkNames")
+            listOf(
+                "listOfCarriers", "carrierTextList", "carrierTexts", "networkNames",
+                "mListOfCarriers", "mCarrierTextList", "mCarrierTexts", "mNetworkNames",
+                "mCarrierGroups"
+            )
         ) ?: return null
         val value = runCatching { field.get(info) }.getOrNull() ?: return null
         val values = when (value) {
-            is Array<*> -> value.map { it as? CharSequence }
-            is List<*> -> value.map { it as? CharSequence }
+            is Array<*> -> value.map { extractCarrierText(it) }
+            is List<*> -> value.map { extractCarrierText(it) }
             else -> return null
         }
         return CarrierListField(field, info, value, values)
+    }
+
+    private fun extractCarrierText(obj: Any?): CharSequence? {
+        if (obj == null) return null
+        if (obj is CharSequence) return obj
+        return readFieldValue(obj, carrierTextNames) as? CharSequence
     }
 
     @Suppress("UNCHECKED_CAST")
@@ -573,13 +595,25 @@ object ESIM {
         values: List<CharSequence?>
     ) {
         runCatching {
-            when (val owner = carrierList.owner) {
-                is Array<*> -> values.forEachIndexed { index, value ->
-                    java.lang.reflect.Array.set(owner, index, value)
+            val owner = carrierList.owner
+            if (owner is Array<*>) {
+                values.forEachIndexed { index, value ->
+                    val item = owner[index]
+                    if (item is CharSequence || item == null) {
+                        java.lang.reflect.Array.set(owner, index, value)
+                    } else {
+                        setFieldValue(item, carrierTextNames, value)
+                    }
                 }
-
-                is MutableList<*> -> (owner as MutableList<CharSequence?>).also { list ->
-                    values.forEachIndexed { index, value -> list[index] = value }
+            } else if (owner is MutableList<*>) {
+                val list = owner as MutableList<Any?>
+                values.forEachIndexed { index, value ->
+                    val item = list[index]
+                    if (item is CharSequence || item == null) {
+                        list[index] = value
+                    } else {
+                        setFieldValue(item, carrierTextNames, value)
+                    }
                 }
             }
         }.onFailure {
@@ -591,16 +625,22 @@ object ESIM {
         val value = readFieldValue(info, names) ?: return null
         return when (value) {
             is IntArray -> value
-            is Array<*> -> value.filterIsInstance<Int>().toIntArray()
+            is LongArray -> value.map { it.toInt() }.toIntArray()
+            is Array<*> -> value.mapNotNull { (it as? Number)?.toInt() }.toIntArray()
+            is List<*> -> value.mapNotNull { (it as? Number)?.toInt() }.toIntArray()
             else -> null
         }
     }
 
     private fun readFieldValue(instance: Any, names: List<String>): Any? =
-        findField(instance, names)?.let { field -> runCatching { field.get(instance) }.getOrNull() }
+        findField(instance, names)?.let { field -> 
+            field.isAccessible = true
+            runCatching { field.get(instance) }.getOrNull() 
+        }
 
-    private fun setFieldValue(instance: Any, name: String, value: Any?) {
-        findField(instance, listOf(name))?.let { field ->
+    private fun setFieldValue(instance: Any, names: List<String>, value: Any?) {
+        findField(instance, names)?.let { field ->
+            field.isAccessible = true
             runCatching { field.set(instance, value) }
         }
     }

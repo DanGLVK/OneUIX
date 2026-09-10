@@ -5,5 +5,6 @@ import androidx.compose.ui.graphics.ImageBitmap
 data class CategoryAppInfo(
     val category: Category,
     val label: String,
-    val icon: ImageBitmap
+    val icon: ImageBitmap?,
+    val type: CategoryType
 )

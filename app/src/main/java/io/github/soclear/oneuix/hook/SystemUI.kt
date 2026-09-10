@@ -1,15 +1,24 @@
 package io.github.soclear.oneuix.hook
 
 import android.annotation.SuppressLint
+import android.app.PendingIntent
+import android.bluetooth.BluetoothAdapter
+import android.bluetooth.BluetoothDevice
 import android.content.Context
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.RectF
+import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
+import android.provider.Settings
 import android.util.AttributeSet
 import android.util.TypedValue
+import android.view.Display
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
@@ -34,11 +43,14 @@ import de.robv.android.xposed.XposedHelpers.findAndHookMethod
 import de.robv.android.xposed.XposedHelpers.findClass
 import de.robv.android.xposed.XposedHelpers.findClassIfExists
 import de.robv.android.xposed.XposedHelpers.getIntField
+import android.graphics.Rect
 import de.robv.android.xposed.XposedHelpers.getObjectField
+import de.robv.android.xposed.XposedHelpers.getStaticObjectField
 import de.robv.android.xposed.XposedHelpers.setBooleanField
+import de.robv.android.xposed.XposedHelpers.setFloatField
 import de.robv.android.xposed.XposedHelpers.setIntField
 import de.robv.android.xposed.XposedHelpers.setObjectField
-import de.robv.android.xposed.callbacks.XC_InitPackageResources.InitPackageResourcesParam
+import de.robv.android.xposed.XposedHelpers.setStaticBooleanField
 import de.robv.android.xposed.callbacks.XC_LoadPackage.LoadPackageParam
 import io.github.soclear.oneuix.data.ONE_UI_VERSION
 import io.github.soclear.oneuix.data.Package
@@ -49,6 +61,8 @@ import kotlin.math.roundToInt
 
 
 object SystemUI {
+    private const val TAG_EXPANDED = 0x7f010099
+
     enum class QsBar {
         MediaPlayer,
         NearbyDevicesAndDeviceControl,
@@ -57,10 +71,34 @@ object SystemUI {
         SmartViewAndModes,
     }
 
+    fun hookFloatingFeatures(loadPackageParam: LoadPackageParam) {
+        if (loadPackageParam.packageName != Package.SYSTEMUI) return
+        try {
+            val classLoader = loadPackageParam.classLoader
+            findAndHookMethod(
+                "com.samsung.android.feature.SemFloatingFeature",
+                classLoader,
+                "getString",
+                String::class.java,
+                object : XC_MethodHook() {
+                    override fun beforeHookedMethod(param: MethodHookParam) {
+                        when (param.args[0] as? String) {
+                            "SEC_FLOATING_FEATURE_LOCKSCREEN_CONFIG_WALLPAPER_STYLE" -> {
+                                param.result = "MOTION,VIDEO,ROTATABLE"
+                            }
+                            "SEC_FLOATING_FEATURE_LOCKSCREEN_CONFIG_POLICY_LIST" -> {
+                                param.result = "bio_unlock_booster,ENABLE_DEFAULT_ROTATION"
+                            }
+                        }
+                    }
+                }
+            )
+        } catch (ignored: Throwable) {
+        }
+    }
+
     fun setStatusBarPaddingDp(loadPackageParam: LoadPackageParam, left: Float?, right: Float?) {
-        if (loadPackageParam.packageName != Package.SYSTEMUI ||
-            left == null && right == null
-        ) {
+        if (loadPackageParam.packageName != Package.SYSTEMUI || (left == null && right == null)) {
             return
         }
         try {
@@ -106,7 +144,7 @@ object SystemUI {
         widthScale: Float?,
         heightScale: Float?
     ) {
-        if (loadPackageParam.packageName != Package.SYSTEMUI || widthScale == null && heightScale == null) return
+        if (loadPackageParam.packageName != Package.SYSTEMUI || (widthScale == null && heightScale == null)) return
         try {
             findAndHookMethod(
                 "com.android.systemui.battery.BatteryMeterView",
@@ -133,17 +171,54 @@ object SystemUI {
     }
 
 
-    fun hideBatteryPercentageSign(resparam: InitPackageResourcesParam) {
-        if (resparam.packageName != Package.SYSTEMUI ||
+    fun hideBatteryPercentageSign(loadPackageParam: LoadPackageParam) {
+        if (loadPackageParam.packageName != Package.SYSTEMUI ||
             Build.VERSION.SDK_INT > Build.VERSION_CODES.UPSIDE_DOWN_CAKE
         ) {
             return
         }
-        val batterMeterFormat = "status_bar_settings_${
-            if (Build.VERSION.SDK_INT == Build.VERSION_CODES.UPSIDE_DOWN_CAKE) "uniform_"
-            else ""
-        }battery_meter_format"
-        resparam.res.setReplacement(Package.SYSTEMUI, "string", batterMeterFormat, "%d")
+        try {
+            findAndHookMethod(
+                "com.android.systemui.battery.BatteryMeterView",
+                loadPackageParam.classLoader,
+                "updatePercentText",
+                object : XC_MethodHook() {
+                    @SuppressLint("SetTextI18n")
+                    override fun afterHookedMethod(param: MethodHookParam) {
+                        val textView =
+                            getObjectField(param.thisObject, "mBatteryPercentView") as? TextView
+                                ?: return
+                        val level = getIntField(param.thisObject, "mLevel")
+                        textView.text = level.toString()
+                    }
+                }
+            )
+        } catch (t: Throwable) {
+            XposedBridge.log(t)
+        }
+    }
+
+    fun showBluetoothConnectedIcon(loadPackageParam: LoadPackageParam) {
+        if (loadPackageParam.packageName != Package.SYSTEMUI) return
+        try {
+            val className = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+                "com.android.systemui.statusbar.phone.ui.StatusBarIconControllerImpl"
+            } else {
+                "com.android.systemui.statusbar.phone.StatusBarIconControllerImpl"
+            }
+
+            XposedBridge.hookAllConstructors(findClass(className, loadPackageParam.classLoader), object : XC_MethodHook() {
+                @Suppress("UNCHECKED_CAST")
+                override fun afterHookedMethod(param: MethodHookParam) {
+                    val mSystemIconsAllowList = getObjectField(param.thisObject, "mSystemIconsAllowList") as ArrayList<String>
+                    if (!mSystemIconsAllowList.contains("bluetooth_connected")) {
+                        mSystemIconsAllowList.add("bluetooth_connected")
+                    }
+                }
+            })
+        } catch (t: Throwable) {
+            XposedBridge.log(t)
+        }
     }
 
     fun disableScreenshotCaptureSound(loadPackageParam: LoadPackageParam) {
@@ -254,7 +329,7 @@ object SystemUI {
                 "com.android.systemui.settings.brightness.BrightnessDetailAdapter",
                 loadPackageParam.classLoader
             ) ?: findClassIfExists(
-                $$"com.android.systemui.settings.brightness.BrightnessDetail$1",
+                "com.android.systemui.settings.brightness.BrightnessDetail\$1",
                 loadPackageParam.classLoader
             ))?.let { brightnessDetailClass ->
                 findAndHookMethod(
@@ -393,7 +468,7 @@ object SystemUI {
             try {
                 if (ONE_UI_VERSION >= 80500) {
                     findClassIfExists(
-                        $$"com.android.systemui.samsung.quicksetting.ui.banner.BottomBannerViewModel$1$1",
+                        "com.android.systemui.samsung.quicksetting.ui.banner.BottomBannerViewModel\$1\$1",
                         loadPackageParam.classLoader
                     )?.let { bottomBannerTransformClass ->
                         hookAllMethods(
@@ -423,24 +498,6 @@ object SystemUI {
                             }
                         }
                     )
-                    /* 另一种实现方式
-                    findAndHookMethod(
-                        "com.android.systemui.qs.QSSecurityFooter$3",
-                        loadPackageParam.classLoader,
-                        "run",
-                        object : XC_MethodHook() {
-                            override fun afterHookedMethod(param: MethodHookParam) {
-                                val qsSecurityFooter =
-                                    XposedHelpers.getSurroundingThis(param.thisObject)
-                                val securityFooterBar =
-                                    getObjectField(qsSecurityFooter, "mVisibilityChangedListener")
-                                val view =
-                                    getObjectField(securityFooterBar, "mBarRootView") as View?
-                                view?.visibility = View.GONE
-                            }
-                        }
-                    )
-                    */
                 } else {
                     findAndHookMethod(
                         "com.android.systemui.qs.bar.SecurityFooterBar",
@@ -459,7 +516,7 @@ object SystemUI {
             try {
                 if (ONE_UI_VERSION >= 80500) {
                     findClassIfExists(
-                        $$"com.android.systemui.samsung.quicksetting.ui.banner.BottomBannerViewModel$1$1",
+                        "com.android.systemui.samsung.quicksetting.ui.banner.BottomBannerViewModel\$1\$1",
                         loadPackageParam.classLoader
                     )?.let { bottomBannerTransformClass ->
                         hookAllMethods(
@@ -520,7 +577,7 @@ object SystemUI {
                 "com.android.systemui.qs.bar.TopLargeTileBar",
                 loadPackageParam.classLoader,
                 "addTile",
-                $$"com.android.systemui.qs.SecQSPanelControllerBase$TileRecord",
+                "com.android.systemui.qs.SecQSPanelControllerBase\$TileRecord",
                 object : XC_MethodHook() {
                     override fun beforeHookedMethod(param: MethodHookParam) {
                         val tile = getObjectField(param.args[0], "tile")
@@ -626,7 +683,7 @@ object SystemUI {
                 findAndHookMethod(
                     "com.android.systemui.qs.animator.LegacyQsExpandAnimator",
                     loadPackageParam.classLoader,
-                    "updateViews$2",
+                    "updateViews\$2",
                     callback
                 )
             } else {
@@ -648,7 +705,7 @@ object SystemUI {
         modifyTextSize: Boolean,
         textSize: Float
     ) {
-        if (loadPackageParam.packageName != Package.SYSTEMUI || !monospaced && !modifyTextSize) {
+        if (loadPackageParam.packageName != Package.SYSTEMUI || (!monospaced && !modifyTextSize)) {
             return
         }
         // 布局见 res/layout/sec_qqs_date_buttons.xml
@@ -1050,7 +1107,7 @@ object SystemUI {
                 callback
             )
             findAndHookMethod(
-                $$"com.android.systemui.qs.bar.VolumeToggleSeekBar$VolumeSeekbarChangeListener",
+                "com.android.systemui.qs.bar.VolumeToggleSeekBar\$VolumeSeekbarChangeListener",
                 loadPackageParam.classLoader,
                 "onProgressChanged",
                 SeekBar::class.java,
@@ -1113,7 +1170,7 @@ object SystemUI {
             )
 
             findAndHookMethod(
-                "com.android.systemui.settings.brightness.BrightnessSliderController$2",
+                "com.android.systemui.settings.brightness.BrightnessSliderController\$2",
                 loadPackageParam.classLoader,
                 "onProgressChanged",
                 SeekBar::class.java,
@@ -1276,7 +1333,7 @@ object SystemUI {
                 "com.android.keyguard.CarrierTextManager",
                 loadPackageParam.classLoader,
                 "postToCallback",
-                $$"com.android.keyguard.CarrierTextManager$CarrierTextCallbackInfo",
+                "com.android.keyguard.CarrierTextManager\$CarrierTextCallbackInfo",
                 object : XC_MethodHook() {
                     override fun beforeHookedMethod(param: MethodHookParam) {
                         val carrierTextCallbackInfo = param.args[0] ?: return
@@ -1288,6 +1345,708 @@ object SystemUI {
         } catch (t: Throwable) {
             XposedBridge.log(t)
         }
+    }
+
+    fun hookQSCarrierText(loadPackageParam: LoadPackageParam, customLabel: String) {
+        if (loadPackageParam.packageName != Package.SYSTEMUI) return
+
+        try {
+            findAndHookMethod(
+                "com.android.systemui.shade.carrier.ShadeCarrier",
+                loadPackageParam.classLoader,
+                "setCarrierText",
+                CharSequence::class.java,
+                object : XC_MethodHook() {
+                    override fun beforeHookedMethod(param: MethodHookParam) {
+                        val view = param.thisObject as View
+                        val context = view.context
+
+                        val isAirplaneMode = Settings.Global.getInt(
+                            context.contentResolver,
+                            Settings.Global.AIRPLANE_MODE_ON, 0
+                        ) != 0
+
+                        if (isAirplaneMode) {
+                            param.args[0] = "$customLabel (Offline)"
+                        } else {
+                            param.args[0] = customLabel
+                        }
+                    }
+                }
+            )
+        } catch (t: Throwable) {
+            XposedBridge.log("QS ShadeCarrier Hook Error: ${t.message}")
+        }
+    }
+
+    fun hideQsLabels(loadPackageParam: LoadPackageParam) {
+        if (loadPackageParam.packageName != Package.SYSTEMUI) return
+        try {
+            findAndHookMethod(
+                "com.android.systemui.qs.QSPanelHost",
+                loadPackageParam.classLoader,
+                "createTileView",
+                "com.android.systemui.plugins.qs.QSTile",
+                Boolean::class.javaPrimitiveType,
+                object : XC_MethodHook() {
+                    override fun afterHookedMethod(param: MethodHookParam) {
+                        val mType = getIntField(param.thisObject, "mType")
+                        if (mType == 0) { // Expanded panel
+                            val tileView = param.result as View?
+                            tileView?.setTag(TAG_EXPANDED, true)
+                        }
+                    }
+                }
+            )
+
+            findAndHookMethod(
+                "com.android.systemui.qs.tileimpl.SecQSCommonTileView",
+                loadPackageParam.classLoader,
+                "handleStateChanged",
+                "com.android.systemui.plugins.qs.QSTile\$State",
+                Boolean::class.javaPrimitiveType,
+                object : XC_MethodHook() {
+                    override fun afterHookedMethod(param: MethodHookParam) {
+                        val parentView = getObjectField(param.thisObject, "parentView") as View?
+
+                        if (parentView == null || parentView.getTag(TAG_EXPANDED) == null) return
+
+                        val className = parentView.javaClass.name
+                        if (className.contains("LargeTileView")) {
+                            return
+                        }
+
+                        val label = getObjectField(param.thisObject, "label") as TextView?
+                        label?.visibility = View.GONE
+
+                        val secondLine = getObjectField(param.thisObject, "secondLine") as TextView?
+                        secondLine?.visibility = View.GONE
+
+                        val labelContainer =
+                            getObjectField(param.thisObject, "labelContainer") as View?
+                        labelContainer?.apply {
+                            visibility = View.GONE
+                            layoutParams?.let { lp ->
+                                lp.height = 0
+                                layoutParams = lp
+                            }
+                        }
+
+                        if (parentView is LinearLayout) {
+                            parentView.gravity = Gravity.CENTER
+                        }
+                    }
+                }
+            )
+        } catch (t: Throwable) {
+            XposedBridge.log(t)
+        }
+    }
+
+    fun disableDeviceControlUiOverride(loadPackageParam: LoadPackageParam) {
+        if (loadPackageParam.packageName != Package.SYSTEMUI) return
+        try {
+            findAndHookMethod(
+                "com.android.systemui.controls.management.ControlsListingControllerImpl",
+                loadPackageParam.classLoader,
+                "updateServices",
+                MutableList::class.java,
+                object : XC_MethodHook() {
+                    override fun afterHookedMethod(param: MethodHookParam) {
+                        val list = param.args[0] as? List<*> ?: return
+                        for (controlsServiceInfo in list) {
+                            if (controlsServiceInfo == null) continue
+                            setObjectField(controlsServiceInfo, "panelActivity", null)
+                        }
+                    }
+                }
+            )
+        } catch (t: Throwable) {
+            XposedBridge.log(t)
+        }
+    }
+
+    fun enableNotificationExpansionAnimation(loadPackageParam: LoadPackageParam) {
+        if (loadPackageParam.packageName != Package.SYSTEMUI) return
+
+        try {
+            findAndHookMethod(
+                "com.android.systemui.statusbar.phone.CentralSurfacesImpl",
+                loadPackageParam.classLoader,
+                "shouldAnimateLaunch",
+                Boolean::class.javaPrimitiveType,
+                object : XC_MethodReplacement() {
+                    override fun replaceHookedMethod(param: MethodHookParam): Any {
+                        return true
+                    }
+                }
+            )
+        } catch (t: Throwable) {
+            XposedBridge.log(t)
+        }
+
+        try {
+            val notificationEffectClass = findClassIfExists(
+                "com.android.systemui.edgelighting.effect.container.NotificationEffect",
+                loadPackageParam.classLoader
+            )
+
+            if (notificationEffectClass != null) {
+                findAndHookMethod(
+                    notificationEffectClass,
+                    "launchPendingIntent",
+                    object : XC_MethodHook() {
+                        override fun beforeHookedMethod(param: MethodHookParam) {
+                            val effectView = param.thisObject as View
+                            val pendingIntent =
+                                getObjectField(effectView, "mPendingIntent") as? PendingIntent
+                                    ?: return
+                            val morphView =
+                                getObjectField(effectView, "mMorphView") as? View ?: return
+
+                            try {
+                                val dependencyClass = findClass(
+                                    "com.android.systemui.Dependency",
+                                    loadPackageParam.classLoader
+                                )
+                                val activityStarterClass = findClass(
+                                    "com.android.systemui.plugins.ActivityStarter",
+                                    loadPackageParam.classLoader
+                                )
+
+                                val activityStarter =
+                                    callStaticMethod(dependencyClass, "get", activityStarterClass)
+
+                                val controllerClass = findClass(
+                                    "com.android.systemui.animation.ActivityTransitionAnimator\$Controller",
+                                    loadPackageParam.classLoader
+                                )
+
+                                val controller = callStaticMethod(
+                                    controllerClass,
+                                    "fromView",
+                                    morphView,
+                                    null
+                                )
+
+                                if (controller != null) {
+                                    callMethod(
+                                        activityStarter,
+                                        "startPendingIntentWithAction",
+                                        pendingIntent,
+                                        null, // OnClick Runnable
+                                        controller
+                                    )
+                                    param.result = null
+                                }
+                            } catch (e: Exception) {
+                                XposedBridge.log("OneUIX: Failed to redirect Brief launch: $e")
+                            }
+                        }
+                    })
+            }
+        } catch (t: Throwable) {
+            XposedBridge.log(t)
+        }
+    }
+
+    fun setMusicWaves(
+        loadPackageParam: LoadPackageParam,
+        numWaves: Int,
+        cycleCount: Int,
+        phaseShift: Float,
+        stepX: Int
+    ) {
+        if (loadPackageParam.packageName != Package.SYSTEMUI) return
+        try {
+            val rendererClass =
+                "com.android.systemui.media.audiovisseekbar.renderer.track.auto.MultiWaveAreaTrackRenderer"
+            val configClass = findClassIfExists(
+                "com.android.systemui.media.audiovisseekbar.config.AudioVisSeekBarConfig",
+                loadPackageParam.classLoader
+            )
+            if (configClass == null) return
+
+            findAndHookConstructor(
+                rendererClass,
+                loadPackageParam.classLoader,
+                View::class.java,
+                configClass,
+                object : XC_MethodHook() {
+                    override fun afterHookedMethod(param: MethodHookParam) {
+                        setIntField(param.thisObject, "numWaves", numWaves)
+                        setIntField(param.thisObject, "cycleCount", cycleCount)
+                        setFloatField(param.thisObject, "phaseShift", phaseShift)
+                        setIntField(param.thisObject, "stepX", stepX)
+                    }
+                }
+            )
+        } catch (t: Throwable) {
+            XposedBridge.log(t)
+        }
+    }
+
+    fun hideCutoutInReversePortrait(loadPackageParam: LoadPackageParam) {
+        try {
+            val displayCutoutClass =
+                findClass("android.view.DisplayCutout", loadPackageParam.classLoader)
+            val rotation180 = 2 // Surface.ROTATION_180
+
+            findAndHookMethod(
+                "android.view.Display",
+                loadPackageParam.classLoader,
+                "getCutout",
+                object : XC_MethodHook() {
+                    override fun afterHookedMethod(param: MethodHookParam) {
+                        val display = param.thisObject as? Display ?: return
+                        if (param.result != null && display.rotation == rotation180) {
+                            param.result = getStaticObjectField(displayCutoutClass, "NO_CUTOUT")
+                        }
+                    }
+                }
+            )
+
+            findAndHookMethod(
+                displayCutoutClass,
+                "getRotated",
+                Int::class.javaPrimitiveType,
+                Int::class.javaPrimitiveType,
+                Int::class.javaPrimitiveType,
+                Int::class.javaPrimitiveType,
+                object : XC_MethodHook() {
+                    override fun beforeHookedMethod(param: MethodHookParam) {
+                        val targetRotation = param.args[3] as Int
+                        if (targetRotation == rotation180) {
+                            param.result = getStaticObjectField(displayCutoutClass, "NO_CUTOUT")
+                        }
+                    }
+                }
+            )
+
+            val insetHook = object : XC_MethodHook() {
+                override fun beforeHookedMethod(param: MethodHookParam) {
+                    val parserInfo =
+                        getObjectField(param.thisObject, "mCutoutPathParserInfo") ?: return
+                    val rotation = getIntField(parserInfo, "mRotation")
+                    if (rotation == rotation180) {
+                        when (param.method.name) {
+                            "getSafeInsets" -> param.result = Rect()
+                            "isEmpty" -> param.result = true
+                            else -> param.result = 0 // getSafeInsetTop/Bottom/Left/Right
+                        }
+                    }
+                }
+            }
+
+            findAndHookMethod(displayCutoutClass, "getSafeInsetTop", insetHook)
+            findAndHookMethod(displayCutoutClass, "getSafeInsetBottom", insetHook)
+            findAndHookMethod(displayCutoutClass, "getSafeInsetLeft", insetHook)
+            findAndHookMethod(displayCutoutClass, "getSafeInsetRight", insetHook)
+            findAndHookMethod(displayCutoutClass, "getSafeInsets", insetHook)
+            findAndHookMethod(displayCutoutClass, "isEmpty", insetHook)
+        } catch (t: Throwable) {
+            XposedBridge.log(t)
+        }
+    }
+
+    fun disableNotificationShadows(loadPackageParam: LoadPackageParam) {
+        if (loadPackageParam.packageName != Package.SYSTEMUI) return
+        try {
+            findAndHookConstructor(
+                "com.android.systemui.statusbar.notification.row.ExpandableOutlineView",
+                loadPackageParam.classLoader,
+                Context::class.java,
+                AttributeSet::class.java,
+                object : XC_MethodHook() {
+                    override fun afterHookedMethod(param: MethodHookParam) {
+                        setFloatField(param.thisObject, "mOutlineAlpha", 0.0f)
+                    }
+                }
+            )
+        } catch (t: Throwable) {
+            XposedBridge.log(t)
+        }
+    }
+
+    fun disableProgressBarOutline(loadPackageParam: LoadPackageParam) {
+        if (loadPackageParam.packageName != Package.SYSTEMUI) return
+        try {
+            findAndHookConstructor(
+                "com.android.systemui.media.audiovisseekbar.renderer.track.RemainTrackLineRenderer",
+                loadPackageParam.classLoader,
+                View::class.java,
+                findClass(
+                    "com.android.systemui.media.audiovisseekbar.config.AudioVisSeekBarConfig",
+                    loadPackageParam.classLoader
+                ),
+                object : XC_MethodHook() {
+                    override fun afterHookedMethod(param: MethodHookParam) {
+                        val borderPaint =
+                            getObjectField(param.thisObject, "trackBorderPaint") as? Paint
+                        borderPaint?.color = Color.TRANSPARENT
+                    }
+                }
+            )
+        } catch (t: Throwable) {
+            XposedBridge.log(t)
+        }
+    }
+
+
+    fun disableMediaPlayerMarquee(loadPackageParam: LoadPackageParam) {
+        if (loadPackageParam.packageName != Package.SYSTEMUI) return
+        try {
+            findAndHookMethod(
+                "com.android.systemui.media.SecMediaControlPanel",
+                loadPackageParam.classLoader,
+                "setTitleAndArtistMarquee",
+                Boolean::class.javaPrimitiveType,
+                object : XC_MethodHook() {
+                    override fun beforeHookedMethod(param: MethodHookParam) {
+                        param.args[0] = false
+                    }
+                }
+            )
+        } catch (t: Throwable) {
+            XposedBridge.log(t)
+        }
+    }
+
+    fun disableLockscreenWidgetBlur(loadPackageParam: LoadPackageParam) {
+        if (loadPackageParam.packageName != Package.SYSTEMUI) return
+        try {
+            val pluginFaceWidgetManagerClass = findClass(
+                "com.android.systemui.facewidget.plugin.PluginFaceWidgetManager",
+                loadPackageParam.classLoader
+            )
+
+            findAndHookMethod(
+                pluginFaceWidgetManagerClass,
+                "isBlurSupported",
+                returnConstant(false)
+            )
+
+            findAndHookMethod(
+                pluginFaceWidgetManagerClass,
+                "isCapturedBlurSupported",
+                returnConstant(false)
+            )
+
+            findAndHookMethod(
+                pluginFaceWidgetManagerClass,
+                "applyBlur",
+                Float::class.javaPrimitiveType,
+                XC_MethodReplacement.DO_NOTHING
+            )
+
+            findAndHookMethod(
+                pluginFaceWidgetManagerClass,
+                "applyBlur",
+                Int::class.javaPrimitiveType,
+                XC_MethodReplacement.DO_NOTHING
+            )
+
+            findAndHookMethod(
+                pluginFaceWidgetManagerClass,
+                "applyBlur",
+                View::class.java,
+                Int::class.javaPrimitiveType,
+                XC_MethodReplacement.DO_NOTHING
+            )
+
+            findAndHookMethod(
+                "com.samsung.android.feature.SemFloatingFeature",
+                loadPackageParam.classLoader,
+                "getBoolean",
+                String::class.java,
+                object : XC_MethodHook() {
+                    override fun beforeHookedMethod(param: MethodHookParam) {
+                        val key = param.args[0] as String
+                        if (key.contains("GRAPHICS_SUPPORT_3D_SURFACE_TRANSITION_FLAG") ||
+                            key.contains("GRAPHICS_SUPPORT_CAPTURED_BLUR")
+                        ) {
+                            if (isCallerLockscreenRelated()) {
+                                param.result = false
+                            }
+                        }
+                    }
+                }
+            )
+        } catch (t: Throwable) {
+            XposedBridge.log(t)
+        }
+    }
+
+    private fun isCallerLockscreenRelated(): Boolean {
+        for (element in Thread.currentThread().stackTrace) {
+            val className = element.className
+            if (className.contains("facewidget") || className.contains("keyguard")) {
+                return true
+            }
+        }
+        return false
+    }
+
+    fun enableExtraBrightnessOutdoorMode(loadPackageParam: LoadPackageParam) {
+        if (loadPackageParam.packageName != Package.SYSTEMUI) return
+        try {
+            val classLoader = loadPackageParam.classLoader
+            val extraBrightnessClassStr =
+                "com.android.systemui.settings.brightness.QuickBarBrightnessExtraBrightness"
+            val extraBrightnessClass =
+                findClass(extraBrightnessClassStr, classLoader)
+            val settingsSystemClass = findClass(
+                "android.provider.Settings\$System",
+                classLoader
+            )
+
+            findAndHookMethod(
+                "com.samsung.android.feature.SemFloatingFeature",
+                classLoader,
+                "getBoolean",
+                String::class.java,
+                object : XC_MethodReplacement() {
+                    override fun replaceHookedMethod(param: MethodHookParam): Any {
+                        if (param.args[0] == "SEC_FLOATING_FEATURE_LCD_SUPPORT_EXTRA_BRIGHTNESS") {
+                            return true
+                        }
+                        return XposedBridge.invokeOriginalMethod(
+                            param.method,
+                            param.thisObject,
+                            param.args
+                        )
+                    }
+                }
+            )
+
+            findAndHookMethod(
+                extraBrightnessClass,
+                "setExtraBrightnessLayoutVisibilityLogic",
+                Boolean::class.javaObjectType,
+                object : XC_MethodHook() {
+                    override fun beforeHookedMethod(param: MethodHookParam) {
+                        param.args[0] = false
+                    }
+                }
+            )
+
+            findAndHookMethod(
+                extraBrightnessClass,
+                "access\$putExtraBrightness",
+                extraBrightnessClass,
+                Boolean::class.javaPrimitiveType,
+                object : XC_MethodHook() {
+                    override fun beforeHookedMethod(param: MethodHookParam) {
+                        val instance = param.args[0]
+                        val context = getObjectField(
+                            instance,
+                            "context"
+                        ) as Context
+                        val enabled = param.args[1] as Boolean
+
+                        val resolver = context.contentResolver
+
+                        callStaticMethod(
+                            settingsSystemClass,
+                            "putIntForUser",
+                            resolver,
+                            "display_outdoor_mode",
+                            if (enabled) 1 else 0,
+                            -2
+                        )
+                        param.result = null
+                    }
+                }
+            )
+
+            findAndHookMethod(
+                "com.android.systemui.settings.brightness.BrightnessDetailAdapter",
+                classLoader,
+                "createDetailView",
+                Context::class.java,
+                View::class.java,
+                ViewGroup::class.java,
+                object : XC_MethodHook() {
+                    override fun afterHookedMethod(param: MethodHookParam) {
+                        val adapter = param.thisObject
+                        val extraBrightness = getObjectField(
+                            adapter,
+                            "quickBarBrightnessExtraBrightness"
+                        ) ?: return
+                        val context = param.args[0] as Context
+                        val sw = getObjectField(
+                            extraBrightness,
+                            "extraBrightnessSwitch"
+                        ) ?: return
+
+                        val isOutdoor = callStaticMethod(
+                            settingsSystemClass,
+                            "getIntForUser",
+                            context.contentResolver,
+                            "display_outdoor_mode",
+                            0,
+                            -2
+                        ) as Int != 0
+
+                        callMethod(sw, "setChecked", isOutdoor)
+                        callMethod(sw, "setEnabled", true)
+                    }
+                }
+            )
+        } catch (t: Throwable) {
+            XposedBridge.log(t)
+        }
+    }
+
+    fun enable5BarSignalStrength(loadPackageParam: LoadPackageParam) {
+        if (loadPackageParam.packageName != Package.SYSTEMUI) return
+        val classLoader = loadPackageParam.classLoader
+
+        try {
+            findAndHookMethod(
+                "com.samsung.android.feature.SemCarrierFeature",
+                classLoader,
+                "getInt",
+                Int::class.javaPrimitiveType, // slotId
+                String::class.java,           // key
+                Int::class.javaPrimitiveType, // defaultValue
+                Boolean::class.javaPrimitiveType, // useCache
+                object : XC_MethodHook() {
+                    override fun beforeHookedMethod(param: MethodHookParam) {
+                        if (param.args[1] == "CarrierFeature_SystemUI_ConfigMaxRssiLevel") {
+                            param.result = 5
+                        }
+                    }
+                }
+            )
+
+            findAndHookMethod(
+                "com.android.systemui.statusbar.pipeline.mobile.ui.util.MobileSignalIconResource",
+                classLoader,
+                "getMobileSignalIconGroup",
+                Int::class.javaPrimitiveType,
+                Int::class.javaPrimitiveType,
+                Boolean::class.javaPrimitiveType,
+                object : XC_MethodHook() {
+                    override fun beforeHookedMethod(param: MethodHookParam) {
+                        param.args[1] = 5
+                    }
+                }
+            )
+        } catch (t: Throwable) {
+            XposedBridge.log(t)
+        }
+    }
+
+    private var mKeyguardUpdateMonitor: Any? = null
+    private var mObserverRegistered = false
+
+    fun useBreezyWeather(loadPackageParam: LoadPackageParam) {
+        if (loadPackageParam.packageName != Package.SYSTEMUI) return
+        try {
+            val classLoader = loadPackageParam.classLoader
+            hookAllConstructors(
+                findClass("com.android.keyguard.KeyguardUpdateMonitor", classLoader),
+                object : XC_MethodHook() {
+                    override fun afterHookedMethod(param: MethodHookParam) {
+                        mKeyguardUpdateMonitor = param.thisObject
+                        val context = getObjectField(mKeyguardUpdateMonitor, "mContext") as Context
+                        registerBreezyObserver(context, classLoader)
+                    }
+                }
+            )
+        } catch (t: Throwable) {
+            XposedBridge.log(t)
+        }
+    }
+
+    private fun registerBreezyObserver(context: Context, classLoader: ClassLoader) {
+        if (mObserverRegistered) return
+        val breezyUri = Uri.parse("content://org.breezyweather.provider.weather/weather")
+        val observer = object : android.database.ContentObserver(Handler(Looper.getMainLooper())) {
+            override fun onChange(selfChange: Boolean) {
+                updateWeatherFromBreezy(context, classLoader)
+            }
+        }
+
+        try {
+            context.contentResolver.registerContentObserver(breezyUri, true, observer)
+            mObserverRegistered = true
+            updateWeatherFromBreezy(context, classLoader)
+        } catch (t: Throwable) {
+            XposedBridge.log("Failed to register Breezy observer: ${t.message}")
+        }
+    }
+
+    private fun updateWeatherFromBreezy(context: Context, classLoader: ClassLoader) {
+        val breezyUri = Uri.parse("content://org.breezyweather.provider.weather/weather")
+        try {
+            context.contentResolver.query(breezyUri, null, "id=-1", null, null)?.use { cursor ->
+                if (!cursor.moveToFirst()) return
+
+                var weatherIndex = cursor.getColumnIndex("weather")
+                if (weatherIndex == -1 && cursor.columnCount > 18) {
+                    weatherIndex = 18
+                }
+                if (weatherIndex == -1) return
+
+                val blob = cursor.getBlob(weatherIndex) ?: return
+                val jsonString = decompress(blob)
+                val json = org.json.JSONObject(jsonString)
+                val current = json.optJSONObject("current") ?: return
+
+                val weatherCode = current.optString("weatherCode", "clear")
+                val description = current.optString("weatherText", "")
+
+                val tempObj = current.optJSONObject("temperature")
+                var tempValue = 0
+                var useCelsius = true
+                if (tempObj != null) {
+                    val valObj = tempObj.optJSONObject("temperature")
+                    if (valObj != null) {
+                        tempValue = valObj.optDouble("value", 0.0).roundToInt()
+                        useCelsius = valObj.optString("unit", "c").equals("c", ignoreCase = true)
+                    }
+                }
+
+                val stateId = mapWeatherCodeToId(weatherCode)
+
+                val bundle = android.os.Bundle()
+                bundle.putString("description", description)
+                bundle.putInt("state", stateId)
+                bundle.putString("temperature", tempValue.toString())
+                bundle.putBoolean("use_celsius", useCelsius)
+
+                val weatherDataClass = findClass("com.android.systemui.plugins.clocks.WeatherData", classLoader)
+                val companion = getStaticObjectField(weatherDataClass, "Companion")
+                val weatherData = callMethod(companion, "fromBundle", bundle)
+
+                if (mKeyguardUpdateMonitor != null && weatherData != null) {
+                    callMethod(mKeyguardUpdateMonitor, "onWeatherDataChanged", weatherData)
+                }
+            }
+        } catch (t: Throwable) {
+            XposedBridge.log("Error updating Breezy weather: ${t.message}")
+        }
+    }
+
+    private fun mapWeatherCodeToId(code: String): Int {
+        return when (code.lowercase()) {
+            "clear" -> 1
+            "partly_cloudy" -> 5
+            "cloudy" -> 9
+            "rain" -> 13
+            "snow" -> 25
+            "wind" -> 30
+            "fog", "haze" -> 10
+            "sleet", "hail" -> 27
+            "thunder", "thunderstorm" -> 18
+            else -> 1
+        }
+    }
+
+    private fun decompress(compressed: ByteArray): String {
+        return java.util.zip.GZIPInputStream(java.io.ByteArrayInputStream(compressed)).bufferedReader(Charsets.UTF_8).use { it.readText() }
     }
 
     fun addBatteryLevelText(
