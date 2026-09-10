@@ -10,12 +10,27 @@ enum class CategoryType(val labelRes: Int) {
     Technical(R.string.category_technical)
 }
 
-enum class Category(val packageName: String, val labelRes: Int, val type: CategoryType) {
-    Android(Package.ANDROID, R.string.android_system, CategoryType.System),
-    Settings(Package.SETTINGS, R.string.settings_app, CategoryType.System),
-    SystemUI(Package.SYSTEMUI, R.string.system_ui, CategoryType.System),
-    Call(Package.DIALER, R.string.call_settings, CategoryType.App),
-    Camera(Package.CAMERA, R.string.camera_settings, CategoryType.App),
-    Other(BuildConfig.APPLICATION_ID, R.string.other_features, CategoryType.App),
-    Hooks(BuildConfig.APPLICATION_ID, R.string.hooks, CategoryType.Technical);
+enum class Category(val packageName: String, val type: CategoryType) {
+    Android(Package.ANDROID, CategoryType.System),
+    SystemUI(Package.SYSTEMUI, CategoryType.System),
+    Settings(Package.SETTINGS, CategoryType.System),
+    Call(Package.DIALER, CategoryType.App),
+    Camera(Package.CAMERA, CategoryType.App),
+    Browser(Package.BROWSER, CategoryType.App),
+    Calendar(Package.CALENDAR, CategoryType.App),
+    DualApp(Package.DUAL_APP, CategoryType.App),
+    Gallery(Package.GALLERY, CategoryType.App),
+    GalaxyStore(Package.STORE, CategoryType.App),
+    HealthMonitor(Package.HEALTH_MONITOR, CategoryType.App),
+    Launcher(Package.LAUNCHER, CategoryType.App),
+    Messaging(Package.MESSAGING, CategoryType.App),
+    Notes(Package.NOTES, CategoryType.App),
+    PhotoRetouching(Package.PHOTO_RETOUCHING, CategoryType.App),
+    SketchBook(Package.SKETCH_BOOK, CategoryType.App),
+    SPen(Package.TRANSLATION, CategoryType.App),
+    ThemeCenter(Package.THEME_CENTER, CategoryType.App),
+    Video(Package.VIDEO, CategoryType.App),
+    WatchManager(Package.WATCH_MANAGER, CategoryType.App),
+    Weather(Package.WEATHER, CategoryType.App),
+    Hooks(BuildConfig.APPLICATION_ID, CategoryType.Technical);
 }

@@ -5,6 +5,7 @@
     <string name="close">닫기</string>
     <string name="confirm">확인</string>
     <string name="other">기타</string>
+    <string name="notification">알림</string>
     <string name="status_bar">상태바</string>
     <string name="qs">빠른 설정창</string>
     <string name="aod">Always On Display</string>
@@ -27,7 +28,11 @@
     <string name="turnOn5gQsTile_title">5G 빠른 설정 버튼 활성화</string>
     <string name="turnOn5gQsTile_summary">System UI 및 통화 설정을 모두 체크해야 합니다</string>
     <string name="root5gQsTile_summary">이 앱에 루팅(Root) 권한을 부여한 후, 수동으로 5G 버튼을 추가해 주세요</string>
+    <string name="immersiveModeQsTile_label">몰입 모드</string>
+    <string name="immersiveModeQsTile_title">몰입 모드 빠른 설정 버튼 활성화</string>
+    <string name="rootImmersiveModeQsTile_summary">루팅(Root) 권한이 필요합니다. 버튼을 수동으로 추가한 후 눌러서 상태바를 숨기거나 다시 표시할 수 있습니다</string>
     <string name="setStatusBarClockFormat_title">상태바 날짜 및 시간 형식 설정</string>
+    <string name="setStatusBarClockTextScale_title">상태바 시계 크기 배율 설정</string>
     <string name="updateStatusBarClockEverySecond_title">상태바 시계 초 단위 업데이트</string>
     <string name="updateStatusBarClockEverySecond_summary">숫자 폰트가 고정폭(Monospaced) 폰트로 변경됩니다</string>
     <string name="hideSecureFolderStatusBarIcon_title">보안 폴더 상태바 아이콘 숨기기</string>
@@ -86,6 +91,9 @@
     <string name="makeAllUserAppsAvailable_title">모든 사용자 앱을 앱 복제(듀얼 메신저) 가능하도록 설정</string>
     <string name="supportAllGallerySettings_title">갤러리 모든 설정 표시</string>
     <string name="supportAllGallerySettings_summary">오디오 지우개, 스토리 자동 생성, 이미지 속 개체 인식, 휴지통, 공유 시 HEIF 이미지 변환, 공유 시 HDR10+ 동영상 변환</string>
+    <string name="supportSharedAlbumsInHide_title">공유 앨범 숨기기 허용</string>
+    <string name="supportSharedAlbumsInHide_summary">오른쪽 상단 더보기 -&gt; 앨범 숨기기</string>
+    <string name="hideVideoEditorStudio_title">비디오 편집 스튜디오 숨기기</string>
     <string name="setBlockableNotificationChannel_title">시스템 알림 카테고리 차단 허용</string>
     <string name="setBlockableNotificationChannel_summary">USB 연결, 충전 중, 배터리 부족 등 기존에 차단 불가능하던 시스템 알림을 끌 수 있게 합니다</string>
     <string name="supportAnyFont_title">모든 글꼴(외부 폰트) 지원</string>
@@ -105,6 +113,7 @@
     <string name="addBrightnessProgressToQsBar_title">빠른 설정창에 밝기 조절 바 표시</string>
     <string name="addVolumeProgressToQsBar_title">빠른 설정창에 볼륨 조절 바 표시</string>
     <string name="showMemoryUsageInRecents_title">최근 앱 화면에 메모리(RAM) 사용량 표시</string>
+    <string name="hideRecentsCloseAllButton_title">최근 앱 화면에서 모두 닫기 버튼 숨기기</string>
     <string name="showForcePeakRefreshRatePreference_title">개발자 옵션에 \'최고 주사율 강제 적용\' 메뉴 표시</string>
     <string name="showForcePeakRefreshRatePreference_summary">설정에서 \'최고 주사율 강제 적용\' 검색 가능</string>
     <string name="supportOutdoorMode_title">야외 모드 잠금 해제</string>
@@ -114,12 +123,6 @@
     <string name="enableChineseHolidayDisplay_title">캘린더에 중국 공휴일 표시</string>
     <string name="supportBlockMessage_title">메시지 차단 기능 지원</string>
     <string name="setThemeTrialNeverExpired_title">유료 테마 및 아이콘 체험판 시간 제한 해제</string>
-    <string name="spoofBrowserCountryCodeToUS_title">브라우저 지역을 미국(US)으로 변조</string>
-    <string name="spoofBrowserCountryCodeToUS_summary">검색 엔진 및 광고 차단 기능 커스텀용</string>
-    <string name="showGeocodedLocationInRecentCall_title">최근 통화 기록에 발신인 위치(지역) 표시</string>
-    <string name="isOpStyleCHN_title">중국 본토 스타일 통화 기록 적용</string>
-    <string name="supportAutoPowerOnOff_title">자동 전원 켜기/끄기 지원</string>
-    <string name="supportAutoPowerOnOff_summary">설정 -&gt; 일반 -&gt; 초기화 -&gt; 자동 전원 켜기/끄기</string>
     <string name="spoofPhoneStatusAsOfficial_title">휴대전화 상태를 \'정식(Official)\'으로 변조</string>
     <string name="spoofPhoneStatusAsOfficial_summary">설정 -&gt; 휴대전화 정보 -&gt; 상태 정보</string>
     <string name="noAIWatermark_title">포토 에디터 AI 워터마크 비활성화</string>
@@ -153,6 +156,7 @@
     <string name="liftFcmNetworkLimit_title">FCM 네트워크 제한 해제</string>
     <string name="liftFcmNetworkLimit_summary">중국(홍콩 포함) 펌웨어에서 GMS/FCM 푸시 네트워크 연결을 제한하는 정책을 제거합니다</string>
     <string name="disableScreenWakeOnPowerUnplugged_title">충전기 분리 시 화면 켜짐 방지</string>
+
     <string name="disableMARsAdjustRestrictionMatch_title">MARS 제한 일치 비활성화</string>
     <string name="disableMARsAdjustRestrictionMatch_summary">백그라운드 활동을 차단하는 MARS(Modernized App Resource Saver) 제한 확인을 무력화합니다.</string>
     <string name="whitelistGmsFromMARsAdjustRestrictionMatch_title">MARS 제한에서 GMS 제외</string>
@@ -161,6 +165,10 @@
     <string name="grantGmsExactAlarm_summary">Google Play 서비스의 정확한 알람 권한 확인을 우회하여 하트비트 관련 푸시 알림 지연을 수정합니다.</string>
     <string name="enableMARsAlarmLogging_title">MARS/알람 후킹 로그 활성화</string>
     <string name="enableMARsAlarmLogging_summary">성공적인 인터셉트를 Logcat에 기록합니다(1분마다 한 번으로 제한).</string>
+
+    <string name="disableWritingToolkitGlobally_title">글쓰기 도구 전체 비활성화</string>
+    <string name="disableWritingToolkitGlobally_summary">시스템 프레임워크를 통해 모든 앱의 텍스트 선택 메뉴에서 Samsung 글쓰기 도구를 제거합니다</string>
+
     <string name="backup_config">설정 백업</string>
     <string name="restore_config">설정 복원</string>
     <string name="restore_failed">복원에 실패했습니다. 파일이 손상되었을 수 있습니다</string>

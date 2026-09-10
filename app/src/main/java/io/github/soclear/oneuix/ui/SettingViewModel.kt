@@ -26,14 +26,22 @@ import java.io.OutputStream
 class SettingViewModel(application: Application) : ViewModel() {
     val categoryAppInfoList: StateFlow<List<CategoryAppInfo>> = flow {
         val packageManager = application.packageManager
-        val categoryAppInfoList = Category.entries.mapNotNull { category ->
+        val fallbackIcon = application.applicationInfo
+            .loadIcon(packageManager)
+            .toBitmap()
+            .asImageBitmap()
+        val categoryAppInfoList = Category.entries.map { category ->
             val applicationInfo = try {
                 packageManager.getApplicationInfo(category.packageName, 0)
             } catch (_: PackageManager.NameNotFoundException) {
-                return@mapNotNull null
+                null
             }
-            val label = application.getString(category.labelRes)
-            val icon = applicationInfo.loadIcon(packageManager).toBitmap().asImageBitmap()
+            val label = applicationInfo?.loadLabel(packageManager)?.toString()
+                ?: application.resources.getIdentifier(category.packageName, "string", application.packageName).let { id ->
+                    if (id != 0) application.getString(id) else category.name
+                }
+            val icon = applicationInfo?.loadIcon(packageManager)?.toBitmap()?.asImageBitmap()
+                ?: fallbackIcon
             CategoryAppInfo(category, label, icon, category.type)
         }
         emit(categoryAppInfoList)

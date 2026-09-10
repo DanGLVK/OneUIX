@@ -5,6 +5,7 @@
     <string name="close">Закрыть</string>
     <string name="confirm">Подтвердить</string>
     <string name="other">Другое</string>
+    <string name="notification">Уведомления</string>
     <string name="status_bar">Строка состояния</string>
     <string name="qs">Быстрые настройки</string>
     <string name="aod">Always On Display</string>
@@ -27,7 +28,11 @@
     <string name="turnOn5gQsTile_title">Включить плитку 5G в быстрых настройках</string>
     <string name="turnOn5gQsTile_summary">Требуется выбрать «System UI» и «Настройки вызовов» в LSPosed</string>
     <string name="root5gQsTile_summary">Предоставьте Root-права приложению, затем добавьте плитку 5G вручную</string>
+    <string name="immersiveModeQsTile_label">Иммерсивный режим</string>
+    <string name="immersiveModeQsTile_title">Включить плитку иммерсивного режима в быстрых настройках</string>
+    <string name="rootImmersiveModeQsTile_summary">Требуются Root-права. Добавьте плитку вручную; нажмите на неё, чтобы скрыть или восстановить строку состояния</string>
     <string name="setStatusBarClockFormat_title">Формат даты и времени в строке состояния</string>
+    <string name="setStatusBarClockTextScale_title">Масштаб часов в строке состояния</string>
     <string name="updateStatusBarClockEverySecond_title">Обновлять часы в строке состояния каждую секунду</string>
     <string name="updateStatusBarClockEverySecond_summary">Также включает моноширинный шрифт для цифр</string>
     <string name="hideSecureFolderStatusBarIcon_title">Скрыть иконку защищенной папки в строке состояния</string>
@@ -86,6 +91,9 @@
     <string name="makeAllUserAppsAvailable_title">Разрешить клонирование для всех пользовательских приложений</string>
     <string name="supportAllGallerySettings_title">Показать все настройки Галереи</string>
     <string name="supportAllGallerySettings_summary">Удаление звука, Автоистории, Анализ контента, Корзина, Конвертация HEIF/HDR10+ при обмене</string>
+    <string name="supportSharedAlbumsInHide_title">Разрешить скрывать общие альбомы</string>
+    <string name="supportSharedAlbumsInHide_summary">Дополнительные параметры в правом верхнем углу -> Скрыть альбомы</string>
+    <string name="hideVideoEditorStudio_title">Скрыть студию видеомонтажа</string>
     <string name="setBlockableNotificationChannel_title">Разрешить отключение системных категорий уведомлений</string>
     <string name="setBlockableNotificationChannel_summary">Позволяет отключать уведомления об USB, зарядке, низком заряде и др.</string>
     <string name="supportAnyFont_title">Поддержка любых шрифтов</string>
@@ -105,6 +113,7 @@
     <string name="addBrightnessProgressToQsBar_title">Показывать уровень яркости в панели быстрых настроек</string>
     <string name="addVolumeProgressToQsBar_title">Показывать уровень громкости в панели быстрых настроек</string>
     <string name="showMemoryUsageInRecents_title">Использование памяти в меню запущенных приложений</string>
+    <string name="hideRecentsCloseAllButton_title">Скрыть кнопку «Закрыть все» в меню недавних приложений</string>
     <string name="showForcePeakRefreshRatePreference_title">Пункт «Частота обновления экрана» в параметрах разработчика</string>
     <string name="showForcePeakRefreshRatePreference_summary">Появится в поиске настроек как «Частота обновления экрана»</string>
     <string name="supportOutdoorMode_title">Разблокировать режим “На улице”</string>
@@ -114,12 +123,6 @@
     <string name="enableChineseHolidayDisplay_title">Китайские праздники в календаре</string>
     <string name="supportBlockMessage_title">Блокировка сообщений</string>
     <string name="setThemeTrialNeverExpired_title">Бесконечный пробный период тем и значков</string>
-    <string name="spoofBrowserCountryCodeToUS_title">Настройка поисковой системы браузера</string>
-    <string name="spoofBrowserCountryCodeToUS_summary">Эксклюзивно для китайских прошивок, поддержка Google и Bing</string>
-    <string name="showGeocodedLocationInRecentCall_title">Регион абонента в журнале вызовов</string>
-    <string name="isOpStyleCHN_title">Журнал вызовов в китайском стиле</string>
-    <string name="supportAutoPowerOnOff_title">Автоматическое включение и выключение</string>
-    <string name="supportAutoPowerOnOff_summary">Настройки -> Общие настройки -> Сброс -> Автоматическое вкл./выкл.</string>
     <string name="spoofPhoneStatusAsOfficial_title">Показывать состояние телефона как официальное</string>
     <string name="spoofPhoneStatusAsOfficial_summary">Настройки -> Сведения о телефоне -> Сведения о состоянии</string>
     <string name="noAIWatermark_title">Отключить ИИ-водяные знаки</string>
@@ -153,6 +156,7 @@
     <string name="liftFcmNetworkLimit_title">Снять ограничение сети FCM</string>
     <string name="liftFcmNetworkLimit_summary">Убрать ограничение прошивки Китая (включая Гонконг), блокирующее сетевой доступ push GMS/FCM</string>
     <string name="disableScreenWakeOnPowerUnplugged_title">Не включать экран при отключении зарядки</string>
+
     <string name="disableMARsAdjustRestrictionMatch_title">Отключить соответствие ограничений MARS</string>
     <string name="disableMARsAdjustRestrictionMatch_summary">Нейтрализует проверку ограничений MARS (Modernized App Resource Saver), которая блокирует фоновую активность</string>
     <string name="whitelistGmsFromMARsAdjustRestrictionMatch_title">Белый список GMS для MARS</string>
@@ -161,6 +165,10 @@
     <string name="grantGmsExactAlarm_summary">Обходит проверку разрешений SCHEDULE_EXACT_ALARM для Google Play Services для исправления задержек push-уведомлений</string>
     <string name="enableMARsAlarmLogging_title">Включить логирование MARS/Alarm</string>
     <string name="enableMARsAlarmLogging_summary">Записывать успешные перехваты в Logcat (ограничено одним разом в минуту)</string>
+
+    <string name="disableWritingToolkitGlobally_title">Отключить инструменты для письма глобально</string>
+    <string name="disableWritingToolkitGlobally_summary">Удаляет инструменты для письма Samsung из меню выделения текста во всех приложениях через системный фреймворк</string>
+
     <string name="backup_config">Резервное копирование</string>
     <string name="restore_config">Восстановить конфиг</string>
     <string name="restore_failed">Ошибка восстановления, файл может быть повреждён</string>

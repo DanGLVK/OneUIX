@@ -17,6 +17,7 @@
     <string name="emergency_call">Emergency call</string>
     <string name="medical_info">Medical info</string>
     <string name="other">Other</string>
+    <string name="notification">Notification</string>
 
     <!-- Categories -->
     <string name="category_system">System Interface</string>
@@ -96,6 +97,10 @@
     <string name="addBatteryLevelText_summary">Display battery level as text alongside the icon, e.g. 96%</string>
     <string name="hideBatteryLevelTextPercentageSign_title">Hide percentage sign</string>
     <string name="hideBatteryLevelTextChargingIcon_title">Hide charging icon</string>
+    <string name="immersiveModeQsTile_label">Immersive mode</string>
+    <string name="immersiveModeQsTile_title">Enable Immersive mode Quick Settings tile</string>
+    <string name="rootImmersiveModeQsTile_summary">Requires root access. Add the tile manually; tap it to hide or restore the status bar</string>
+    <string name="setStatusBarClockTextScale_title">Set status bar clock scale factor</string>
     <string name="physicalEsimAdapterWorkaround_title">Workaround for physical eSIM adapter</string>
     <string name="physicalEsimAdapterWorkaround_summary">Hides the icon for the selected SIM card if there is no service or only emergency calls are available</string>
     <string name="physicalEsimAdapterSimSlot_title">SIM card</string>
@@ -182,6 +187,10 @@
     <string name="powerMenuAction_forceRestartMessage">Force restart message</string>
     <string name="forceRestartMessage_content">Press and hold the Power key and the Volume down key at the same time for more than 7 seconds to restart your phone.</string>
     <string name="sideKeySettings">Side button settings</string>
+    <string name="supportSharedAlbumsInHide_title">Allow hiding shared albums</string>
+    <string name="supportSharedAlbumsInHide_summary">More options in the upper-right corner -> Hide albums</string>
+    <string name="hideVideoEditorStudio_title">Hide Video Editor Studio</string>
+    <string name="hideRecentsCloseAllButton_title">Hide Close all button in Recents</string>
 
     <!-- System Settings -->
     <string name="showForcePeakRefreshRatePreference_title">Show \'Force peak refresh rate\' in Developer options</string>
@@ -245,14 +254,15 @@
     <string name="supportAllNotesFeatures_summary">Math solver, AI text to image, Sketch to image, Voice to text, OCR, Translation</string>
     <string name="supportBlockMessage_title">Support message blocking</string>
     <string name="watch_pairing">Watch Pairing</string>
-    <string name="bypassWatchPairingRegionCheck_title">Bypass watch pairing region check</string>
-    <string name="bypassWatchPairingRegionCheck_summary">Allows pairing watches from different regions</string>
-    <string name="watchPairingConnectionMode_title">Watch pairing connection mode</string>
-    <string name="watchPairingConnectionMode_none">None</string>
-    <string name="watchPairingConnectionMode_china">Wear OS CN</string>
-    <string name="watchPairingConnectionMode_global">Wear OS Global</string>
+    <string name="watchPairing_connectionMode_title">Watch connection mode</string>
+    <string name="watchPairing_connectionMode_summary">Choose how Galaxy Wearable handles WearOS region mode</string>
+    <string name="watchPairing_mode_none">No modification (Default)</string>
+    <string name="watchPairing_mode_wearos_cn">WearOS CN (China GMS)</string>
+    <string name="watchPairing_mode_wearos_global">WearOS Global (Global GMS)</string>
+    <string name="bypassWatchPairingRegionCheck_title">Bypass watch pairing region checks</string>
+    <string name="bypassWatchPairingRegionCheck_summary">Allows pairing watches from different regions; bypass region, CSC, and unsupported-phone pairing checks</string>
     <string name="supplementChinaWearOsGms_title">Supplement China Wear OS GMS</string>
-    <string name="supplementChinaWearOsGms_summary">Downloads China-specific Google Wearable package</string>
+    <string name="supplementChinaWearOsGms_summary">Downloads China-specific Google Wearable package (com.google.android.wearable.app.cn)</string>
 
     <!-- Browser & SPen -->
     <string name="spoofBrowserCountryCodeToUS_title">Spoof Samsung Browser country to US</string>
@@ -263,6 +273,9 @@
     <!-- Lockscreen -->
     <string name="hideLockscreenStatusBar_title">Hide status bar on lock screen</string>
     <string name="hideLockscreenStatusBar_summary">Keep the lock screen clean by hiding the status bar</string>
+
+    <string name="disableWritingToolkitGlobally_title">Disable Writing Toolkit globally</string>
+    <string name="disableWritingToolkitGlobally_summary">Removes Samsung Writing Toolkit from text selection menus in all apps through the System Framework</string>
 
     <!-- Backup & Restore -->
     <string name="backup_config">Back up config</string>
@@ -322,7 +335,7 @@
     <string name="hook_desc_modifyMaxNeverKilledAppNum">Directly patches the static field within the DynamicHiddenApp manager to increase the hard-coded limit for \'Keep open\' applications.</string>
     <string name="hook_desc_modifyQSClockTextSize">Hooks into the Quick Settings header initialization to manually apply a custom font size scale to the primary clock view.</string>
     <string name="hook_desc_musicWaves">Hooks into the MultiWaveAreaTrackRenderer constructor to override wave density, cycle count, phase shift, and resolution parameters in the Samsung music progress bar.</string>
-    <string name="hook_desc_noAIWatermark">Intercepts the Photo Editor\'s post-processing save routine, forcing the watermark generation flag to false for all AI-edited images.</string>
+    <string name="hook_desc_noAIWatermark">拦截图片编辑器的后处理保存例程，强制将所有 AI 编辑图片的快门水印生成标志设为 false。</string>
     <string name="hook_desc_setBlockableNotificationChannel">Hooks the NotificationChannel constructor to override the system-protected blockable flag, allowing users to disable any system-level notification.</string>
     <string name="hook_desc_setCustomCarrierName">Intercepts the CarrierTextManager\'s callback loop to override the displayed carrier string with a user-defined custom value.</string>
     <string name="hook_desc_setQsClockMonospaced">Hooks into the Quick Settings header inflation to apply monospaced font features to the clock\'s typeface, preventing layout jitter during time changes.</string>
@@ -438,6 +451,7 @@
     <string name="hook_tech_supportAllNotesFeatures">Hooks: FeatureInfo and Features classes in Samsung Notes (isSupport... methods).</string>
     <string name="hook_tech_supportAnyFont">Hooks: com.samsung.android.settings.display.SecDisplayUtils.isInvalidFont (returns false).</string>
     <string name="hook_tech_supportAppJumpBlock">Hooks: com.samsung.android.rune.CoreRune (SUPPORT_APP_JUMP_BLOCK) and Settings controllers.</string>
+    <string name="hook_tech_supportAppJumpBlock_summary">Settings -> Security and privacy -> More security settings -> App jump block</string>
     <string name="hook_tech_supportAutoPowerOnOff">Hooks: SemFloatingFeature (SUPPORT_AUTO_POWER_ON_OFF) and AutoPowerOnOffPreferenceController.</string>
     <string name="hook_tech_supportBlockMessage">Hooks: com.samsung.android.messaging.feature.Feature.isSupportBlockMessage (returns true).</string>
     <string name="hook_tech_supportCallAndTextOnOtherDevices">Hooks: SemFloatingFeature (SUPPORT_CALL_AND_TEXT_OTHER_DEVICES).</string>

@@ -2,6 +2,8 @@ package io.github.soclear.oneuix.hook.systemui.powermenu
 
 import android.app.AndroidAppHelper
 import android.content.Context
+import com.samsung.android.globalactions.presentation.SamsungGlobalActions
+import com.samsung.android.globalactions.presentation.viewmodel.ActionViewModel
 import de.robv.android.xposed.XC_MethodHook
 import de.robv.android.xposed.XposedBridge
 import de.robv.android.xposed.XposedHelpers
@@ -14,14 +16,14 @@ import io.github.soclear.oneuix.data.PowerMenuAction
 object PowerMenu {
     private var installed = false
 
-    private fun systemAction(actionName: String): (Any) -> Any = { globalActions ->
+    private fun systemAction(actionName: String): (SamsungGlobalActions) -> ActionViewModel = { globalActions ->
         val viewModelFactory = XposedHelpers.getObjectField(globalActions, "mViewModelFactory")
         XposedHelpers.callMethod(
             viewModelFactory,
             "createActionViewModel",
             globalActions,
             actionName
-        )
+        ) as ActionViewModel
     }
 
     fun hookPowerMenuActions(
@@ -47,7 +49,7 @@ object PowerMenu {
                 visibleActions.forEach { action ->
                     runCatching {
                         val isSpecial = action.name == PowerMenuAction.FORCE_RESTART_MESSAGE || action.name == PowerMenuAction.SIDE_KEY_SETTINGS
-                        val actionViewModel = createAction(presenter, action.name, if (isSpecial) -1 else iconIndex, classLoader)
+                        val actionViewModel = createAction(presenter as SamsungGlobalActions, action.name, if (isSpecial) -1 else iconIndex, classLoader)
                         XposedHelpers.callMethod(presenter, "addAction", actionViewModel)
                         if (!isSpecial) iconIndex++
                     }.onFailure {
@@ -71,15 +73,15 @@ object PowerMenu {
     }
 
     private fun createAction(
-        globalActions: Any,
+        globalActions: SamsungGlobalActions,
         actionName: String,
         index: Int,
         classLoader: ClassLoader,
-    ): Any {
+    ): ActionViewModel {
         val systemRestartIconId = runCatching {
             val restartAction = systemAction(PowerMenuAction.RESTART)(globalActions)
-            val info = XposedHelpers.callMethod(restartAction, "getActionInfo")
-            XposedHelpers.callMethod(info, "getIcon") as Int
+            val info = restartAction.actionInfo
+            info.icon
         }.getOrDefault(-1)
 
         val action = when (actionName) {
@@ -89,7 +91,7 @@ object PowerMenu {
             else -> systemAction(actionName)(globalActions)
         }
 
-        val actionInfo = XposedHelpers.callMethod(action, "getActionInfo")
+        val actionInfo = action.actionInfo
 
         // Force localization for the restart message if it's English or missing
         if (actionName == PowerMenuAction.FORCE_RESTART_MESSAGE) {
@@ -97,7 +99,7 @@ object PowerMenu {
                 val context = AndroidAppHelper.currentApplication()
                 val moduleContext = context.createPackageContext(BuildConfig.APPLICATION_ID, Context.CONTEXT_IGNORE_SECURITY)
                 val localizedMessage = moduleContext.getString(R.string.forceRestartMessage_content)
-                XposedHelpers.callMethod(actionInfo, "setLabel", localizedMessage)
+                actionInfo.label = localizedMessage
             }
         }
 

@@ -10,7 +10,7 @@ import io.github.soclear.oneuix.data.Package
 
 object SPen {
     fun switchTranslateSource(loadPackageParam: LoadPackageParam, useGoogle: Boolean) {
-        if (loadPackageParam.packageName != Package.AIRVIEW_DICTIONARY) return
+        if (loadPackageParam.packageName != Package.TRANSLATION) return
 
         val classLoader = loadPackageParam.classLoader
 

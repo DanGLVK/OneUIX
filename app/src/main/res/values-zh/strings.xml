@@ -17,6 +17,7 @@
     <string name="emergency_call">紧急呼叫</string>
     <string name="medical_info">医疗信息</string>
     <string name="other">其他</string>
+    <string name="notification">通知</string>
 
     <!-- Categories -->
     <string name="category_system">系统界面</string>
@@ -96,6 +97,10 @@
     <string name="addBatteryLevelText_summary">在电池图标旁显示电量文字，如 96%</string>
     <string name="hideBatteryLevelTextPercentageSign_title">隐藏百分号</string>
     <string name="hideBatteryLevelTextChargingIcon_title">隐藏充电图标</string>
+    <string name="immersiveModeQsTile_label">沉浸模式</string>
+    <string name="immersiveModeQsTile_title">开启沉浸模式快捷设置磁贴</string>
+    <string name="rootImmersiveModeQsTile_summary">需要 root 权限。请手动添加磁贴，点击后隐藏状态栏，再次点击恢复</string>
+    <string name="setStatusBarClockTextScale_title">设置状态栏时间日期缩放倍数</string>
     <string name="physicalEsimAdapterWorkaround_title">实体 eSIM 适配器兼容处理</string>
     <string name="physicalEsimAdapterWorkaround_summary">当所选 SIM 卡无服务或仅可拨打紧急电话时隐藏其图标</string>
     <string name="physicalEsimAdapterSimSlot_title">SIM 卡</string>
@@ -190,6 +195,10 @@
     <string name="powerMenuAction_sideKeySettings">侧面按钮设置</string>
     <string name="powerMenuAction_forceRestartMessage">强制重启提示</string>
     <string name="sideKeySettings">侧面按钮设置</string>
+    <string name="supportSharedAlbumsInHide_title">允许隐藏分享的相册</string>
+    <string name="supportSharedAlbumsInHide_summary">右上角更多选项->隐藏相册</string>
+    <string name="hideVideoEditorStudio_title">隐藏视频编辑工作室</string>
+    <string name="hideRecentsCloseAllButton_title">隐藏最近任务中的“全部关闭”按钮</string>
 
     <!-- System Settings -->
     <string name="showForcePeakRefreshRatePreference_title">开发者选项显示强制最大刷新率选项</string>
@@ -237,7 +246,7 @@
     <string name="setThemeTrialNeverExpired_title">主题和图标试用永不过期</string>
     <string name="setWeatherProviderCN_title">天气源设为中国天气</string>
     <string name="useBreezyWeather_title">Breezy Weather 天气源</string>
-    <string name="useBreezyWeather_summary">使用 Breezy Weather 数据替换锁屏和 AOD 的三星天气。需要安装开启了“天气提供商”功能的 Breezy Weather 应用。</string>
+    <string name="useBreezyWeather_summary">使用 Breezy Weather 数据替换锁屏 and AOD 的三星天气。需要安装开启了“天气提供商”功能的 Breezy Weather 应用。</string>
     <string name="showMemoryUsageInRecents_title">最近任务页面显示内存信息</string>
     <string name="showMorePlaybackSpeeds_title">视频播放器添加 3.0 和 4.0 倍速</string>
     <string name="showMorePlaybackSpeeds_summary">包含本地播放器和浏览器内置播放器</string>
@@ -248,6 +257,13 @@
     <string name="supportAllNotesFeatures_title">支持三星笔记的所有功能</string>
     <string name="supportAllNotesFeatures_summary">数学求解器、AI 文生图、涂鸦生图、语音转文字、OCR、翻译</string>
     <string name="supportBlockMessage_title">支持拦截短信</string>
+    <string name="watchPairing_connectionMode_title">手表连接模式</string>
+    <string name="watchPairing_connectionMode_summary">选择 Galaxy Wearable 处理 WearOS 区域模式的方式</string>
+    <string name="watchPairing_mode_none">不修改（默认）</string>
+    <string name="watchPairing_mode_wearos_cn">WearOS CN（国行 GMS）</string>
+    <string name="watchPairing_mode_wearos_global">WearOS Global（外版 GMS）</string>
+    <string name="disableWritingToolkitGlobally_title">全局禁用写作工具包</string>
+    <string name="disableWritingToolkitGlobally_summary">通过系统框架从所有应用的文本选择菜单中移除三星写作工具包</string>
 
     <!-- Browser & SPen -->
     <string name="spoofBrowserCountryCodeToUS_title">三星浏览器伪装地区为美国</string>
@@ -298,7 +314,7 @@
     <string name="hook_desc_disableNotificationShadows">拦截 ExpandableOutlineView 构造函数，强制将 mOutlineAlpha 设置为 0，从而在保持圆角的同时禁用阴影渲染。</string>
     <string name="hook_desc_disableProgressBarOutline">Hook 进入媒体播放器的待播放轨道渲染器，将其边框画笔颜色设为透明，从而有效移除进度条的白色轮廓。</string>
     <string name="hook_desc_disableScreenshotCaptureSound">拦截系统媒体播放器专门用于截图快门音的执行路径，在框架层面有效禁用声音。</string>
-    <string name="hook_desc_doubleTapStatusBarToSleep">向 PhoneStatusBarView 注入自定义触摸事件监听器，以检测快速连续点击并广播系统休眠指令。</string>
+    <string name="hook_desc_doubleTapStatusBarToSleep">向 PhoneStatusBarView 注入自定义触摸事件监听器，以检测快速连续点击并广播 system 休眠指令。</string>
     <string name="hook_desc_enableChineseHolidayDisplay">Hook 进入三星日历的内部功能管理器，强制启用原生节假日显示逻辑，而不受当前系统区域设置的影响。</string>
     <string name="hook_desc_enable5BarSignalStrength">强制信号强度指示器使用 5 格而不是 4 格，通过覆盖运营商基础设置和移动信号图标组级别实现。</string>
     <string name="hook_desc_enableNotificationExpansionAnimation">覆盖 CentralSurfaces 中的展开逻辑以绕过条件检查，强制所有传入通知执行完整展开动画。</string>
@@ -353,15 +369,15 @@
     <string name="hook_desc_spoofBrowserCountryCodeToUS">强制浏览器识别为美国区域版本，从而启用 Google 搜索和 Bing 提供商，同时绕过中国区域的限制。</string>
     <string name="hook_desc_useSPenGoogleTranslate">覆盖 AirView 服务中的词典兼容性检查，以启用 SPen 悬浮操作中隐藏的 Google 翻译集成。</string>
     <string name="hook_desc_hideLockscreenStatusBar">拦截锁屏状态栏视图的加载过程，在设备锁定期间折叠其高度并隐藏所有系统图标。</string>
-    <string name="hook_desc_allowAllRotation">Active les quatre angles d\'orientation (0, 90, 180, 270) en remplaçant CoreRune et RotationPolicy, permettant une rotation complète même sur les appareils de la taille d\'un téléphone.</string>
+    <string name="hook_desc_allowAllRotation">Active les quatre angles d\'orientation (0, 90, 180, 270) en remplaçant CoreRune et RotationPolicy, permettant une rotation complète même sur les appareils de la taille d\'un téléphone。</string>
     <string name="hook_desc_liftFcmNetworkLimit">中和中国/香港特定的 GMS/FCM 网络限制，强制 GmsAlarmManager 中的 isChinaMode 和 isHongKongMode 为 false。</string>
     <string name="hook_desc_addBatteryLevelText">在 One UI 7.0+ 设备的 BatteryMeterView 中注入自定义 TextView，在图标旁显示数字电量。</string>
     <string name="hook_desc_physicalEsimAdapterWorkaround">动态隐藏未激活或无服务 SIM 卡槽的信号图标和运营商文本，提升使用实体 eSIM 适配器时的 UI 一致性。</string>
-    <string name="hook_desc_hideQsBarDataUsage">Intercepte la vérification de disponibilité ou la logique de visibilité de DataUsageBar pour supprimer la barre d\'informations sur l\'utilisation des données dans le panneau des paramètres rapides.</string>
+    <string name="hook_desc_hideQsBarDataUsage">Intercepte la vérification de disponibilité ou la logique de visibilité de DataUsageBar pour supprimer la barre d\'informations sur l\'utilisation des données dans le panneau des paramètres rapides。</string>
     <string name="hook_desc_disableNotificationGrouping">覆盖状态栏通知中的分组标志，防止系统将来自同一应用的多个通知折叠成单个组。</string>
     <string name="hook_desc_hideOngoingActivityMedia">拦截媒体数据管理流水线，抑制特定媒体播放器包的实时活动胶囊和通知卡片。</string>
     <string name="hook_desc_supportOutdoorMode">通过覆盖设置和 SystemUI 中的可用性检查，在亮度详情面板中公开隐藏的户外模式切换开关。</string>
-    <string name="hook_desc_spoofPhoneStatusAsOfficial">Contourne les vérifications d\'intégrité du système et de root dans les paramètres et SmartManager pour signaler l\'état de l\'appareil comme \'Officiel\' au lieu de \'Personnalisé\'.</string>
+    <string name="hook_desc_spoofPhoneStatusAsOfficial">Contourne les vérifications d\'intégrité du système et de root dans les paramètres et SmartManager pour signaler l\'état de l\'appareil comme \'Officiel\' au lieu de \'Personnalisé\'。</string>
     <string name="hook_desc_redirectCustomTab">拦截三星浏览器自定义标签页的创建，剥离自定义属性并强制在完整的独立浏览器应用中打开链接。</string>
 
     <!-- Hook Technical Details -->
@@ -397,10 +413,10 @@
     <string name="hook_tech_hideQsLabels">修改 SecQSCommonTileView.handleStateChanged 以隐藏标签。</string>
     <string name="hook_tech_hideSecureFolderStatusBarIcon">修改 StatusBarIconControllerImpl.setIcon 以抑制配置文件图标。</string>
     <string name="hook_tech_isOpStyleCHN">修改 CscFeatureUtil.isOpStyleCHNImpl 以启用中国记录样式。</string>
-    <string name="hook_tech_makeAllUserAppsAvailable">修改 DualAppUtils.isDualAppAllowed 以允许任何应用程序。</string>
+    <string name="hook_tech_makeAllUserAppsAvailable">修改 DualAppUtils.isDualAppAllowed pour autoriser n\'importe quelle application。</string>
     <string name="hook_tech_modifyMaxNeverKilledAppNum">修改 com.android.server.am.DynamicHiddenApp 中的静态字段以增加限制。</string>
     <string name="hook_tech_modifyQSClockTextSize">修改 SecQuickStatusBarHeader.onFinishInflate 以调整字体大小。</string>
-    <string name="hook_tech_noAIWatermark">修改 PhotoEditorUtils.shouldAddWatermark 以阻止插入水印。</string>
+    <string name="hook_tech_noAIWatermark">修改 PhotoEditorUtils.shouldAddWatermark pour empêcher l\'insertion du filigrane。</string>
     <string name="hook_tech_setBlockableNotificationChannel">修改 NotificationChannel 构造函数和 setBlockable 方法以解除限制。</string>
     <string name="hook_tech_setCustomCarrierName">修改 com.android.keyguard.CarrierTextManager.postToCallback 以显示自定义文本。</string>
     <string name="hook_tech_setQsClockMonospaced">修改 com.android.systemui.qs.SecQuickStatusBarHeader.onFinishInflate 以应用等宽字体。</string>
