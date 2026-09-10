@@ -16,6 +16,7 @@ import de.robv.android.xposed.XposedBridge
 import de.robv.android.xposed.XposedHelpers.callMethod
 import de.robv.android.xposed.XposedHelpers.findAndHookMethod
 import de.robv.android.xposed.XposedHelpers.findClass
+import de.robv.android.xposed.XposedHelpers.findClassIfExists
 import de.robv.android.xposed.XposedHelpers.getObjectField
 import de.robv.android.xposed.XposedHelpers.getSurroundingThis
 import de.robv.android.xposed.callbacks.XC_LoadPackage.LoadPackageParam
@@ -186,16 +187,22 @@ object Network {
             }
         }
         try {
+            val networkSpeedManager1Class = findClassIfExists(
+                "$controllerString\$NetworkSpeedManager\$1",
+                loadPackageParam.classLoader
+            ) ?: return
             findAndHookMethod(
-                $$"$$controllerString$NetworkSpeedManager$1",
-                loadPackageParam.classLoader,
+                networkSpeedManager1Class,
                 "handleMessage",
                 Message::class.java,
                 callback
             )
-            findAndHookMethod(
+            val netSpeedViewClass = findClassIfExists(
                 netSpeedViewString,
-                loadPackageParam.classLoader,
+                loadPackageParam.classLoader
+            ) ?: return
+            findAndHookMethod(
+                netSpeedViewClass,
                 "onFinishInflate",
                 object : XC_MethodHook() {
                     override fun afterHookedMethod(param: MethodHookParam) {
@@ -248,9 +255,12 @@ object Network {
             )
         }
         if (loadPackageParam.packageName == Package.SYSTEMUI) {
-            findAndHookMethod(
+            val qsTileHostClass = findClassIfExists(
                 "com.android.systemui.qs.QSTileHost",
-                loadPackageParam.classLoader,
+                loadPackageParam.classLoader
+            ) ?: return
+            findAndHookMethod(
+                qsTileHostClass,
                 "isAvailableCustomTile",
                 String::class.java,
                 object : XC_MethodHook() {

@@ -2,15 +2,23 @@ package io.github.soclear.oneuix.ui.category
 
 import android.os.Build
 import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -23,6 +31,7 @@ import io.github.soclear.oneuix.ui.component.OneUILayout
 import io.github.soclear.oneuix.ui.component.SelectItem
 import io.github.soclear.oneuix.ui.component.SwitchItem
 import java.text.Collator
+import kotlin.math.roundToInt
 
 private const val WATCH_PAIRING_MODE_CN = 1
 
@@ -181,12 +190,46 @@ fun DetailPaneOther(
         })
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
             systemItems.add(stringResource(id = R.string.showMemoryUsageInRecents_title) to {
-                SwitchItem(
-                    icon = ImageVector.vectorResource(id = R.drawable.memory),
-                    title = stringResource(id = R.string.showMemoryUsageInRecents_title),
-                    checked = uiState.showMemoryUsageInRecents,
-                    onCheckedChange = { onEvent(OtherEvent.ShowMemoryUsageInRecents(it)) }
-                )
+                var height by remember { mutableFloatStateOf(uiState.memoryUsageHeight.toFloat()) }
+                Column(modifier = Modifier.animateContentSize()) {
+                    SwitchItem(
+                        icon = ImageVector.vectorResource(id = R.drawable.memory),
+                        title = stringResource(id = R.string.showMemoryUsageInRecents_title),
+                        checked = uiState.showMemoryUsageInRecents,
+                        onCheckedChange = { onEvent(OtherEvent.ShowMemoryUsageInRecents(it)) }
+                    )
+                    AnimatedVisibility(visible = uiState.showMemoryUsageInRecents) {
+                        Column {
+                            SelectItem(
+                                title = stringResource(id = R.string.memoryUsagePosition_title),
+                                icon = ImageVector.vectorResource(id = R.drawable.tile_medium),
+                                entries = listOf(
+                                    stringResource(id = R.string.memoryUsagePosition_bottom),
+                                    stringResource(id = R.string.memoryUsagePosition_top)
+                                ),
+                                selectedIndex = uiState.memoryUsagePosition,
+                                onSelectedIndexChange = { onEvent(OtherEvent.MemoryUsagePosition(it)) }
+                            )
+
+                            Text(
+                                text = stringResource(id = R.string.memoryUsageHeight_title) + ": ${height.roundToInt()}dp",
+                                modifier = Modifier.padding(start = 72.dp, top = 8.dp, end = 24.dp),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+
+                            Slider(
+                                value = height,
+                                onValueChange = { height = it },
+                                modifier = Modifier.padding(start = 72.dp, end = 24.dp, bottom = 16.dp),
+                                valueRange = 0f..500f,
+                                onValueChangeFinished = {
+                                    onEvent(OtherEvent.MemoryUsageHeight(height.roundToInt()))
+                                }
+                            )
+                        }
+                    }
+                }
             })
         }
         systemItems.add(stringResource(id = R.string.supportBlockMessage_title) to {
@@ -330,6 +373,12 @@ sealed interface OtherEvent {
     value class ShowMemoryUsageInRecents(val value: Boolean) : OtherEvent
 
     @JvmInline
+    value class MemoryUsageHeight(val value: Int) : OtherEvent
+
+    @JvmInline
+    value class MemoryUsagePosition(val value: Int) : OtherEvent
+
+    @JvmInline
     value class ShowMorePlaybackSpeeds(val value: Boolean) : OtherEvent
 
     @JvmInline
@@ -423,6 +472,18 @@ fun SettingViewModel.onOtherEvent(event: OtherEvent) {
             is OtherEvent.ShowMemoryUsageInRecents -> preference.copy(
                 other = preference.other.copy(
                     showMemoryUsageInRecents = event.value
+                )
+            )
+
+            is OtherEvent.MemoryUsageHeight -> preference.copy(
+                other = preference.other.copy(
+                    memoryUsageHeight = event.value
+                )
+            )
+
+            is OtherEvent.MemoryUsagePosition -> preference.copy(
+                other = preference.other.copy(
+                    memoryUsagePosition = event.value
                 )
             )
 

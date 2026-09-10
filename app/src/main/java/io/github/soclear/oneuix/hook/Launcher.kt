@@ -31,15 +31,23 @@ import kotlin.math.roundToInt
 
 
 object Launcher {
-    fun showMemoryUsageInRecents(loadPackageParam: LoadPackageParam) {
+    fun showMemoryUsageInRecents(
+        loadPackageParam: LoadPackageParam,
+        height: Int = 150,
+        position: Int = 0
+    ) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
-            showMemoryUsageInRecentsTargetSdk36(loadPackageParam)
+            showMemoryUsageInRecentsTargetSdk36(loadPackageParam, height, position)
         } else {
-            showMemoryUsageInRecentsTargetSdk35(loadPackageParam)
+            showMemoryUsageInRecentsTargetSdk35(loadPackageParam, height)
         }
     }
 
-    fun showMemoryUsageInRecentsTargetSdk36(loadPackageParam: LoadPackageParam) {
+    fun showMemoryUsageInRecentsTargetSdk36(
+        loadPackageParam: LoadPackageParam,
+        height: Int,
+        position: Int
+    ) {
         if (loadPackageParam.packageName != Package.LAUNCHER ||
             Build.VERSION.SDK_INT < Build.VERSION_CODES.BAKLAVA
         ) return
@@ -84,13 +92,18 @@ object Launcher {
                             FrameLayout.LayoutParams.WRAP_CONTENT,
                             FrameLayout.LayoutParams.WRAP_CONTENT
                         ).apply {
-                            gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+                            gravity = if (position == 1) {
+                                Gravity.TOP or Gravity.CENTER_HORIZONTAL
+                            } else {
+                                Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+                            }
 
-                            // Better margin handling for landscape
-                            val isLandscape = resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
-                            // Use a smaller margin in landscape because the screen is shorter
-                            val bottomMarginDp = if (isLandscape) 40 else 150
-                            bottomMargin = dpToPx(bottomMarginDp, decorView)
+                            val margin = dpToPx(height, decorView)
+                            if (position == 1) {
+                                topMargin = margin
+                            } else {
+                                bottomMargin = margin
+                            }
                         }
                     }
                     decorView.addView(memoryTextView)
@@ -171,7 +184,10 @@ object Launcher {
         }
     }
 
-    fun showMemoryUsageInRecentsTargetSdk35(loadPackageParam: LoadPackageParam) {
+    fun showMemoryUsageInRecentsTargetSdk35(
+        loadPackageParam: LoadPackageParam,
+        height: Int
+    ) {
         if (loadPackageParam.packageName != Package.LAUNCHER ||
             Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM
         ) return
@@ -209,7 +225,7 @@ object Launcher {
                         setTextColor(Color.WHITE)
                         setTypeface(Typeface.MONOSPACE)
                         fontFeatureSettings = "'tnum' 1, 'pnum' 0"
-
+                        translationY = -dpToPx(height - 150, this)
                     }
 
                     rightTextView = TextView(constraintLayout.context).apply {
@@ -217,6 +233,7 @@ object Launcher {
                         setTextColor(Color.WHITE)
                         setTypeface(Typeface.MONOSPACE)
                         fontFeatureSettings = "'tnum' 1, 'pnum' 0"
+                        translationY = -dpToPx(height - 150, this)
                     }
 
                     addTextView(
@@ -279,6 +296,10 @@ object Launcher {
 
                 // 应用约束
                 callMethod(constraintSet, "applyTo", constraintLayout)
+            }
+
+            fun dpToPx(dp: Int, view: View): Float {
+                return dp * view.resources.displayMetrics.density
             }
         }
 

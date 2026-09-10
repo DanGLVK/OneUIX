@@ -75,9 +75,12 @@ object SystemUI {
         if (loadPackageParam.packageName != Package.SYSTEMUI) return
         try {
             val classLoader = loadPackageParam.classLoader
-            findAndHookMethod(
+            val semFloatingFeatureClass = findClassIfExists(
                 "com.samsung.android.feature.SemFloatingFeature",
-                classLoader,
+                classLoader
+            ) ?: return
+            findAndHookMethod(
+                semFloatingFeatureClass,
                 "getString",
                 String::class.java,
                 object : XC_MethodHook() {
@@ -102,10 +105,10 @@ object SystemUI {
             return
         }
         try {
-            val clazz = findClass(
+            val clazz = findClassIfExists(
                 "com.android.systemui.statusbar.phone.IndicatorGardenAlgorithmCenterCutout",
                 loadPackageParam.classLoader
-            )
+            ) ?: return
             if (left != null) {
                 findAndHookMethod(
                     clazz,
@@ -146,9 +149,12 @@ object SystemUI {
     ) {
         if (loadPackageParam.packageName != Package.SYSTEMUI || (widthScale == null && heightScale == null)) return
         try {
-            findAndHookMethod(
+            val batteryMeterViewClass = findClassIfExists(
                 "com.android.systemui.battery.BatteryMeterView",
-                loadPackageParam.classLoader,
+                loadPackageParam.classLoader
+            ) ?: return
+            findAndHookMethod(
+                batteryMeterViewClass,
                 "scaleBatteryMeterViewsLegacy",
                 object : XC_MethodHook() {
                     override fun afterHookedMethod(param: MethodHookParam) {
@@ -178,9 +184,12 @@ object SystemUI {
             return
         }
         try {
-            findAndHookMethod(
+            val batteryMeterViewClass = findClassIfExists(
                 "com.android.systemui.battery.BatteryMeterView",
-                loadPackageParam.classLoader,
+                loadPackageParam.classLoader
+            ) ?: return
+            findAndHookMethod(
+                batteryMeterViewClass,
                 "updatePercentText",
                 object : XC_MethodHook() {
                     @SuppressLint("SetTextI18n")
@@ -207,7 +216,8 @@ object SystemUI {
                 "com.android.systemui.statusbar.phone.StatusBarIconControllerImpl"
             }
 
-            XposedBridge.hookAllConstructors(findClass(className, loadPackageParam.classLoader), object : XC_MethodHook() {
+            val clazz = findClassIfExists(className, loadPackageParam.classLoader) ?: return
+            XposedBridge.hookAllConstructors(clazz, object : XC_MethodHook() {
                 @Suppress("UNCHECKED_CAST")
                 override fun afterHookedMethod(param: MethodHookParam) {
                     val mSystemIconsAllowList = getObjectField(param.thisObject, "mSystemIconsAllowList") as ArrayList<String>
@@ -224,12 +234,12 @@ object SystemUI {
     fun disableScreenshotCaptureSound(loadPackageParam: LoadPackageParam) {
         if (loadPackageParam.packageName != Package.SYSTEMUI) return
         try {
-            val screenshotCaptureSoundClass = findClass(
+            val screenshotCaptureSoundClass = findClassIfExists(
                 "com.android.systemui.screenshot.${
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) "sep."
                     else ""
                 }ScreenshotCaptureSound", loadPackageParam.classLoader
-            )
+            ) ?: return
             hookAllMethods(screenshotCaptureSoundClass, "play", returnConstant(null))
         } catch (t: Throwable) {
             XposedBridge.log(t)
@@ -321,10 +331,10 @@ object SystemUI {
         }
 
         try {
-            val switchPreferenceClass = findClass(
+            val switchPreferenceClass = findClassIfExists(
                 "com.android.systemui.qs.SecQSSwitchPreference",
                 loadPackageParam.classLoader
-            )
+            ) ?: return
             (findClassIfExists(
                 "com.android.systemui.settings.brightness.BrightnessDetailAdapter",
                 loadPackageParam.classLoader
@@ -359,9 +369,12 @@ object SystemUI {
             Build.VERSION.SDK_INT != Build.VERSION_CODES.UPSIDE_DOWN_CAKE
         ) return
         try {
-            findAndHookMethod(
+            val qsTileHostClass = findClassIfExists(
                 "com.android.systemui.qs.QSTileHost",
-                loadPackageParam.classLoader,
+                loadPackageParam.classLoader
+            ) ?: return
+            findAndHookMethod(
+                qsTileHostClass,
                 "createTile",
                 String::class.java,
                 object : XC_MethodHook() {
@@ -382,9 +395,12 @@ object SystemUI {
             Build.VERSION.SDK_INT != Build.VERSION_CODES.UPSIDE_DOWN_CAKE
         ) return
         try {
-            findAndHookMethod(
+            val qsTileHostClass = findClassIfExists(
                 "com.android.systemui.qs.QSTileHost",
-                loadPackageParam.classLoader,
+                loadPackageParam.classLoader
+            ) ?: return
+            findAndHookMethod(
+                qsTileHostClass,
                 "createTile",
                 String::class.java,
                 object : XC_MethodHook() {
@@ -420,17 +436,23 @@ object SystemUI {
         if (QsBar.NearbyDevicesAndDeviceControl in qsBarSet && ONE_UI_VERSION < 80500) {
             try {
                 if (loadPackageParam.appInfo.targetSdkVersion >= Build.VERSION_CODES.BAKLAVA) {
-                    findAndHookMethod(
+                    val bottomLargeTileBarClass = findClassIfExists(
                         "com.android.systemui.qs.bar.BottomLargeTileBar",
-                        loadPackageParam.classLoader,
+                        loadPackageParam.classLoader
+                    ) ?: return
+                    findAndHookMethod(
+                        bottomLargeTileBarClass,
                         "showBar",
                         Boolean::class.javaPrimitiveType,
                         callback
                     )
                 } else {
-                    findAndHookMethod(
+                    val largeTileBarClass = findClassIfExists(
                         "com.android.systemui.qs.bar.LargeTileBar",
-                        loadPackageParam.classLoader,
+                        loadPackageParam.classLoader
+                    ) ?: return
+                    findAndHookMethod(
+                        largeTileBarClass,
                         "updateLayout",
                         LinearLayout::class.java,
                         object : XC_MethodHook() {
@@ -452,9 +474,12 @@ object SystemUI {
 
         if (QsBar.MediaPlayer in qsBarSet && ONE_UI_VERSION < 80500) {
             try {
-                findAndHookMethod(
+                val qsMediaPlayerBarClass = findClassIfExists(
                     "com.android.systemui.qs.bar.QSMediaPlayerBar",
-                    loadPackageParam.classLoader,
+                    loadPackageParam.classLoader
+                ) ?: return
+                findAndHookMethod(
+                    qsMediaPlayerBarClass,
                     "inflateViews",
                     ViewGroup::class.java,
                     callback
@@ -484,9 +509,12 @@ object SystemUI {
                         )
                     }
                 } else if (loadPackageParam.appInfo.targetSdkVersion >= Build.VERSION_CODES.BAKLAVA) {
-                    findAndHookMethod(
+                    val barItemImplClass = findClassIfExists(
                         "com.android.systemui.qs.bar.BarItemImpl",
-                        loadPackageParam.classLoader,
+                        loadPackageParam.classLoader
+                    ) ?: return
+                    findAndHookMethod(
+                        barItemImplClass,
                         "showBar",
                         Boolean::class.javaPrimitiveType,
                         object : XC_MethodHook() {
@@ -499,9 +527,12 @@ object SystemUI {
                         }
                     )
                 } else {
-                    findAndHookMethod(
+                    val securityFooterBarClass = findClassIfExists(
                         "com.android.systemui.qs.bar.SecurityFooterBar",
-                        loadPackageParam.classLoader,
+                        loadPackageParam.classLoader
+                    ) ?: return
+                    findAndHookMethod(
+                        securityFooterBarClass,
                         "onVisibilityChanged",
                         Int::class.javaPrimitiveType,
                         callback
@@ -532,9 +563,12 @@ object SystemUI {
                         )
                     }
                 } else {
-                    findAndHookMethod(
+                    val dataUsageBarClass = findClassIfExists(
                         "com.android.systemui.qs.bar.DataUsageBar",
-                        loadPackageParam.classLoader,
+                        loadPackageParam.classLoader
+                    ) ?: return
+                    findAndHookMethod(
+                        dataUsageBarClass,
                         "isAvailable",
                         returnConstant(false)
                     )
@@ -546,9 +580,12 @@ object SystemUI {
 
         if (QsBar.SmartViewAndModes in qsBarSet && ONE_UI_VERSION < 80500) {
             try {
-                findAndHookMethod(
+                val barItemImplClass = findClassIfExists(
                     "com.android.systemui.qs.bar.BarItemImpl",
-                    loadPackageParam.classLoader,
+                    loadPackageParam.classLoader
+                ) ?: return
+                findAndHookMethod(
+                    barItemImplClass,
                     "showBar",
                     Boolean::class.javaPrimitiveType,
                     object : XC_MethodHook() {
@@ -573,9 +610,12 @@ object SystemUI {
             if (!nearbyDevicesAndDeviceControl && !smartViewAndModes) {
                 return
             }
-            findAndHookMethod(
+            val topLargeTileBarClass = findClassIfExists(
                 "com.android.systemui.qs.bar.TopLargeTileBar",
-                loadPackageParam.classLoader,
+                loadPackageParam.classLoader
+            ) ?: return
+            findAndHookMethod(
+                topLargeTileBarClass,
                 "addTile",
                 "com.android.systemui.qs.SecQSPanelControllerBase\$TileRecord",
                 object : XC_MethodHook() {
@@ -607,9 +647,12 @@ object SystemUI {
             ONE_UI_VERSION >= 80500
         ) return
         try {
-            findAndHookMethod(
+            val tileChunkLayoutBarClass = findClassIfExists(
                 "com.android.systemui.qs.bar.TileChunkLayoutBar",
-                loadPackageParam.classLoader,
+                loadPackageParam.classLoader
+            ) ?: return
+            findAndHookMethod(
+                tileChunkLayoutBarClass,
                 "setContainerHeight",
                 Int::class.javaPrimitiveType,
                 object : XC_MethodHook() {
@@ -623,9 +666,12 @@ object SystemUI {
         }
 
         try {
-            findAndHookMethod(
+            val tileChunkLayoutBarClass = findClassIfExists(
                 "com.android.systemui.qs.bar.TileChunkLayoutBar",
-                loadPackageParam.classLoader,
+                loadPackageParam.classLoader
+            ) ?: return
+            findAndHookMethod(
+                tileChunkLayoutBarClass,
                 "inflateViews",
                 ViewGroup::class.java,
                 object : XC_MethodHook() {
@@ -651,9 +697,12 @@ object SystemUI {
         ) return
         try {
             // 单独
-            findAndHookMethod(
+            val panelTransitionAnimatorClass = findClassIfExists(
                 "com.android.systemui.qs.animator.PanelTransitionAnimator",
-                loadPackageParam.classLoader,
+                loadPackageParam.classLoader
+            ) ?: return
+            findAndHookMethod(
+                panelTransitionAnimatorClass,
                 "setQs",
                 "com.android.systemui.plugins.qs.QS",
                 object : XC_MethodHook() {
@@ -679,20 +728,31 @@ object SystemUI {
                     setObjectField(param.thisObject, "mClockDateContainer", View(mContext))
                 }
             }
+            val legacyQsExpandAnimatorClass = findClassIfExists(
+                "com.android.systemui.qs.animator.LegacyQsExpandAnimator",
+                loadPackageParam.classLoader
+            )
+            val qsExpandAnimatorClass = findClassIfExists(
+                "com.android.systemui.qs.animator.QsExpandAnimator",
+                loadPackageParam.classLoader
+            )
+
             if (loadPackageParam.appInfo.targetSdkVersion >= Build.VERSION_CODES.BAKLAVA) {
-                findAndHookMethod(
-                    "com.android.systemui.qs.animator.LegacyQsExpandAnimator",
-                    loadPackageParam.classLoader,
-                    "updateViews\$2",
-                    callback
-                )
+                legacyQsExpandAnimatorClass?.let {
+                    findAndHookMethod(
+                        it,
+                        "updateViews\$2",
+                        callback
+                    )
+                }
             } else {
-                findAndHookMethod(
-                    "com.android.systemui.qs.animator.QsExpandAnimator",
-                    loadPackageParam.classLoader,
-                    "updateViews",
-                    callback
-                )
+                qsExpandAnimatorClass?.let {
+                    findAndHookMethod(
+                        it,
+                        "updateViews",
+                        callback
+                    )
+                }
             }
         } catch (t: Throwable) {
             XposedBridge.log(t)
@@ -731,9 +791,12 @@ object SystemUI {
             }
         }
         try {
-            findAndHookMethod(
+            val secQuickStatusBarHeaderClass = findClassIfExists(
                 "com.android.systemui.qs.SecQuickStatusBarHeader",
-                loadPackageParam.classLoader,
+                loadPackageParam.classLoader
+            ) ?: return
+            findAndHookMethod(
+                secQuickStatusBarHeaderClass,
                 "onFinishInflate",
                 callback
             )
@@ -746,35 +809,46 @@ object SystemUI {
     fun updateStatusBarClockEverySecond(loadPackageParam: LoadPackageParam) {
         if (loadPackageParam.packageName != Package.SYSTEMUI) return
         // 每秒更新
-        findAndHookMethod(
+        val qsClockQuickStarHelperClass = findClassIfExists(
             "com.android.systemui.statusbar.policy.QSClockQuickStarHelper",
-            loadPackageParam.classLoader,
-            "updateSecondsClockHandler",
-            object : XC_MethodHook() {
-                override fun afterHookedMethod(param: MethodHookParam) {
-                    val mSecondsHandler = getObjectField(param.thisObject, "mSecondsHandler")
-                    if (mSecondsHandler != null) return
-                    val looper = Looper.myLooper() ?: return
-                    val handler = Handler(looper)
-                    setObjectField(param.thisObject, "mSecondsHandler", handler)
-                    val mSecondTick = getObjectField(param.thisObject, "mSecondTick") as Runnable
-                    handler.post(mSecondTick)
-                }
-            }
+            loadPackageParam.classLoader
         )
+        qsClockQuickStarHelperClass?.let {
+            findAndHookMethod(
+                it,
+                "updateSecondsClockHandler",
+                object : XC_MethodHook() {
+                    override fun afterHookedMethod(param: MethodHookParam) {
+                        val mSecondsHandler = getObjectField(param.thisObject, "mSecondsHandler")
+                        if (mSecondsHandler != null) return
+                        val looper = Looper.myLooper() ?: return
+                        val handler = Handler(looper)
+                        setObjectField(param.thisObject, "mSecondsHandler", handler)
+                        val mSecondTick =
+                            getObjectField(param.thisObject, "mSecondTick") as Runnable
+                        handler.post(mSecondTick)
+                    }
+                }
+            )
+        }
 
         // 数字字体等宽
-        findAndHookMethod(
+        val qsClockIndicatorViewControllerClass = findClassIfExists(
             "com.android.systemui.statusbar.policy.QSClockIndicatorViewController",
-            loadPackageParam.classLoader,
-            "onViewAttached",
-            object : XC_MethodHook() {
-                override fun afterHookedMethod(param: MethodHookParam) {
-                    val clockTextView = getObjectField(param.thisObject, "view") as TextView
-                    clockTextView.fontFeatureSettings = "tnum"
-                }
-            }
+            loadPackageParam.classLoader
         )
+        qsClockIndicatorViewControllerClass?.let {
+            findAndHookMethod(
+                it,
+                "onViewAttached",
+                object : XC_MethodHook() {
+                    override fun afterHookedMethod(param: MethodHookParam) {
+                        val clockTextView = getObjectField(param.thisObject, "view") as TextView
+                        clockTextView.fontFeatureSettings = "tnum"
+                    }
+                }
+            )
+        }
     }
 
     fun setStatusBarClockFormat(loadPackageParam: LoadPackageParam, format: String) {
@@ -801,9 +875,12 @@ object SystemUI {
             }
         }
         try {
-            findAndHookMethod(
+            val qsClockIndicatorViewClass = findClassIfExists(
                 "com.android.systemui.statusbar.policy.QSClockIndicatorView",
-                loadPackageParam.classLoader,
+                loadPackageParam.classLoader
+            ) ?: return
+            findAndHookMethod(
+                qsClockIndicatorViewClass,
                 "notifyTimeChanged",
                 "com.android.systemui.statusbar.policy.QSClockBellSound",
                 callback
@@ -824,10 +901,17 @@ object SystemUI {
         }
 
         try {
+            val statusBarIconControllerImplClass = findClassIfExists(
+                "com.android.systemui.statusbar.phone.ui.StatusBarIconControllerImpl",
+                loadPackageParam.classLoader
+            ) ?: findClassIfExists(
+                "com.android.systemui.statusbar.phone.StatusBarIconControllerImpl",
+                loadPackageParam.classLoader
+            ) ?: return
+
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
                 findAndHookMethod(
-                    "com.android.systemui.statusbar.phone.ui.StatusBarIconControllerImpl",
-                    loadPackageParam.classLoader,
+                    statusBarIconControllerImplClass,
                     "setIcon",
                     String::class.java,
                     "com.android.systemui.statusbar.phone.StatusBarIconHolder",
@@ -835,8 +919,7 @@ object SystemUI {
                 )
             } else {
                 findAndHookMethod(
-                    "com.android.systemui.statusbar.phone.StatusBarIconControllerImpl",
-                    loadPackageParam.classLoader,
+                    statusBarIconControllerImplClass,
                     "setIcon",
                     String::class.java,
                     Int::class.javaPrimitiveType,
@@ -853,9 +936,15 @@ object SystemUI {
     fun restoreBluetoothStatusBarIcon(loadPackageParam: LoadPackageParam) {
         if (loadPackageParam.packageName != Package.SYSTEMUI) return
         try {
-            findAndHookMethod(
+            val statusBarIconControllerImplClass = findClassIfExists(
                 "com.android.systemui.statusbar.phone.ui.StatusBarIconControllerImpl",
-                loadPackageParam.classLoader,
+                loadPackageParam.classLoader
+            ) ?: findClassIfExists(
+                "com.android.systemui.statusbar.phone.StatusBarIconControllerImpl",
+                loadPackageParam.classLoader
+            ) ?: return
+            findAndHookMethod(
+                statusBarIconControllerImplClass,
                 "hideBySimplification",
                 "com.android.systemui.statusbar.phone.ui.IconManager",
                 String::class.java,
@@ -880,31 +969,38 @@ object SystemUI {
             Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM
         ) return
 
+        val notificationIconContainerClass = findClassIfExists(
+            "com.android.systemui.statusbar.phone.NotificationIconContainer",
+            loadPackageParam.classLoader
+        )
+
         if (ONE_UI_VERSION >= 80500) {
-            try {
-                findAndHookMethod(
-                    "com.android.systemui.statusbar.phone.NotificationIconContainer",
-                    loadPackageParam.classLoader,
-                    "shouldForceOverflow",
-                    Int::class.javaPrimitiveType,
-                    Float::class.javaPrimitiveType,
-                    Int::class.javaPrimitiveType,
-                    object : XC_MethodHook() {
-                        override fun beforeHookedMethod(param: MethodHookParam) {
-                            param.args[2] = max
+            notificationIconContainerClass?.let {
+                try {
+                    findAndHookMethod(
+                        it,
+                        "shouldForceOverflow",
+                        Int::class.javaPrimitiveType,
+                        Float::class.javaPrimitiveType,
+                        Int::class.javaPrimitiveType,
+                        object : XC_MethodHook() {
+                            override fun beforeHookedMethod(param: MethodHookParam) {
+                                param.args[2] = max
+                            }
                         }
-                    }
-                )
-            } catch (t: Throwable) {
-                XposedBridge.log(t)
+                    )
+                } catch (t: Throwable) {
+                    XposedBridge.log(t)
+                }
             }
 
             try {
+                val notificationIconContainerStatusBarViewModelClass = findClassIfExists(
+                    "com.android.systemui.statusbar.notification.icon.ui.viewmodel.NotificationIconContainerStatusBarViewModel",
+                    loadPackageParam.classLoader
+                ) ?: return
                 hookAllConstructors(
-                    findClass(
-                        "com.android.systemui.statusbar.notification.icon.ui.viewmodel.NotificationIconContainerStatusBarViewModel",
-                        loadPackageParam.classLoader
-                    ),
+                    notificationIconContainerStatusBarViewModelClass,
                     object : XC_MethodHook() {
                         override fun afterHookedMethod(param: MethodHookParam) {
                             setIntField(param.thisObject, "maxIcons", Int.MAX_VALUE)
@@ -916,34 +1012,34 @@ object SystemUI {
             }
             return
         }
-        try {
-            findAndHookMethod(
-                "com.android.systemui.statusbar.phone.NotificationIconContainer",
-                loadPackageParam.classLoader,
-                "shouldForceOverflow",
-                Int::class.javaPrimitiveType,
-                Int::class.javaPrimitiveType,
-                Float::class.javaPrimitiveType,
-                Int::class.javaPrimitiveType,
-                object : XC_MethodHook() {
-                    override fun beforeHookedMethod(param: MethodHookParam) {
-                        param.args[3] = max
+        notificationIconContainerClass?.let {
+            try {
+                findAndHookMethod(
+                    it,
+                    "shouldForceOverflow",
+                    Int::class.javaPrimitiveType,
+                    Int::class.javaPrimitiveType,
+                    Float::class.javaPrimitiveType,
+                    Int::class.javaPrimitiveType,
+                    object : XC_MethodHook() {
+                        override fun beforeHookedMethod(param: MethodHookParam) {
+                            param.args[3] = max
+                        }
                     }
-                }
-            )
+                )
 
-            findAndHookMethod(
-                "com.android.systemui.statusbar.phone.NotificationIconContainer",
-                loadPackageParam.classLoader,
-                "initResources",
-                object : XC_MethodHook() {
-                    override fun afterHookedMethod(param: MethodHookParam) {
-                        setIntField(param.thisObject, "mMaxStaticIcons", Int.MAX_VALUE)
+                findAndHookMethod(
+                    it,
+                    "initResources",
+                    object : XC_MethodHook() {
+                        override fun afterHookedMethod(param: MethodHookParam) {
+                            setIntField(param.thisObject, "mMaxStaticIcons", Int.MAX_VALUE)
+                        }
                     }
-                }
-            )
-        } catch (t: Throwable) {
-            XposedBridge.log(t)
+                )
+            } catch (t: Throwable) {
+                XposedBridge.log(t)
+            }
         }
     }
 
@@ -975,9 +1071,12 @@ object SystemUI {
             }
         }
         try {
-            findAndHookMethod(
+            val phoneStatusBarViewClass = findClassIfExists(
                 "com.android.systemui.statusbar.phone.PhoneStatusBarView",
-                loadPackageParam.classLoader,
+                loadPackageParam.classLoader
+            ) ?: return
+            findAndHookMethod(
+                phoneStatusBarViewClass,
                 "onTouchEvent",
                 MotionEvent::class.java,
                 callback
@@ -991,9 +1090,12 @@ object SystemUI {
     fun hideLockscreenStatusBar(loadPackageParam: LoadPackageParam) {
         if (loadPackageParam.packageName != Package.SYSTEMUI) return
         try {
-            findAndHookMethod(
+            val keyguardStatusBarViewClass = findClassIfExists(
                 "com.android.systemui.statusbar.phone.KeyguardStatusBarView",
-                loadPackageParam.classLoader,
+                loadPackageParam.classLoader
+            ) ?: return
+            findAndHookMethod(
+                keyguardStatusBarViewClass,
                 "setVisibility",
                 Int::class.javaPrimitiveType,
                 object : XC_MethodHook() {
@@ -1013,10 +1115,10 @@ object SystemUI {
             Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM
         ) return
         try {
-            val qsShortenDateClass = findClass(
+            val qsShortenDateClass = findClassIfExists(
                 "com.android.systemui.statusbar.policy.QSShortenDate",
                 loadPackageParam.classLoader
-            )
+            ) ?: return
             findAndHookConstructor(
                 qsShortenDateClass,
                 Context::class.java,
@@ -1099,16 +1201,22 @@ object SystemUI {
         }
 
         try {
-            findAndHookMethod(
+            val volumeBarClass = findClassIfExists(
                 "com.android.systemui.qs.bar.VolumeBar",
-                loadPackageParam.classLoader,
+                loadPackageParam.classLoader
+            ) ?: return
+            findAndHookMethod(
+                volumeBarClass,
                 "inflateViews",
                 ViewGroup::class.java,
                 callback
             )
-            findAndHookMethod(
+            val volumeSeekbarChangeListenerClass = findClassIfExists(
                 "com.android.systemui.qs.bar.VolumeToggleSeekBar\$VolumeSeekbarChangeListener",
-                loadPackageParam.classLoader,
+                loadPackageParam.classLoader
+            ) ?: return
+            findAndHookMethod(
+                volumeSeekbarChangeListenerClass,
                 "onProgressChanged",
                 SeekBar::class.java,
                 Int::class.javaPrimitiveType,
@@ -1162,16 +1270,22 @@ object SystemUI {
         }
 
         try {
-            findAndHookMethod(
+            val brightnessSliderControllerClass = findClassIfExists(
                 "com.android.systemui.settings.brightness.BrightnessSliderController",
-                loadPackageParam.classLoader,
+                loadPackageParam.classLoader
+            ) ?: return
+            findAndHookMethod(
+                brightnessSliderControllerClass,
                 "onViewAttached",
                 callback
             )
 
-            findAndHookMethod(
+            val brightnessSliderController2Class = findClassIfExists(
                 "com.android.systemui.settings.brightness.BrightnessSliderController\$2",
-                loadPackageParam.classLoader,
+                loadPackageParam.classLoader
+            ) ?: return
+            findAndHookMethod(
+                brightnessSliderController2Class,
                 "onProgressChanged",
                 SeekBar::class.java,
                 Int::class.javaPrimitiveType,
@@ -1210,9 +1324,12 @@ object SystemUI {
             }
         }
         try {
-            findAndHookMethod(
+            val batteryMeterViewControllerClass = findClassIfExists(
                 "com.android.systemui.battery.BatteryMeterViewController",
-                loadPackageParam.classLoader,
+                loadPackageParam.classLoader
+            ) ?: return
+            findAndHookMethod(
+                batteryMeterViewControllerClass,
                 "onViewAttached",
                 callback
             )
@@ -1257,9 +1374,12 @@ object SystemUI {
     fun disableNotificationGrouping(loadPackageParam: LoadPackageParam) {
         if (loadPackageParam.packageName != Package.SYSTEMUI) return
         try {
-            findAndHookMethod(
+            val statusBarNotificationClass = findClassIfExists(
                 "android.service.notification.StatusBarNotification",
-                loadPackageParam.classLoader,
+                loadPackageParam.classLoader
+            ) ?: return
+            findAndHookMethod(
+                statusBarNotificationClass,
                 "isGroup",
                 returnConstant(false)
             )
@@ -1271,9 +1391,12 @@ object SystemUI {
         // clears all the app's notifications. Filter it out of the shade list
         // while keeping it in NotifCollection so lifecycle events stay consistent.
         try {
-            findAndHookMethod(
+            val shadeListBuilderClass = findClassIfExists(
                 "com.android.systemui.statusbar.notification.collection.ShadeListBuilder",
-                loadPackageParam.classLoader,
+                loadPackageParam.classLoader
+            ) ?: return
+            findAndHookMethod(
+                shadeListBuilderClass,
                 "applyFilters",
                 "com.android.systemui.statusbar.notification.collection.NotificationEntry",
                 Long::class.javaPrimitiveType,
@@ -1301,9 +1424,12 @@ object SystemUI {
     fun hideOngoingActivityMedia(loadPackageParam: LoadPackageParam, packages: Set<String>) {
         if (loadPackageParam.packageName != Package.SYSTEMUI || packages.isEmpty()) return
         try {
-            findAndHookMethod(
+            val legacyMediaDataManagerImplClass = findClassIfExists(
                 "com.android.systemui.media.controls.domain.pipeline.LegacyMediaDataManagerImpl",
-                loadPackageParam.classLoader,
+                loadPackageParam.classLoader
+            ) ?: return
+            findAndHookMethod(
+                legacyMediaDataManagerImplClass,
                 "onNotificationAdded",
                 String::class.java,
                 "android.service.notification.StatusBarNotification",
@@ -1329,9 +1455,12 @@ object SystemUI {
     fun setCustomCarrierName(loadPackageParam: LoadPackageParam, carrierName: String) {
         if (loadPackageParam.packageName != Package.SYSTEMUI) return
         try {
-            findAndHookMethod(
+            val carrierTextManagerClass = findClassIfExists(
                 "com.android.keyguard.CarrierTextManager",
-                loadPackageParam.classLoader,
+                loadPackageParam.classLoader
+            ) ?: return
+            findAndHookMethod(
+                carrierTextManagerClass,
                 "postToCallback",
                 "com.android.keyguard.CarrierTextManager\$CarrierTextCallbackInfo",
                 object : XC_MethodHook() {
@@ -1351,9 +1480,12 @@ object SystemUI {
         if (loadPackageParam.packageName != Package.SYSTEMUI) return
 
         try {
-            findAndHookMethod(
+            val shadeCarrierClass = findClassIfExists(
                 "com.android.systemui.shade.carrier.ShadeCarrier",
-                loadPackageParam.classLoader,
+                loadPackageParam.classLoader
+            ) ?: return
+            findAndHookMethod(
+                shadeCarrierClass,
                 "setCarrierText",
                 CharSequence::class.java,
                 object : XC_MethodHook() {
@@ -1382,9 +1514,12 @@ object SystemUI {
     fun hideQsLabels(loadPackageParam: LoadPackageParam) {
         if (loadPackageParam.packageName != Package.SYSTEMUI) return
         try {
-            findAndHookMethod(
+            val qsPanelHostClass = findClassIfExists(
                 "com.android.systemui.qs.QSPanelHost",
-                loadPackageParam.classLoader,
+                loadPackageParam.classLoader
+            ) ?: return
+            findAndHookMethod(
+                qsPanelHostClass,
                 "createTileView",
                 "com.android.systemui.plugins.qs.QSTile",
                 Boolean::class.javaPrimitiveType,
@@ -1399,9 +1534,12 @@ object SystemUI {
                 }
             )
 
-            findAndHookMethod(
+            val secQSCommonTileViewClass = findClassIfExists(
                 "com.android.systemui.qs.tileimpl.SecQSCommonTileView",
-                loadPackageParam.classLoader,
+                loadPackageParam.classLoader
+            ) ?: return
+            findAndHookMethod(
+                secQSCommonTileViewClass,
                 "handleStateChanged",
                 "com.android.systemui.plugins.qs.QSTile\$State",
                 Boolean::class.javaPrimitiveType,
@@ -1446,9 +1584,12 @@ object SystemUI {
     fun disableDeviceControlUiOverride(loadPackageParam: LoadPackageParam) {
         if (loadPackageParam.packageName != Package.SYSTEMUI) return
         try {
-            findAndHookMethod(
+            val controlsListingControllerImplClass = findClassIfExists(
                 "com.android.systemui.controls.management.ControlsListingControllerImpl",
-                loadPackageParam.classLoader,
+                loadPackageParam.classLoader
+            ) ?: return
+            findAndHookMethod(
+                controlsListingControllerImplClass,
                 "updateServices",
                 MutableList::class.java,
                 object : XC_MethodHook() {
@@ -1470,9 +1611,12 @@ object SystemUI {
         if (loadPackageParam.packageName != Package.SYSTEMUI) return
 
         try {
-            findAndHookMethod(
+            val centralSurfacesImplClass = findClassIfExists(
                 "com.android.systemui.statusbar.phone.CentralSurfacesImpl",
-                loadPackageParam.classLoader,
+                loadPackageParam.classLoader
+            ) ?: return
+            findAndHookMethod(
+                centralSurfacesImplClass,
                 "shouldAnimateLaunch",
                 Boolean::class.javaPrimitiveType,
                 object : XC_MethodReplacement() {
@@ -1505,22 +1649,22 @@ object SystemUI {
                                 getObjectField(effectView, "mMorphView") as? View ?: return
 
                             try {
-                                val dependencyClass = findClass(
+                                val dependencyClass = findClassIfExists(
                                     "com.android.systemui.Dependency",
                                     loadPackageParam.classLoader
-                                )
-                                val activityStarterClass = findClass(
+                                ) ?: return
+                                val activityStarterClass = findClassIfExists(
                                     "com.android.systemui.plugins.ActivityStarter",
                                     loadPackageParam.classLoader
-                                )
+                                ) ?: return
 
                                 val activityStarter =
                                     callStaticMethod(dependencyClass, "get", activityStarterClass)
 
-                                val controllerClass = findClass(
+                                val controllerClass = findClassIfExists(
                                     "com.android.systemui.animation.ActivityTransitionAnimator\$Controller",
                                     loadPackageParam.classLoader
-                                )
+                                ) ?: return
 
                                 val controller = callStaticMethod(
                                     controllerClass,
@@ -1559,8 +1703,9 @@ object SystemUI {
     ) {
         if (loadPackageParam.packageName != Package.SYSTEMUI) return
         try {
-            val rendererClass =
+            val rendererClassStr =
                 "com.android.systemui.media.audiovisseekbar.renderer.track.auto.MultiWaveAreaTrackRenderer"
+            val rendererClass = findClassIfExists(rendererClassStr, loadPackageParam.classLoader) ?: return
             val configClass = findClassIfExists(
                 "com.android.systemui.media.audiovisseekbar.config.AudioVisSeekBarConfig",
                 loadPackageParam.classLoader
@@ -1569,7 +1714,6 @@ object SystemUI {
 
             findAndHookConstructor(
                 rendererClass,
-                loadPackageParam.classLoader,
                 View::class.java,
                 configClass,
                 object : XC_MethodHook() {
@@ -1652,9 +1796,12 @@ object SystemUI {
     fun disableNotificationShadows(loadPackageParam: LoadPackageParam) {
         if (loadPackageParam.packageName != Package.SYSTEMUI) return
         try {
-            findAndHookConstructor(
+            val expandableOutlineViewClass = findClassIfExists(
                 "com.android.systemui.statusbar.notification.row.ExpandableOutlineView",
-                loadPackageParam.classLoader,
+                loadPackageParam.classLoader
+            ) ?: return
+            findAndHookConstructor(
+                expandableOutlineViewClass,
                 Context::class.java,
                 AttributeSet::class.java,
                 object : XC_MethodHook() {
@@ -1671,14 +1818,18 @@ object SystemUI {
     fun disableProgressBarOutline(loadPackageParam: LoadPackageParam) {
         if (loadPackageParam.packageName != Package.SYSTEMUI) return
         try {
-            findAndHookConstructor(
+            val remainTrackLineRendererClass = findClassIfExists(
                 "com.android.systemui.media.audiovisseekbar.renderer.track.RemainTrackLineRenderer",
-                loadPackageParam.classLoader,
+                loadPackageParam.classLoader
+            ) ?: return
+            val audioVisSeekBarConfigClass = findClassIfExists(
+                "com.android.systemui.media.audiovisseekbar.config.AudioVisSeekBarConfig",
+                loadPackageParam.classLoader
+            ) ?: return
+            findAndHookConstructor(
+                remainTrackLineRendererClass,
                 View::class.java,
-                findClass(
-                    "com.android.systemui.media.audiovisseekbar.config.AudioVisSeekBarConfig",
-                    loadPackageParam.classLoader
-                ),
+                audioVisSeekBarConfigClass,
                 object : XC_MethodHook() {
                     override fun afterHookedMethod(param: MethodHookParam) {
                         val borderPaint =
@@ -1696,9 +1847,12 @@ object SystemUI {
     fun disableMediaPlayerMarquee(loadPackageParam: LoadPackageParam) {
         if (loadPackageParam.packageName != Package.SYSTEMUI) return
         try {
-            findAndHookMethod(
+            val secMediaControlPanelClass = findClassIfExists(
                 "com.android.systemui.media.SecMediaControlPanel",
-                loadPackageParam.classLoader,
+                loadPackageParam.classLoader
+            ) ?: return
+            findAndHookMethod(
+                secMediaControlPanelClass,
                 "setTitleAndArtistMarquee",
                 Boolean::class.javaPrimitiveType,
                 object : XC_MethodHook() {
@@ -1715,10 +1869,10 @@ object SystemUI {
     fun disableLockscreenWidgetBlur(loadPackageParam: LoadPackageParam) {
         if (loadPackageParam.packageName != Package.SYSTEMUI) return
         try {
-            val pluginFaceWidgetManagerClass = findClass(
+            val pluginFaceWidgetManagerClass = findClassIfExists(
                 "com.android.systemui.facewidget.plugin.PluginFaceWidgetManager",
                 loadPackageParam.classLoader
-            )
+            ) ?: return
 
             findAndHookMethod(
                 pluginFaceWidgetManagerClass,
@@ -1794,11 +1948,11 @@ object SystemUI {
             val extraBrightnessClassStr =
                 "com.android.systemui.settings.brightness.QuickBarBrightnessExtraBrightness"
             val extraBrightnessClass =
-                findClass(extraBrightnessClassStr, classLoader)
-            val settingsSystemClass = findClass(
+                findClassIfExists(extraBrightnessClassStr, classLoader) ?: return
+            val settingsSystemClass = findClassIfExists(
                 "android.provider.Settings\$System",
                 classLoader
-            )
+            ) ?: return
 
             findAndHookMethod(
                 "com.samsung.android.feature.SemFloatingFeature",
@@ -1859,9 +2013,12 @@ object SystemUI {
                 }
             )
 
-            findAndHookMethod(
+            val brightnessDetailAdapterClass = findClassIfExists(
                 "com.android.systemui.settings.brightness.BrightnessDetailAdapter",
-                classLoader,
+                classLoader
+            ) ?: return
+            findAndHookMethod(
+                brightnessDetailAdapterClass,
                 "createDetailView",
                 Context::class.java,
                 View::class.java,
@@ -1920,9 +2077,12 @@ object SystemUI {
                 }
             )
 
-            findAndHookMethod(
+            val mobileSignalIconResourceClass = findClassIfExists(
                 "com.android.systemui.statusbar.pipeline.mobile.ui.util.MobileSignalIconResource",
-                classLoader,
+                classLoader
+            ) ?: return
+            findAndHookMethod(
+                mobileSignalIconResourceClass,
                 "getMobileSignalIconGroup",
                 Int::class.javaPrimitiveType,
                 Int::class.javaPrimitiveType,
@@ -1945,8 +2105,12 @@ object SystemUI {
         if (loadPackageParam.packageName != Package.SYSTEMUI) return
         try {
             val classLoader = loadPackageParam.classLoader
+            val keyguardUpdateMonitorClass = findClassIfExists(
+                "com.android.keyguard.KeyguardUpdateMonitor",
+                classLoader
+            ) ?: return
             hookAllConstructors(
-                findClass("com.android.keyguard.KeyguardUpdateMonitor", classLoader),
+                keyguardUpdateMonitorClass,
                 object : XC_MethodHook() {
                     override fun afterHookedMethod(param: MethodHookParam) {
                         mKeyguardUpdateMonitor = param.thisObject
@@ -2017,7 +2181,7 @@ object SystemUI {
                 bundle.putString("temperature", tempValue.toString())
                 bundle.putBoolean("use_celsius", useCelsius)
 
-                val weatherDataClass = findClass("com.android.systemui.plugins.clocks.WeatherData", classLoader)
+                val weatherDataClass = findClassIfExists("com.android.systemui.plugins.clocks.WeatherData", classLoader) ?: return
                 val companion = getStaticObjectField(weatherDataClass, "Companion")
                 val weatherData = callMethod(companion, "fromBundle", bundle)
 
@@ -2120,9 +2284,12 @@ object SystemUI {
     fun autoExpandNotifications(loadPackageParam: LoadPackageParam) {
         if (loadPackageParam.packageName != Package.SYSTEMUI) return
         try {
-            findAndHookMethod(
+            val expandableNotificationRowClass = findClassIfExists(
                 "com.android.systemui.statusbar.notification.row.ExpandableNotificationRow",
-                loadPackageParam.classLoader,
+                loadPackageParam.classLoader
+            ) ?: return
+            findAndHookMethod(
+                expandableNotificationRowClass,
                 "isExpanded",
                 Boolean::class.java,
                 object : XC_MethodHook() {

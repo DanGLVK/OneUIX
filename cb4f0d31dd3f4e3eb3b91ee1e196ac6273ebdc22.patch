@@ -1,0 +1,95 @@
+From cb4f0d31dd3f4e3eb3b91ee1e196ac6273ebdc22 Mon Sep 17 00:00:00 2001
+From: SoClear <48470201+SoClear@users.noreply.github.com>
+Date: Thu, 16 Apr 2026 15:48:32 +0800
+Subject: [PATCH] build: update compileSdk and targetSdk to 37 and upgrade Java
+ version to 25
+
+---
+ app/build.gradle.kts      |  8 ++++----
+ build.gradle.kts          |  1 +
+ gradle/libs.versions.toml |  1 +
+ stub/build.gradle.kts     | 10 ++++++----
+ 4 files changed, 12 insertions(+), 8 deletions(-)
+
+diff --git a/app/build.gradle.kts b/app/build.gradle.kts
+index b529188..d851e09 100644
+--- a/app/build.gradle.kts
++++ b/app/build.gradle.kts
+@@ -10,13 +10,13 @@ plugins {
+ android {
+     namespace = "io.github.soclear.oneuix"
+     compileSdk {
+-        version = release(36)
++        version = release(37)
+     }
+ 
+     defaultConfig {
+         applicationId = "io.github.soclear.oneuix"
+         minSdk = 33
+-        targetSdk = 36
++        targetSdk = 37
+         versionCode = 3
+         versionName = "1.1.0"
+ 
+@@ -55,8 +55,8 @@ android {
+         }
+     }
+     compileOptions {
+-        sourceCompatibility = JavaVersion.VERSION_21
+-        targetCompatibility = JavaVersion.VERSION_21
++        sourceCompatibility = JavaVersion.VERSION_25
++        targetCompatibility = JavaVersion.VERSION_25
+     }
+     buildFeatures {
+         compose = true
+diff --git a/build.gradle.kts b/build.gradle.kts
+index 18318be..5f79ce6 100644
+--- a/build.gradle.kts
++++ b/build.gradle.kts
+@@ -1,5 +1,6 @@
+ // Top-level build file where you can add configuration options common to all sub-projects/modules.
+ plugins {
+     alias(libs.plugins.android.application) apply false
++    alias(libs.plugins.android.library) apply false
+     alias(libs.plugins.kotlin.compose) apply false
+ }
+\ No newline at end of file
+diff --git a/gradle/libs.versions.toml b/gradle/libs.versions.toml
+index a074a27..7afc120 100644
+--- a/gradle/libs.versions.toml
++++ b/gradle/libs.versions.toml
+@@ -39,5 +39,6 @@ kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-
+ 
+ [plugins]
+ android-application = { id = "com.android.application", version.ref = "agp" }
++android-library = { id = "com.android.library", version.ref = "agp" }
+ kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+ kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+diff --git a/stub/build.gradle.kts b/stub/build.gradle.kts
+index d677836..451fa35 100644
+--- a/stub/build.gradle.kts
++++ b/stub/build.gradle.kts
+@@ -1,17 +1,19 @@
+ plugins {
+-    id("com.android.library")
++    alias(libs.plugins.android.library)
+ }
+ 
+ android {
+     namespace = "io.github.soclear.oneuix.stub"
+-    compileSdk = 36
++    compileSdk {
++        version = release(37)
++    }
+ 
+     defaultConfig {
+         minSdk = 33
+     }
+ 
+     compileOptions {
+-        sourceCompatibility = JavaVersion.VERSION_21
+-        targetCompatibility = JavaVersion.VERSION_21
++        sourceCompatibility = JavaVersion.VERSION_25
++        targetCompatibility = JavaVersion.VERSION_25
+     }
+ }

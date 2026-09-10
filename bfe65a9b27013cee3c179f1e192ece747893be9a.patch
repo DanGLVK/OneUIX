@@ -1,0 +1,512 @@
+From bfe65a9b27013cee3c179f1e192ece747893be9a Mon Sep 17 00:00:00 2001
+From: SoClear <48470201+SoClear@users.noreply.github.com>
+Date: Wed, 15 Apr 2026 22:08:10 +0800
+Subject: [PATCH] feat: add stub module for Samsung Global Actions API
+
+This introduces a new `:stub` module containing interface definitions and models for `com.samsung.android.globalactions`, providing a compile-time dependency for interacting with Samsung's power menu components.
+
+- Add `SamsungGlobalActions` and `SamsungGlobalActionsPresenter` stubs
+- Add `ActionViewModel`, `ActionInfo`, and `ActionViewModelFactory` for action handling
+- Add `ExtendableGlobalActionsView` and `WindowDecorationStrategy` for UI customization
+- Add `ResourceType` and `ViewType` enums for UI consistency
+- Configure `:stub` module in Gradle and include it as a `compileOnly` dependency in `:app`
+---
+ app/build.gradle.kts                          |  2 +
+ settings.gradle.kts                           |  1 +
+ stub/.gitignore                               |  1 +
+ stub/build.gradle.kts                         | 17 ++++
+ .../presentation/SamsungGlobalActions.java    | 44 +++++++++
+ .../SamsungGlobalActionsPresenter.java        |  8 ++
+ .../strategies/WindowDecorationStrategy.java  |  7 ++
+ .../view/ExtendableGlobalActionsView.java     | 29 ++++++
+ .../presentation/view/ResourceType.java       | 91 +++++++++++++++++++
+ .../presentation/viewmodel/ActionInfo.java    | 77 ++++++++++++++++
+ .../viewmodel/ActionViewModel.java            | 75 +++++++++++++++
+ .../viewmodel/ActionViewModelFactory.java     |  7 ++
+ .../presentation/viewmodel/ViewType.java      | 29 ++++++
+ 13 files changed, 388 insertions(+)
+ create mode 100644 stub/.gitignore
+ create mode 100644 stub/build.gradle.kts
+ create mode 100644 stub/src/main/java/com/samsung/android/globalactions/presentation/SamsungGlobalActions.java
+ create mode 100644 stub/src/main/java/com/samsung/android/globalactions/presentation/SamsungGlobalActionsPresenter.java
+ create mode 100644 stub/src/main/java/com/samsung/android/globalactions/presentation/strategies/WindowDecorationStrategy.java
+ create mode 100644 stub/src/main/java/com/samsung/android/globalactions/presentation/view/ExtendableGlobalActionsView.java
+ create mode 100644 stub/src/main/java/com/samsung/android/globalactions/presentation/view/ResourceType.java
+ create mode 100644 stub/src/main/java/com/samsung/android/globalactions/presentation/viewmodel/ActionInfo.java
+ create mode 100644 stub/src/main/java/com/samsung/android/globalactions/presentation/viewmodel/ActionViewModel.java
+ create mode 100644 stub/src/main/java/com/samsung/android/globalactions/presentation/viewmodel/ActionViewModelFactory.java
+ create mode 100644 stub/src/main/java/com/samsung/android/globalactions/presentation/viewmodel/ViewType.java
+
+diff --git a/app/build.gradle.kts b/app/build.gradle.kts
+index e3973e8..b529188 100644
+--- a/app/build.gradle.kts
++++ b/app/build.gradle.kts
+@@ -89,6 +89,8 @@ dependencies {
+     implementation(libs.androidx.material3)
+ 
+     compileOnly(libs.xposed.api)
++    compileOnly(project(":stub"))
++    
+     implementation(libs.dexkit)
+     implementation(libs.adaptive)
+     implementation(libs.adaptive.layout)
+diff --git a/settings.gradle.kts b/settings.gradle.kts
+index ef5d324..1d83eb5 100644
+--- a/settings.gradle.kts
++++ b/settings.gradle.kts
+@@ -25,3 +25,4 @@ dependencyResolutionManagement {
+ 
+ rootProject.name = "One UI X"
+ include(":app")
++include(":stub")
+diff --git a/stub/.gitignore b/stub/.gitignore
+new file mode 100644
+index 0000000..796b96d
+--- /dev/null
++++ b/stub/.gitignore
+@@ -0,0 +1 @@
++/build
+diff --git a/stub/build.gradle.kts b/stub/build.gradle.kts
+new file mode 100644
+index 0000000..d677836
+--- /dev/null
++++ b/stub/build.gradle.kts
+@@ -0,0 +1,17 @@
++plugins {
++    id("com.android.library")
++}
++
++android {
++    namespace = "io.github.soclear.oneuix.stub"
++    compileSdk = 36
++
++    defaultConfig {
++        minSdk = 33
++    }
++
++    compileOptions {
++        sourceCompatibility = JavaVersion.VERSION_21
++        targetCompatibility = JavaVersion.VERSION_21
++    }
++}
+diff --git a/stub/src/main/java/com/samsung/android/globalactions/presentation/SamsungGlobalActions.java b/stub/src/main/java/com/samsung/android/globalactions/presentation/SamsungGlobalActions.java
+new file mode 100644
+index 0000000..b10ded2
+--- /dev/null
++++ b/stub/src/main/java/com/samsung/android/globalactions/presentation/SamsungGlobalActions.java
+@@ -0,0 +1,44 @@
++package com.samsung.android.globalactions.presentation;
++
++import android.net.Uri;
++
++import com.samsung.android.globalactions.presentation.view.ExtendableGlobalActionsView;
++import com.samsung.android.globalactions.presentation.viewmodel.ActionViewModel;
++
++public interface SamsungGlobalActions {
++    void addAction(ActionViewModel actionViewModel);
++
++    void clearActions(String arg1);
++
++    void confirmAction(ActionViewModel actionViewModel);
++
++    void confirmSafeMode(int arg1);
++
++    void dismissDialog(boolean arg1);
++
++    ExtendableGlobalActionsView getGlobalActionsView();
++
++    default int getSideKeyType() {
++        return -1;
++    }
++
++    void hideDialogOnSecureConfirm();
++
++    boolean isActionConfirming();
++
++    boolean isDeviceProvisioned();
++
++    void onCancelDialog();
++
++    void onShowDialog();
++
++    void registerContentObserver(Uri arg1, Runnable arg2);
++
++    void registerSecureConfirmAction(ActionViewModel arg1);
++
++    void setDisabled();
++
++    void setKeyguardShowing(boolean arg1);
++
++    void setOverrideDefaultActions(boolean arg1);
++}
+diff --git a/stub/src/main/java/com/samsung/android/globalactions/presentation/SamsungGlobalActionsPresenter.java b/stub/src/main/java/com/samsung/android/globalactions/presentation/SamsungGlobalActionsPresenter.java
+new file mode 100644
+index 0000000..22a492d
+--- /dev/null
++++ b/stub/src/main/java/com/samsung/android/globalactions/presentation/SamsungGlobalActionsPresenter.java
+@@ -0,0 +1,8 @@
++package com.samsung.android.globalactions.presentation;
++
++import com.samsung.android.globalactions.presentation.viewmodel.ActionViewModelFactory;
++
++public abstract class SamsungGlobalActionsPresenter implements SamsungGlobalActions {
++    ActionViewModelFactory mViewModelFactory;
++}
++
+diff --git a/stub/src/main/java/com/samsung/android/globalactions/presentation/strategies/WindowDecorationStrategy.java b/stub/src/main/java/com/samsung/android/globalactions/presentation/strategies/WindowDecorationStrategy.java
+new file mode 100644
+index 0000000..03807e4
+--- /dev/null
++++ b/stub/src/main/java/com/samsung/android/globalactions/presentation/strategies/WindowDecorationStrategy.java
+@@ -0,0 +1,7 @@
++package com.samsung.android.globalactions.presentation.strategies;
++
++import android.view.Window;
++
++public interface WindowDecorationStrategy {
++    void onDecorateWindow(Window window);
++}
+diff --git a/stub/src/main/java/com/samsung/android/globalactions/presentation/view/ExtendableGlobalActionsView.java b/stub/src/main/java/com/samsung/android/globalactions/presentation/view/ExtendableGlobalActionsView.java
+new file mode 100644
+index 0000000..6fd04ba
+--- /dev/null
++++ b/stub/src/main/java/com/samsung/android/globalactions/presentation/view/ExtendableGlobalActionsView.java
+@@ -0,0 +1,29 @@
++package com.samsung.android.globalactions.presentation.view;
++
++import com.samsung.android.globalactions.presentation.strategies.WindowDecorationStrategy;
++import com.samsung.android.globalactions.presentation.viewmodel.ActionViewModel;
++
++public interface ExtendableGlobalActionsView {
++    void addWindowDecorator(WindowDecorationStrategy windowDecorationStrategy);
++
++    void cancelConfirming();
++
++    void dismiss();
++
++    void dismissWithAnimation();
++
++    void forceRequestLayout();
++
++    boolean getCoverSecureConfirmState();
++
++    void hideDialogOnSecureConfirm();
++
++    void notifyDataSetChanged();
++
++    default void setCoverSecureConfirmState(boolean z) {
++    }
++
++    void showActionConfirming(ActionViewModel actionViewModel);
++
++    void updateViewList();
++}
+diff --git a/stub/src/main/java/com/samsung/android/globalactions/presentation/view/ResourceType.java b/stub/src/main/java/com/samsung/android/globalactions/presentation/view/ResourceType.java
+new file mode 100644
+index 0000000..2a8fe2c
+--- /dev/null
++++ b/stub/src/main/java/com/samsung/android/globalactions/presentation/view/ResourceType.java
+@@ -0,0 +1,91 @@
++package com.samsung.android.globalactions.presentation.view;
++
++public enum ResourceType {
++    ID_ITEM_LIST,
++    ID_ITEM_LIST_LAND,
++    ID_STATE,
++    ID_DESCRIPTION,
++    ID_DESCRIPTION_TEXT,
++    ID_LABEL,
++    ID_ICON,
++    ID_ICON_LABEL,
++    ID_TOP_VIEW,
++    ID_BOTTOM_BUTTON_VIEW,
++    ID_FORCE_RESTART_TEXT_VIEW,
++    ID_CONFIRMATION_VIEW,
++    ID_BUGREPORT_VIEW,
++    ID_SIDE_COVER_BACKGROUND,
++    ID_SIDE_COVER_ITEM_LIST,
++    ID_SIDE_COVER_CONFIRM,
++    ID_COVER_ITEM_WRAPPED,
++    ID_COVER_BTN_BACKGROUND,
++    ID_COVER_TEXT_BACKGROUND,
++    ID_COVER_ICON,
++    ID_COVER_TEXT,
++    ID_COVER_ANIM,
++    ID_SIDEKEY_SETTINGS_VIEW,
++    ID_SCREEN_CAPTURE_POPUP,
++    ID_MINI_BACKGROUND,
++    ID_MINI_SVIEW_COVER_ITEM,
++    ID_MINI_SVIEW_COVER_ITEM_ICON,
++    ID_MINI_SVIEW_COVER_ITEM_TEXT,
++    ID_MINI_SVIEW_COVER_CONFIRM,
++    ID_FRONT_COVER_ITEM,
++    ID_FRONT_COVER_COFIRM,
++    LAYOUT_ROOT_VIEW,
++    LAYOUT_TOP_VIEW,
++    LAYOUT_BOTTOM_VIEW,
++    LAYOUT_ITEM_LIST_VIEW,
++    LAYOUT_FORCE_RESTART_TEXT_VIEW,
++    LAYOUT_BUGREPORT_VIEW,
++    LAYOUT_SIDEKEY_SETTINGS_VIEW,
++    LAYOUT_SIDE_COVER_ROOT_VIEW,
++    LAYOUT_SIDE_COVER_ITEM_LIST_VIEW,
++    LAYOUT_SIDE_COVER_NOTIFICATION,
++    LAYOUT_SCREEN_CAPTURE_POPUP,
++    LAYOUT_MINI_SVIEW_COVER_VIEW,
++    LAYOUT_MINI_SVIEW_COVER_ITEM,
++    LAYOUT_MINI_SVIEW_COVER_NOTIFICATION,
++    LAYOUT_FRONT_COVER_VIEW,
++    LAYOUT_FRONT_COVER_ITEM,
++    LAYOUT_FRONT_COVER_NOTIFICATION,
++    LAYOUT_BLUR_BACKGROUND,
++    DRAWABLE_POWEROFF,
++    DRAWABLE_COVER_POWER_OFF_BG,
++    DRAWABLE_COVER_POWER_OFF_ICON,
++    DRAWABLE_RESTART,
++    DRAWABLE_COVER_RESTART_BG,
++    DRAWABLE_COVER_RESTART_ICON,
++    DRAWABLE_SAFEMODE,
++    DRAWABLE_PROKIOSK,
++    DRAWABLE_EMERGENCY_CALL,
++    DRAWABLE_EMERGENCY,
++    DRAWABLE_LOCKDOWN,
++    DRAWABLE_DATAMODE,
++    DRAWABLE_ENDSESSION,
++    DRAWABLE_SETTING_MTRL,
++    DRAWABLE_ICON_BG_FOCUSED,
++    DRAWABLE_ICON_RIPPLE,
++    DRAWABLE_BG_RAISED_BTN_DARK,
++    DRAWABLE_BG_RAISED_BTN_LIGHT,
++    DRAWABLE_SIDEKEY_SETTINGS_RIPPLE_DARK,
++    DRAWABLE_SIDEKEY_SETTINGS_RIPPLE_LIGHT,
++    DIMEN_BIXBY_SETTINGS_TOP_MARGIN,
++    DIMEN_BIXBY_SETTINGS_TOP_MARGIN_LAND,
++    DIMEN_BIXBY_SETTINGS_RIGHT_MARGIN,
++    DIMEN_BIXBY_SETTINGS_RIGHT_MARGIN_LAND,
++    DIMEN_BOTTOMBUTTONVIEW_BOTTOM_MARGIN_LAND,
++    DIMEN_BUGREPORT_BOTTOM_MARGIN,
++    DIMEN_BUGREPORT_BOTTOM_MARGIN_LAND,
++    DIMEN_NAVIGATIONBAR_HEIGHT,
++    DIMEN_SIDE_COVER_WIDTH,
++    DIMEN_SIDEKEY_SETTINGS_BOTTOM_MARGIN_2BTNS,
++    DIMEN_SIDEKEY_SETTINGS_BOTTOM_MARGIN_1BTN,
++    DIMEN_SIDEKEY_SETTINGS_BOTTOM_MARGIN_LAND,
++    DIMEN_SIDEKEY_SETTINGS_RIGHT_MARGIN_LAND,
++    DIMEN_MINI_SVIEW_COVER_HEIGHT,
++    DIMEN_MINI_SVIEW_COVER_TOP_MARGIN,
++    DIMEN_MINI_OPEN_COVER_TOP_MARGIN,
++    DIMEN_MINI_SVIEW_COVER_SIDE_MARGIN,
++    INTEGER_FORCE_RESTART_TIME;
++}
+diff --git a/stub/src/main/java/com/samsung/android/globalactions/presentation/viewmodel/ActionInfo.java b/stub/src/main/java/com/samsung/android/globalactions/presentation/viewmodel/ActionInfo.java
+new file mode 100644
+index 0000000..be910d8
+--- /dev/null
++++ b/stub/src/main/java/com/samsung/android/globalactions/presentation/viewmodel/ActionInfo.java
+@@ -0,0 +1,77 @@
++package com.samsung.android.globalactions.presentation.viewmodel;
++
++public class ActionInfo {
++    private String mDescription;
++    private int mIconResId;
++    private String mLabel;
++    private String mName;
++    private String mStateLabel;
++    private int mViewIndex;
++    private ViewType mViewType;
++
++    public ActionInfo() {
++        this.mName = "";
++        this.mIconResId = -1;
++        this.mViewType = ViewType.CENTER_ICON_1P_VIEW;
++        this.mLabel = "";
++        this.mDescription = "";
++        this.mViewIndex = -1;
++        this.mStateLabel = "";
++    }
++
++    public String getDescription() {
++        return this.mDescription;
++    }
++
++    public int getIcon() {
++        return this.mIconResId;
++    }
++
++    public String getLabel() {
++        return this.mLabel;
++    }
++
++    public String getName() {
++        return this.mName;
++    }
++
++    public String getStateLabel() {
++        return this.mStateLabel;
++    }
++
++    public int getViewIndex() {
++        return this.mViewIndex;
++    }
++
++    public ViewType getViewType() {
++        return this.mViewType;
++    }
++
++    public void setDescription(String s) {
++        this.mDescription = s;
++    }
++
++    public void setIcon(int v) {
++        this.mIconResId = v;
++    }
++
++    public void setLabel(String s) {
++        this.mLabel = s;
++    }
++
++    public void setName(String s) {
++        this.mName = s;
++    }
++
++    public void setStateLabel(String s) {
++        this.mStateLabel = s;
++    }
++
++    public void setViewIndex(int v) {
++        this.mViewIndex = v;
++    }
++
++    public void setViewType(ViewType viewType0) {
++        this.mViewType = viewType0;
++    }
++}
+diff --git a/stub/src/main/java/com/samsung/android/globalactions/presentation/viewmodel/ActionViewModel.java b/stub/src/main/java/com/samsung/android/globalactions/presentation/viewmodel/ActionViewModel.java
+new file mode 100644
+index 0000000..88a3b00
+--- /dev/null
++++ b/stub/src/main/java/com/samsung/android/globalactions/presentation/viewmodel/ActionViewModel.java
+@@ -0,0 +1,75 @@
++package com.samsung.android.globalactions.presentation.viewmodel;
++
++import android.content.Intent;
++import android.graphics.drawable.BitmapDrawable;
++import android.view.View;
++
++public interface ActionViewModel {
++    public static enum ToggleState {
++        on,
++        off;
++
++    }
++
++    public static final int DEFAULT_LONG_PRESS_TIME = 500;
++
++    default void dismissTipPopup() {
++    }
++
++    ActionInfo getActionInfo();
++
++    default BitmapDrawable getIcon() {
++        return null;
++    }
++
++    default int getLongPressTime() {
++        return 500;
++    }
++
++    default ToggleState getState() {
++        return ToggleState.off;
++    }
++
++    default String getText() {
++        return null;
++    }
++
++    default boolean isAvailableShow() {
++        return true;
++    }
++
++    default void onLongPress() {
++    }
++
++    void onPress();
++
++    default void onPressSecureConfirm() {
++    }
++
++    void setActionInfo(ActionInfo actionInfo);
++
++    default void setIcon(BitmapDrawable bitmapDrawable0) {
++    }
++
++    default void setIntent(Intent intent0) {
++    }
++
++    default void setIntentAction(int v) {
++    }
++
++    default void setState(ToggleState actionViewModel$ToggleState0) {
++    }
++
++    default void setText(String s) {
++    }
++
++    default boolean showBeforeProvisioning() {
++        return false;
++    }
++
++    default void showTipPopup(View view0) {
++    }
++
++    default void updateState() {
++    }
++}
+diff --git a/stub/src/main/java/com/samsung/android/globalactions/presentation/viewmodel/ActionViewModelFactory.java b/stub/src/main/java/com/samsung/android/globalactions/presentation/viewmodel/ActionViewModelFactory.java
+new file mode 100644
+index 0000000..edbd7ae
+--- /dev/null
++++ b/stub/src/main/java/com/samsung/android/globalactions/presentation/viewmodel/ActionViewModelFactory.java
+@@ -0,0 +1,7 @@
++package com.samsung.android.globalactions.presentation.viewmodel;
++
++import com.samsung.android.globalactions.presentation.SamsungGlobalActions;
++
++public interface ActionViewModelFactory {
++    ActionViewModel createActionViewModel(SamsungGlobalActions samsungGlobalActions, String arg2);
++}
+diff --git a/stub/src/main/java/com/samsung/android/globalactions/presentation/viewmodel/ViewType.java b/stub/src/main/java/com/samsung/android/globalactions/presentation/viewmodel/ViewType.java
+new file mode 100644
+index 0000000..4b6b4a6
+--- /dev/null
++++ b/stub/src/main/java/com/samsung/android/globalactions/presentation/viewmodel/ViewType.java
+@@ -0,0 +1,29 @@
++package com.samsung.android.globalactions.presentation.viewmodel;
++
++public enum ViewType {
++    TOP_VIEW(0),
++    CENTER_ICON_1P_VIEW(1),
++    CENTER_ICON_2P_VIEW(2),
++    CENTER_ICON_3P_VIEW(3),
++    CENTER_ICON_4P_VIEW(4),
++    CENTER_ICON_5P_VIEW(5),
++    CENTER_ICON_6P_VIEW(6),
++    CENTER_ICON_7P_VIEW(7),
++    CENTER_ICON_8P_VIEW(8),
++    CENTER_ICON_CUSTOM_VIEW(9),
++    BOTTOM_FORCE_RESTART_MSG_VIEW(10),
++    KEY_SETTINGS_VIEW(11),
++    BOTTOM_BTN_LIST_VIEW(12),
++    COVER_NOTI_VIEW(13),
++    BOTTOM_POPUP_VIEW(14);
++
++    private final int value;
++
++    private ViewType(int v1) {
++        this.value = v1;
++    }
++
++    public int getValue() {
++        return this.value;
++    }
++}

@@ -59,6 +59,14 @@
     <string name="liftFcmNetworkLimit_title">Lift FCM network limit</string>
     <string name="liftFcmNetworkLimit_summary">Remove the China (including Hong Kong) firmware restriction that throttles GMS/FCM push network access</string>
     <string name="disableScreenWakeOnPowerUnplugged_title">Keep screen off when unplugged</string>
+    <string name="disableMARsAdjustRestrictionMatch_title">Disable MARS restriction matching</string>
+    <string name="disableMARsAdjustRestrictionMatch_summary">Neutralizes the MARS (Modernized App Resource Saver) restriction check that blocks background activities</string>
+    <string name="whitelistGmsFromMARsAdjustRestrictionMatch_title">Whitelist GMS from MARS restrictions</string>
+    <string name="whitelistGmsFromMARsAdjustRestrictionMatch_summary">Exempts Google Play Services from MARS restriction checks while keeping the system-wide policy active</string>
+    <string name="grantGmsExactAlarm_title">Grant GMS exact alarm permission</string>
+    <string name="grantGmsExactAlarm_summary">Bypasses SCHEDULE_EXACT_ALARM permission checks for Google Play Services to fix heartbeat-related push notification delays</string>
+    <string name="enableMARsAlarmLogging_title">Enable MARS/Alarm hook logging</string>
+    <string name="enableMARsAlarmLogging_summary">Logs successful interceptions to Logcat (throttled to once per minute)</string>
 
     <!-- Status Bar -->
     <string name="doubleTapStatusBarToSleep_title">Double tap status bar to sleep</string>
@@ -223,6 +231,10 @@
     <string name="useBreezyWeather_title">Breezy Weather provider</string>
     <string name="useBreezyWeather_summary">Replace Samsung Weather with Breezy Weather data for the lock screen and AOD. Requires Breezy Weather app with \'Weather Provider\' enabled.</string>
     <string name="showMemoryUsageInRecents_title">Show memory usage in Recents page</string>
+    <string name="memoryUsageHeight_title">Memory usage vertical offset</string>
+    <string name="memoryUsagePosition_title">Memory usage position</string>
+    <string name="memoryUsagePosition_bottom">Bottom</string>
+    <string name="memoryUsagePosition_top">Top</string>
     <string name="showMorePlaybackSpeeds_title">Add 3.0x and 4.0x playback speeds to video player</string>
     <string name="showMorePlaybackSpeeds_summary">Includes local video player and built-in browser player</string>
     <string name="redirect_custom_tab_title">Force links to open in external Samsung Internet</string>
@@ -318,10 +330,11 @@
     <string name="hook_desc_setStatusBarMaxNotificationIcons">Hooks into the NotificationIconContainer\'s overflow logic to override the hard-coded limit on visible status bar notification icons.</string>
     <string name="hook_desc_setThemeTrialNeverExpired">Hooks into the Theme Center\'s trial validation logic, forcing the system to report trial themes as permanent, full versions.</string>
     <string name="hook_desc_setWeatherProviderCN">Intercepts the Weather app\'s provider dispatch logic to force the use of China-based data sources regardless of geographic location.</string>
+    <string name="hook_desc_updateStatusBarClockEverySecond">Hooks into the status bar clock\'s time tick handler to trigger UI updates every second instead of every minute.</string>
 
     <string name="hook_desc_showBluetoothConnectedIcon">Patches the system\'s internal icon allow-list configuration array to restore visibility for the Bluetooth connection status icon.</string>
     <string name="hook_desc_showForcePeakRefreshRatePreference">Hooks into the ForcePeakRefreshRatePreferenceController to override the availability check, exposing the hidden refresh rate toggle in Settings.</string>
-    <string name="hook_desc_showGeocodedLocationInRecentCall">Logic: Uses DexKit to identify and hook internal Dialer methods, injecting geographic location metadata directly into the call history list items.</string>
+    <string name="hook_desc_showGeocodedLocationInRecentCall">Logic: Uses DexKit to find setSubTextMethod and geoCodedLocationField in Dialer.</string>
     <string name="hook_desc_showMemoryUsageInRecents">Hooks into the TaskResourceInteractor within the Recents component to calculate and display a real-time memory usage overlay.</string>
     <string name="hook_desc_showMoreBatteryInfo">Hooks into the BatteryRegulatoryPreferenceController to expose hidden hardware battery health, cycle count, and manufacturing data.</string>
     <string name="hook_desc_showMorePlaybackSpeeds">Hooks into the Video Player\'s speed selection popup to inject additional playback rate options (3.0x, 4.0x) into the menu.</string>
@@ -335,13 +348,13 @@
     <string name="hook_desc_supportAllNotesFeatures">Intercepts the feature manager within Samsung Notes to report full hardware and region compatibility for all AI-enhanced productivity tools.</string>
     <string name="hook_desc_supportAnyFont">Hooks into the system\'s font validation utility to bypass the package signature check, allowing the installation of third-party TTF/OTF files.</string>
     <string name="hook_desc_supportAppJumpBlock">Hooks into Samsung\'s CoreRune and Settings framework to expose the hidden \'App Jump Block\' security feature for all regions.</string>
+    <string name="hook_desc_supportAppJumpBlock_summary">Settings -> Security and privacy -> More security settings -> App jump block</string>
     <string name="hook_desc_supportAutoPowerOnOff">Injects a modified floating feature flag (SUPPORT_AUTO_POWER_ON_OFF) to enable the hidden system-wide scheduled power management menu.</string>
     <string name="hook_desc_supportBlockMessage">Hooks into the Samsung Messaging feature manager to enable the comprehensive message and spam filtering engine used in select markets.</string>
     <string name="hook_desc_supportCallAndTextOnOtherDevices">Overrides the CMC (Call &amp; Message Continuity) feature support flag to enable cross-device communication features on unsupported hardware.</string>
     <string name="hook_desc_supportRealTimeNetworkSpeed">Injects a modified CSC feature flag to enable the native, system-level real-time network speed indicator in the status bar settings.</string>
     <string name="hook_desc_supportVoiceCallRecording">Injects a modified CscFeature_VoiceCall_ConfigRecording flag to enable the native call recorder and its associated UI globally.</string>
     <string name="hook_desc_turnOn5gQsTile">Hooks into the system tile availability logic and CSC features to expose the native 5G network toggle in the Quick Settings panel.</string>
-    <string name="hook_desc_updateStatusBarClockEverySecond">Hooks into the status bar clock\'s time tick handler to trigger UI updates every second instead of every minute.</string>
     <string name="hook_desc_spoofBrowserCountryCodeToUS">Forces the browser to identify as a US-region build, enabling Google Search and Bing providers while bypassing region-locked Chinese restrictions.</string>
     <string name="hook_desc_useSPenGoogleTranslate">Overrides the dictionary compatibility check in the AirView service to enable the hidden Google Translate integration for SPen hover actions.</string>
     <string name="hook_desc_hideLockscreenStatusBar">Intercepts the inflation of the Keyguard status bar view to collapse its height and hide all system icons while the device is locked.</string>
@@ -351,6 +364,13 @@
     <string name="hook_desc_physicalEsimAdapterWorkaround">Dynamically hides signal icons and carrier text for SIM slots that are inactive or have no service, improving UI consistency when using physical eSIM adapters.</string>
     <string name="hook_desc_hideQsBarDataUsage">Intercepts the DataUsageBar availability check or visibility logic to suppress the data usage information bar in the Quick Settings panel.</string>
     <string name="hook_desc_disableNotificationGrouping">Overrides the grouping flag in status bar notifications to prevent the system from collapsing multiple notifications from the same app into a single group.</string>
+    <string name="hook_desc_autoExpandNotifications">Automatically expands single notifications when they are added to the shade, while respecting lock screen privacy settings and user manual collapses.</string>
+    <string name="hook_tech_autoExpandNotifications">Hooks: ExpandableNotificationRow.isExpanded. Overrides return value to true for non-grouped notifications.</string>
+    <string name="hook_desc_restoreBluetoothStatusBarIcon">Forces the Bluetooth status bar icon to remain visible even when Samsung\'s system icons \"simplification\" would normally hide it.</string>
+    <string name="hook_tech_restoreBluetoothStatusBarIcon">Hooks: StatusBarIconControllerImpl.hideBySimplification. Prevents suppression for \"bluetooth\" and \"bluetooth_connected\" slots.</string>
+    <string name="hook_desc_useBreezyWeather">Replaces the system weather data with information from the Breezy Weather app on the Always On Display and Lock screen.</string>
+    <string name="hook_desc_customPowerMenu">Replaces the stock Samsung Global Actions (Power Menu) with a customized version that allows reordering and hiding specific actions.</string>
+    <string name="hook_tech_customPowerMenu">Hooks: SamsungGlobalActionsPresenter.createActions. Clears default actions and re-injects them based on user configuration.</string>
     <string name="hook_desc_hideOngoingActivityMedia">Intercepts the media data management pipeline to suppress ongoing activity chips and notification cards for specific media player packages.</string>
     <string name="hook_desc_supportOutdoorMode">Exposes the hidden Outdoor Mode toggle within the brightness detail panel by overriding availability checks in Settings and SystemUI.</string>
     <string name="hook_desc_spoofPhoneStatusAsOfficial">Bypasses system integrity and rooting checks in Settings and SmartManager to report the device status as \'Official\' instead of \'Custom\'.</string>

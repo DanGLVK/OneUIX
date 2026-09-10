@@ -17,6 +17,10 @@ import io.github.soclear.oneuix.data.Package
 
 
 object Android {
+    private var lastMarsLogTime = 0L
+    private var lastAlarmLogTime = 0L
+    private const val LOG_THROTTLE_MS = 60_000L // 1 minute
+
     fun setBlockableNotificationChannel() {
         try {
             val notificationChannelClass = NotificationChannel::class.java
@@ -168,6 +172,103 @@ object Android {
             findAndHookMethod(pmsClass, "readConfigurationLocked", object : XC_MethodHook() {
                 override fun afterHookedMethod(param: MethodHookParam) {
                     setBooleanField(param.thisObject, "mWakeUpWhenPluggedOrUnpluggedConfig", false)
+                }
+            })
+        } catch (t: Throwable) {
+            XposedBridge.log(t)
+        }
+    }
+
+    fun setMARsAdjustRestrictionMatch(
+        loadPackageParam: LoadPackageParam,
+        disableAll: Boolean,
+        whitelistGms: Boolean,
+        enableLogging: Boolean
+    ) {
+        if (loadPackageParam.packageName != Package.ANDROID) return
+        try {
+            val clazz = findClass(
+                "com.android.server.am.mars.database.MARsVersionManager",
+                loadPackageParam.classLoader
+            )
+            hookAllMethods(clazz, "isAdjustRestrictionMatch", object : XC_MethodHook() {
+                override fun beforeHookedMethod(param: MethodHookParam) {
+                    if (disableAll) {
+                        param.result = false
+                        if (enableLogging) {
+                            val now = System.currentTimeMillis()
+                            if (now - lastMarsLogTime > LOG_THROTTLE_MS) {
+                                XposedBridge.log("[OneUIX] MARS: Disabled AdjustRestrictionMatch check (throttled)")
+                                lastMarsLogTime = now
+                            }
+                        }
+                        return
+                    }
+
+                    if (whitelistGms) {
+                        val callee = param.args[1] as? String
+                        val caller = param.args[2] as? String
+                        if (callee == "com.google.android.gms" || caller == "com.google.android.gms") {
+                            param.result = false
+                            if (enableLogging) {
+                                val now = System.currentTimeMillis()
+                                if (now - lastMarsLogTime > LOG_THROTTLE_MS) {
+                                    XposedBridge.log("[OneUIX] MARS: Whitelisted GMS from AdjustRestrictionMatch (callee=$callee, caller=$caller) (throttled)")
+                                    lastMarsLogTime = now
+                                }
+                            }
+                        }
+                    }
+                }
+            })
+        } catch (t: Throwable) {
+            XposedBridge.log(t)
+        }
+    }
+
+    fun grantGmsExactAlarm(loadPackageParam: LoadPackageParam, enableLogging: Boolean) {
+        if (loadPackageParam.packageName != Package.ANDROID) return
+        try {
+            val ams = findClass(
+                "com.android.server.alarm.AlarmManagerService",
+                loadPackageParam.classLoader
+            )
+
+            val gmsHook = object : XC_MethodHook() {
+                override fun beforeHookedMethod(param: MethodHookParam) {
+                    val pkg = param.args[1] as? String
+                    if (pkg == "com.google.android.gms") {
+                        param.result = true
+                        if (enableLogging) {
+                            val now = System.currentTimeMillis()
+                            if (now - lastAlarmLogTime > LOG_THROTTLE_MS) {
+                                XposedBridge.log("[OneUIX] Alarm: Granted exact alarm permission to GMS via package check (${param.method.name}) (throttled)")
+                                lastAlarmLogTime = now
+                            }
+                        }
+                    }
+                }
+            }
+
+            hookAllMethods(ams, "hasUseExactAlarmInternal", gmsHook)
+            hookAllMethods(ams, "hasScheduleExactAlarmInternal", gmsHook)
+
+            hookAllMethods(ams, "isExemptFromExactAlarmPermissionNoLock", object : XC_MethodHook() {
+                override fun beforeHookedMethod(param: MethodHookParam) {
+                    val uid = param.args[0] as Int
+                    val context = de.robv.android.xposed.XposedHelpers.callMethod(param.thisObject, "getContext") as? android.content.Context
+                    val packageManager = context?.packageManager
+                    val packages = packageManager?.getPackagesForUid(uid)
+                    if (packages?.contains("com.google.android.gms") == true) {
+                        param.result = true
+                        if (enableLogging) {
+                            val now = System.currentTimeMillis()
+                            if (now - lastAlarmLogTime > LOG_THROTTLE_MS) {
+                                XposedBridge.log("[OneUIX] Alarm: Granted exact alarm exemption to GMS UID $uid (throttled)")
+                                lastAlarmLogTime = now
+                            }
+                        }
+                    }
                 }
             })
         } catch (t: Throwable) {

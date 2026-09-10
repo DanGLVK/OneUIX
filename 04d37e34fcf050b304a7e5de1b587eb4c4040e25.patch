@@ -1,0 +1,56 @@
+From 04d37e34fcf050b304a7e5de1b587eb4c4040e25 Mon Sep 17 00:00:00 2001
+From: SoClear <48470201+SoClear@users.noreply.github.com>
+Date: Wed, 15 Apr 2026 22:01:33 +0800
+Subject: [PATCH] build: update dependencies and plugin versions
+
+- Update AGP to 9.1.1 and Kotlin to 2.3.20
+- Upgrade coreKtx, activityCompose, and composeBom
+- Update dexkit, datastore, and kotlinxSerializationJson versions
+---
+ .../java/io/github/soclear/oneuix/hook/Camera.kt |  2 +-
+ gradle/libs.versions.toml                        | 16 ++++++++--------
+ 2 files changed, 9 insertions(+), 9 deletions(-)
+
+diff --git a/app/src/main/java/io/github/soclear/oneuix/hook/Camera.kt b/app/src/main/java/io/github/soclear/oneuix/hook/Camera.kt
+index fe5238d..40d6338 100644
+--- a/app/src/main/java/io/github/soclear/oneuix/hook/Camera.kt
++++ b/app/src/main/java/io/github/soclear/oneuix/hook/Camera.kt
+@@ -191,7 +191,7 @@ object Camera {
+ 
+             return CameraHookConfig(
+                 versionCode = longVersionCode,
+-                deviceFeatureClass = deviceFeatureClassData.toDexType().serialize(),
++                deviceFeatureClass = deviceFeatureClassData.toDexClass().serialize(),
+                 initializeBooleanFeatureMapMethod = initializeBooleanFeatureMapMethodData.toDexMethod()
+                     .serialize(),
+                 booleanFeatureMapField = booleanFeatureMapFieldData?.toDexField()?.serialize(),
+diff --git a/gradle/libs.versions.toml b/gradle/libs.versions.toml
+index 37589e7..a074a27 100644
+--- a/gradle/libs.versions.toml
++++ b/gradle/libs.versions.toml
+@@ -1,17 +1,17 @@
+ [versions]
+-agp = "9.1.0"
+-kotlin = "2.3.10"
+-coreKtx = "1.17.0"
++agp = "9.1.1"
++kotlin = "2.3.20"
++coreKtx = "1.18.0"
+ junit = "4.13.2"
+ junitVersion = "1.3.0"
+ espressoCore = "3.7.0"
+ lifecycleRuntimeKtx = "2.10.0"
+-activityCompose = "1.12.4"
+-composeBom = "2026.02.01"
++activityCompose = "1.13.0"
++composeBom = "2026.03.01"
+ xposed = "82"
+-dexkit = "2.0.7"
+-datastore = "1.2.0"
+-kotlinxSerializationJson = "1.10.0"
++dexkit = "2.2.0"
++datastore = "1.2.1"
++kotlinxSerializationJson = "1.11.0"
+ 
+ [libraries]
+ androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }

@@ -22,6 +22,10 @@ data class Preference(
         val allowAllRotation: Boolean = false,
         val liftFcmNetworkLimit: Boolean = false,
         val disableScreenWakeOnPowerUnplugged: Boolean = false,
+        val disableMARsAdjustRestrictionMatch: Boolean = false,
+        val whitelistGmsFromMARsAdjustRestrictionMatch: Boolean = false,
+        val grantGmsExactAlarm: Boolean = false,
+        val enableMARsAlarmLogging: Boolean = false,
     )
 
     @Serializable
@@ -164,6 +168,8 @@ data class Preference(
         val setThemeTrialNeverExpired: Boolean = true,
         val setWeatherProviderCN: Boolean = false,
         val showMemoryUsageInRecents: Boolean = false,
+        val memoryUsageHeight: Int = 150,
+        val memoryUsagePosition: Int = 0, // 0: Bottom, 1: Top
         val showMorePlaybackSpeeds: Boolean = false,
         val spoofBrowserCountryCodeToUS: Boolean = false,
         val supplementChinaWearOsGms: Boolean = false,

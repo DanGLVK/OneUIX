@@ -22,7 +22,7 @@
     <string name="category_system">Interface do Sistema</string>
     <string name="category_apps">Aplicativos</string>
     <string name="category_technical">Detalhes Técnicos</string>
-    <string name="status_bar">Barra de status</string>
+    <string name="status_bar">Barre de status</string>
     <string name="qs">Painel rápido</string>
     <string name="aod">Always On Display</string>
     <string name="music_waves">Ondas de música</string>
@@ -33,13 +33,6 @@
     <string name="camera_settings">Câmera</string>
     <string name="video">Player de Vídeo</string>
     <string name="other_features">Outros</string>
-    <string name="floating_features">Recursos Flutuantes</string>
-    <string name="floating_features_summary">Configurar substituições de recursos específicos da Samsung (SemFloatingFeature). Nenhum ícone é exibido aqui para um layout técnico.</string>
-    <string name="search_features">Pesquisar recursos…</string>
-    <string name="import_discovery_json">Importar discovery.json</string>
-    <string name="import_success">Importação bem-sucedida</string>
-    <string name="import_failed">Falha na importação: %s</string>
-    <string name="discovered_features_title">Recursos Descobertos</string>
 
     <!-- App Names for Grouping -->
     <string name="galaxy_store">Galaxy Store</string>
@@ -67,6 +60,14 @@
     <string name="liftFcmNetworkLimit_title">Remover limite de rede FCM</string>
     <string name="liftFcmNetworkLimit_summary">Remove a restrição de firmware da China (incluindo Hong Kong) que limita o acesso à rede do GMS/FCM push</string>
     <string name="disableScreenWakeOnPowerUnplugged_title">Manter tela desligada ao desconectar carregador</string>
+    <string name="disableMARsAdjustRestrictionMatch_title">Desativar correspondência de restrição MARS</string>
+    <string name="disableMARsAdjustRestrictionMatch_summary">Neutraliza a verificação de restrição do MARS (Modernized App Resource Saver) que bloqueia atividades em segundo plano</string>
+    <string name="whitelistGmsFromMARsAdjustRestrictionMatch_title">Lista branca GMS no MARS</string>
+    <string name="whitelistGmsFromMARsAdjustRestrictionMatch_summary">Isenta o Google Play Services das verificações de restrição do MARS, mantendo a política do sistema ativa</string>
+    <string name="grantGmsExactAlarm_title">Conceder permissão de alarme exato ao GMS</string>
+    <string name="grantGmsExactAlarm_summary">Ignora as verificações de permissão SCHEDULE_EXACT_ALARM para o Google Play Services para corrigir atrasos em notificações push</string>
+    <string name="enableMARsAlarmLogging_title">Ativar logs do hook MARS/Alarme</string>
+    <string name="enableMARsAlarmLogging_summary">Registra interceptações bem-sucedidas no Logcat (limitado a uma vez por minuto)</string>
 
     <!-- Status Bar -->
     <string name="doubleTapStatusBarToSleep_title">Toque duplo na barra de status para desligar a tela</string>
@@ -75,6 +76,7 @@
     <string name="hideBatteryPercentageSign_title">Ocultar símbolo de porcentagem da bateria</string>
     <string name="hideBatteryPercentageSign_summary">Remove apenas o símbolo de %, mantendo o número</string>
     <string name="hideSecureFolderStatusBarIcon_title">Ocultar ícone da Pasta Segura na barra de status</string>
+    <string name="restoreBluetoothStatusBarIcon_title">Restaurar ícone de Bluetooth na barra de status</string>
     <string name="setBatteryIconHeightScale_title">Escala da altura do ícone da bateria</string>
     <string name="setBatteryIconWidthScale_title">Escala da largura do ícone da bateria</string>
     <string name="setCustomCarrierName_title">Definir nome personalizado da operadora</string>
@@ -153,6 +155,7 @@
     <string name="disableScreenshotCaptureSound_title">Desativar som de captura de tela</string>
     <string name="disableNotificationGrouping_title">Desativar agrupamento de notificações</string>
     <string name="disableNotificationGrouping_summary">Evita a fusão de ícones na barra de status e o agrupamento no centro de notificações para o mesmo aplicativo</string>
+    <string name="autoExpandNotifications_title">Expandir notificações automaticamente</string>
     <string name="hideOngoingActivityMedia_title">Ocultar atividade contínua de apps de mídia</string>
     <string name="hideOngoingActivityMedia_summary">Oculta o indicador de atividade na barra de status e o cartão de mídia na aba de notificações ao reproduzir música em segundo plano</string>
     <string name="hideOngoingActivityMedia_packages_hint">Nomes dos pacotes, separados por vírgulas</string>
@@ -227,6 +230,7 @@
     <string name="enableChineseHolidayDisplay_title">Exibir feriados chineses no Calendário</string>
     <string name="makeAllUserAppsAvailable_title">Permitir clonagem de qualquer aplicativo</string>
     <string name="noAIWatermark_title">Desativar marca d\'água de IA no Editor de Fotos</string>
+    <string name="noAIWatermark_summary">Inclui Photo Editor e Creative Studio</string>
     <string name="hideAppsSearchBar_title">Ocultar barra de pesquisa na tela de aplicativos</string>
     <string name="removeShortcutBadge_title">Remover selo de atalho</string>
     <string name="removeShortcutBadge_summary">Remove o selo original do aplicativo do canto inferior direito dos atalhos na tela inicial</string>
@@ -235,6 +239,10 @@
     <string name="useBreezyWeather_title">Provedor Breezy Weather</string>
     <string name="useBreezyWeather_summary">Substitui o clima da Samsung pelos dados do Breezy Weather na tela de bloqueio e AOD. Requer o app Breezy Weather com \'Weather Provider\' ativado.</string>
     <string name="showMemoryUsageInRecents_title">Mostrar uso de memória nos Recentes</string>
+    <string name="memoryUsageHeight_title">Deslocamento vertical da barra de uso de memória</string>
+    <string name="memoryUsagePosition_title">Posição da barra de uso de memória</string>
+    <string name="memoryUsagePosition_bottom">Embaixo</string>
+    <string name="memoryUsagePosition_top">Em cima</string>
     <string name="showMorePlaybackSpeeds_title">Velocidades de 3.0x e 4.0x no player de vídeo</string>
     <string name="showMorePlaybackSpeeds_summary">Válido para o player local e do navegador interno</string>
     <string name="redirect_custom_tab_title">Forçar links a abrir no Samsung Internet externo</string>
@@ -254,6 +262,11 @@
     <!-- Lockscreen -->
     <string name="hideLockscreenStatusBar_title">Ocultar barra de status na tela de bloqueio</string>
     <string name="hideLockscreenStatusBar_summary">Mantenha a tela de bloqueio limpa ocultando a barra de status</string>
+
+    <!-- Backup & Restore -->
+    <string name="backup_config">Fazer backup</string>
+    <string name="restore_config">Restaurar backup</string>
+    <string name="restore_failed">Falha na restauração, o arquivo pode estar corrompido</string>
 
     <!-- Hook Details Header -->
     <string name="hooks">Detalhes técnicos</string>
@@ -286,7 +299,7 @@
     <string name="hook_desc_disablePinVerifyPer72h">Intercepta o serviço LockSettingsStrongAuth para neutralizar o alarme responsável por exigir a verificação periódica de PIN.</string>
     <string name="hook_desc_enableExtraBrightnessOutdoorMode">Força a flag do recurso de brilho extra e redireciona suas gravações de alternância de \'screen_extra_brightness\' para \'display_outdoor_mode\'.</string>
     <string name="hook_desc_disableLockscreenWidgetBlur">Intercepta o PluginFaceWidgetManager para relatar que o desfoque não é suportado e neutraliza todas as chamadas de aplicação de desfoque de fundo.</string>
-    <string name="hook_desc_disableNotificationShadows">Intercepta o construtor da ExpandableOutlineView para forçar mOutlineAlpha para zero, desativando a renderização de sombras enquanto mantém os cantos arredondados.</string>
+    <string name="hook_desc_disableNotificationShadows">Intercepta o construtor da ExpandableOutlineView para forçar mOutlineAlpha para zero, desativando a renderização de sombras enquanto mantém os cantos arrondados.</string>
     <string name="hook_desc_disableProgressBarOutline">Intercepta o renderizador da trilha restante do reprodutor de mídia para definir a cor da borda como transparente, removendo o contorno branco e o contorno do controle deslizante.</string>
     <string name="hook_desc_disableScreenshotCaptureSound">Intercepta o caminho de execução do player de mídia do sistema especificamente para o som do obturador de captura de tela, silenciando-o no nível do framework.</string>
     <string name="hook_desc_doubleTapStatusBarToSleep">Injeta um ouvinte de eventos de toque na PhoneStatusBarView para detectar toques sequenciais rápidos e transmitir um comando de suspensão do sistema.</string>
@@ -317,7 +330,7 @@
     <string name="hook_desc_setThemeTrialNeverExpired">Intercepta a lógica de validação de testes do Theme Center, forçando o sistema a reportar itens de teste como versões permanentes e completas.</string>
     <string name="hook_desc_setWeatherProviderCN">Intercepta a lógica de despacho do provedor de clima para forçar o uso de fontes de dados baseadas na China independente da localização geográfica.</string>
 
-    <string name="hook_desc_showBluetoothConnectedIcon">Altera o array de configuração de ícones permitidos do sistema para restaurar a visibilidade do ícone de status de conexão Bluetooth.</string>
+    <string name="hook_desc_showBluetoothConnectedIcon">Patches o array de configuração de ícones permitidos do sistema para restaurar a visibilidade do ícone de status de conexão Bluetooth.</string>
     <string name="hook_desc_showForcePeakRefreshRatePreference">Intercepta o ForcePeakRefreshRatePreferenceController para substituir a verificação de disponibilidade, expondo o seletor de taxa de atualização oculto.</string>
     <string name="hook_desc_showGeocodedLocationInRecentCall">Utiliza o DexKit para identificar e interceptar métodos internos do Discador, injetando localização geográfica diretamente nos itens do histórico de chamadas.</string>
     <string name="hook_desc_showMemoryUsageInRecents">Intercepta o TaskResourceInteractor no componente de Recentes para calcular e exibir uma sobreposição de uso de memória em tempo real.</string>
@@ -344,12 +357,19 @@
     <string name="hook_desc_spoofBrowserCountryCodeToUS">Força o navegador a se identificar como uma versão da região dos EUA, habilitando os buscadores Google e Bing e ignorando as restrições regionais da China.</string>
     <string name="hook_desc_useSPenGoogleTranslate">Substitui a verificação de compatibilidade do dicionário no serviço AirView para habilitar a integração oculta do Google Tradutor para o comando suspenso da S Pen.</string>
     <string name="hook_desc_hideLockscreenStatusBar">Intercepta a inflação da barra de status na tela de bloqueio para recolher sua altura e ocultar todos os ícones do sistema enquanto o aparelho estiver bloqueado.</string>
-    <string name="hook_desc_allowAllRotation">Enables all four orientation angles (0, 90, 180, 270) by overriding CoreRune and RotationPolicy, allowing full rotation even on phone-sized devices.</string>
+    <string name="hook_desc_allowAllRotation">Habilita todos os quatro ângulos de orientação (0, 90, 180, 270) substituindo CoreRune e RotationPolicy, permitindo rotação total mesmo em dispositivos do tamanho de um telefone.</string>
     <string name="hook_desc_liftFcmNetworkLimit">Neutraliza as restrições de rede GMS/FCM específicas da China/Hong Kong, forçando isChinaMode e isHongKongMode como falso no GmsAlarmManager.</string>
     <string name="hook_desc_addBatteryLevelText">Injeta um TextView personalizado no BatteryMeterView para exibir o nível numérico da bateria ao lado do ícone em dispositivos One UI 7.0+.</string>
     <string name="hook_desc_physicalEsimAdapterWorkaround">Oculta dinamicamente os ícones de sinal e o texto da operadora para slots SIM que estão inativos ou sem serviço, melhorando a consistência da UI ao usar adaptadores eSIM físicos.</string>
     <string name="hook_desc_hideQsBarDataUsage">Intercepta a verificação de disponibilidade ou lógica de visibilidade do DataUsageBar para suprimir a barra de informações de uso de dados no painel de Configurações Rápidas.</string>
     <string name="hook_desc_disableNotificationGrouping">Substitui a flag de agrupamento nas notificações da barra de status para evitar que o sistema colapse múltiplas notificações do mesmo app em um único grupo.</string>
+    <string name="hook_desc_autoExpandNotifications">Expande automaticamente as notificações individuais quando elas são adicionadas à aba, respeitando as configurações de privacidade da tela de bloqueio e os recolhimentos manuais do usuário.</string>
+    <string name="hook_tech_autoExpandNotifications">Hooks: ExpandableNotificationRow.isExpanded. Substitui o valor de retorno para verdadeiro para notificações não agrupadas.</string>
+    <string name="hook_desc_restoreBluetoothStatusBarIcon">Força o ícone de status do Bluetooth a permanecer visível, mesmo quando a \"simplificação\" dos ícones do sistema da Samsung normalmente o esconderia.</string>
+    <string name="hook_tech_restoreBluetoothStatusBarIcon">Hooks: StatusBarIconControllerImpl.hideBySimplification. Evita a supressão para os slots \"bluetooth\" e \"bluetooth_connected\".</string>
+    <string name="hook_desc_useBreezyWeather">Substitui os dados climáticos do sistema por informações do aplicativo Breezy Weather no Always On Display e na tela de bloqueio.</string>
+    <string name="hook_desc_customPowerMenu">Substitui o Samsung Global Actions (Menu de Energia) padrão por uma versão personalizada que permite reordenar e ocultar ações específicas.</string>
+    <string name="hook_tech_customPowerMenu">Hooks: SamsungGlobalActionsPresenter.createActions. Limpa as ações padrão e as reinjeta com base na configuração do usuário.</string>
     <string name="hook_desc_hideOngoingActivityMedia">Intercepta o pipeline de gerenciamento de dados de mídia para suprimir indicadores de atividade contínua e cartões de notificação para pacotes de reprodutores de mídia específicos.</string>
     <string name="hook_desc_supportOutdoorMode">Expõe o seletor oculto do Modo Externo no painel de detalhes de brilho, substituindo as verificações de disponibilidade nas Configurações e na SystemUI.</string>
     <string name="hook_desc_spoofPhoneStatusAsOfficial">Ignora as verificações de integridade do sistema e de root nas Configurações e no SmartManager para reportar o status do dispositivo como \'Oficial\' em vez de \'Personalizado\'.</string>
@@ -391,7 +411,6 @@
     <string name="hook_tech_makeAllUserAppsAvailable">Modifica DualAppUtils.isDualAppAllowed para permitir qualquer aplicativo.</string>
     <string name="hook_tech_modifyMaxNeverKilledAppNum">Altera o campo estático em com.android.server.am.DynamicHiddenApp para aumentar o limite.</string>
     <string name="hook_tech_modifyQSClockTextSize">Modifica SecQuickStatusBarHeader.onFinishInflate para ajustar o tamanho da fonte.</string>
-    <string name="hook_tech_musicWaves">Hooks: construtor de com.android.systemui.media.audiovisseekbar.renderer.track.auto.MultiWaveAreaTrackRenderer.</string>
     <string name="hook_tech_noAIWatermark">Modifica PhotoEditorUtils.shouldAddWatermark para impedir a inserção da marca d\'água.</string>
     <string name="hook_tech_setBlockableNotificationChannel">Modifica construtores e métodos setBlockable de NotificationChannel para liberar o bloqueio.</string>
     <string name="hook_tech_setCustomCarrierName">Modifica com.android.keyguard.CarrierTextManager.postToCallback para exibir texto customizado.</string>
@@ -427,7 +446,7 @@
     <string name="hook_tech_spoofBrowserCountryCodeToUS">Hooks: AppInfo.isCnApk, CountryUtil.getCountryIsoCode, e SystemProperties (CSC/GED).</string>
     <string name="hook_tech_useSPenGoogleTranslate">Hooks: com.samsung.android.service.airviewdictionary.DictionaryService.isSupportGoogleTranslate (retorna true).</string>
     <string name="hook_tech_hideLockscreenStatusBar">Hooks: com.android.systemui.statusbar.phone.KeyguardStatusBarView.onFinishInflate (define visibilidade como GONE).</string>
-    <string name="hook_tech_allowAllRotation">Hooks: CoreRune (FW_ALLOW_ALL_ROTATION, FW_ORIENTATION_CONTROL) and RotationPolicy.areAllRotationsAllowed.</string>
+    <string name="hook_tech_allowAllRotation">Hooks: CoreRune (FW_ALLOW_ALL_ROTATION, FW_ORIENTATION_CONTROL) e RotationPolicy.areAllRotationsAllowed.</string>
     <string name="hook_tech_liftFcmNetworkLimit">Hooks: com.android.server.alarm.GmsAlarmManager constructor.</string>
     <string name="hook_tech_addBatteryLevelText">Hooks: BatteryMeterView.scaleBatteryMeterViewsLegacy and updateColors.</string>
     <string name="hook_tech_physicalEsimAdapterWorkaround">Hooks: ModernStatusBarMobileView.constructAndBind, ModernStatusBarView.setVisibleState e CarrierTextManager.postToCallback.</string>

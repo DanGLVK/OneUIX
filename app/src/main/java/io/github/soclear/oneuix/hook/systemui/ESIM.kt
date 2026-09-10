@@ -68,11 +68,12 @@ object ESIM {
         val selectedSlots = selectedPhysicalEsimAdapterSlots(simSlotMode)
 
         try {
+            val modernStatusBarMobileViewClass = findClassIfExists(
+                "com.android.systemui.statusbar.pipeline.mobile.ui.view.ModernStatusBarMobileView",
+                loadPackageParam.classLoader
+            ) ?: return
             hookAllMethods(
-                findClass(
-                    "com.android.systemui.statusbar.pipeline.mobile.ui.view.ModernStatusBarMobileView",
-                    loadPackageParam.classLoader
-                ),
+                modernStatusBarMobileViewClass,
                 "constructAndBind",
                 object : XC_MethodHook() {
                     override fun afterHookedMethod(param: MethodHookParam) {
@@ -183,11 +184,12 @@ object ESIM {
         }
 
         try {
+            val carrierTextManagerClass = findClassIfExists(
+                "com.android.keyguard.CarrierTextManager",
+                loadPackageParam.classLoader
+            ) ?: return
             hookAllConstructors(
-                findClass(
-                    "com.android.keyguard.CarrierTextManager",
-                    loadPackageParam.classLoader
-                ),
+                carrierTextManagerClass,
                 object : XC_MethodHook() {
                     override fun afterHookedMethod(param: MethodHookParam) {
                         param.args

@@ -27,8 +27,10 @@ This plan outlines the steps to add configuration options for the height (vertic
 #### [MODIFY] [Launcher.kt](file:///home/dan2/AndroidStudioProjects/OneUIX/app/src/main/java/io/github/soclear/oneuix/hook/Launcher.kt)
 - Update `showMemoryUsageInRecents` and `showMemoryUsageInRecentsTargetSdk36` to accept the new parameters.
 - Use `memoryUsagePosition` to set `gravity` (Gravity.TOP vs Gravity.BOTTOM).
-- Use `memoryUsageHeight` to set `topMargin` or `bottomMargin` accordingly.
-- (Optional) Consider if/how to apply these to `showMemoryUsageInRecentsTargetSdk35`.
+- Use `memoryUsageHeight` as a vertical offset:
+    - In Target SDK 36: set `topMargin` or `bottomMargin` based on position.
+    - In Target SDK 35: use `translationY` to adjust position relative to the "Clear All" button.
+- Add a mechanism to refresh the view when settings change (if possible) or ensure it updates when re-entering the Recents page by hooking `onResume`.
 
 ## Verification Plan
 

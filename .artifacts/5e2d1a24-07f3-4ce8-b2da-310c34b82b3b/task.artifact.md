@@ -1,6 +1,6 @@
-- [ ] Update `Preference.kt` with new memory usage settings
-- [ ] Update `strings.xml` with labels and summaries
-- [ ] Update `DetailPaneOther.kt` with configuration UI
-- [ ] Update `Main.kt` to pass settings to hooks
-- [ ] Update `Launcher.kt` hook logic to respect height and position
-- [ ] Verify changes
+- [x] Update `Preference.kt` with new memory usage settings
+- [x] Update `strings.xml` with labels and summaries
+- [x] Update `DetailPaneOther.kt` with configuration UI
+- [x] Update `Main.kt` to pass settings to hooks
+- [x] Update `Launcher.kt` hook logic to respect height and position
+- [/] Verify changes

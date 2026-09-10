@@ -59,6 +59,14 @@
     <string name="liftFcmNetworkLimit_title">Lever la limite réseau FCM</string>
     <string name="liftFcmNetworkLimit_summary">Supprimer la restriction du firmware Chine (y compris Hong Kong) qui limite l\'accès réseau des notifications GMS/FCM</string>
     <string name="disableScreenWakeOnPowerUnplugged_title">Garder l\'écran éteint au débranchement</string>
+    <string name="disableMARsAdjustRestrictionMatch_title">Désactiver la correspondance des restrictions MARS</string>
+    <string name="disableMARsAdjustRestrictionMatch_summary">Neutralise la vérification des restrictions MARS (Modernized App Resource Saver) qui bloque les activités en arrière-plan</string>
+    <string name="whitelistGmsFromMARsAdjustRestrictionMatch_title">Liste blanche GMS pour MARS</string>
+    <string name="whitelistGmsFromMARsAdjustRestrictionMatch_summary">Exempte les services Google Play des contrôles de restriction MARS tout en gardant la politique système active</string>
+    <string name="grantGmsExactAlarm_title">Accorder la permission d\'alarme précise à GMS</string>
+    <string name="grantGmsExactAlarm_summary">Contourne les vérifications de permission d\'alarme précise pour les services Google Play afin de corriger les délais de notification push</string>
+    <string name="enableMARsAlarmLogging_title">Activer les journaux MARS/Alarme</string>
+    <string name="enableMARsAlarmLogging_summary">Enregistre les interceptions réussies dans Logcat (limité à une fois par minute)</string>
 
     <!-- Status Bar -->
     <string name="doubleTapStatusBarToSleep_title">Appuyer deux fois sur la barre d\'état pour verrouiller</string>

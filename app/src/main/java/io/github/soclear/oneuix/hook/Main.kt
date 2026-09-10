@@ -58,6 +58,21 @@ class Main : IXposedHookLoadPackage, IXposedHookZygoteInit {
                     Android.disableScreenWakeOnPowerUnplugged(lpparam)
                 }
 
+                if (preference.android.disableMARsAdjustRestrictionMatch ||
+                    preference.android.whitelistGmsFromMARsAdjustRestrictionMatch
+                ) {
+                    Android.setMARsAdjustRestrictionMatch(
+                        lpparam,
+                        preference.android.disableMARsAdjustRestrictionMatch,
+                        preference.android.whitelistGmsFromMARsAdjustRestrictionMatch,
+                        preference.android.enableMARsAlarmLogging
+                    )
+                }
+
+                if (preference.android.grantGmsExactAlarm) {
+                    Android.grantGmsExactAlarm(lpparam, preference.android.enableMARsAlarmLogging)
+                }
+
                 if (preference.systemUI.other.hideCutoutInReversePortrait) {
                     SystemUI.hideCutoutInReversePortrait(lpparam)
                 }
@@ -143,7 +158,11 @@ class Main : IXposedHookLoadPackage, IXposedHookZygoteInit {
 
             Package.LAUNCHER -> {
                 if (preference.other.showMemoryUsageInRecents) {
-                    Launcher.showMemoryUsageInRecents(lpparam)
+                    Launcher.showMemoryUsageInRecents(
+                        lpparam,
+                        preference.other.memoryUsageHeight,
+                        preference.other.memoryUsagePosition
+                    )
                 }
 
                 if (preference.other.hideAppsSearchBar) {

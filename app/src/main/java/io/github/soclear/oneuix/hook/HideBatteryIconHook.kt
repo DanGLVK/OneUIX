@@ -10,7 +10,7 @@ import de.robv.android.xposed.XposedBridge
 import de.robv.android.xposed.XposedBridge.hookAllConstructors
 import de.robv.android.xposed.XposedBridge.hookAllMethods
 import de.robv.android.xposed.XposedHelpers.findAndHookMethod
-import de.robv.android.xposed.XposedHelpers.findClass
+import de.robv.android.xposed.XposedHelpers.findClassIfExists
 import de.robv.android.xposed.XposedHelpers.findFieldIfExists
 import de.robv.android.xposed.callbacks.XC_LoadPackage.LoadPackageParam
 import io.github.soclear.oneuix.data.Package
@@ -41,6 +41,11 @@ internal object HideBatteryIconHook {
     fun apply(loadPackageParam: LoadPackageParam) {
         if (loadPackageParam.packageName != Package.SYSTEMUI) return
 
+        val batteryMeterViewClass = findClassIfExists(
+            "com.android.systemui.battery.BatteryMeterView",
+            loadPackageParam.classLoader
+        ) ?: return
+
         val callback = object : XC_MethodHook() {
             override fun afterHookedMethod(param: MethodHookParam) {
                 applyBatteryIconVisibility(param.thisObject)
@@ -49,10 +54,7 @@ internal object HideBatteryIconHook {
 
         try {
             hookAllConstructors(
-                findClass(
-                    "com.android.systemui.battery.BatteryMeterView",
-                    loadPackageParam.classLoader
-                ),
+                batteryMeterViewClass,
                 callback
             )
         } catch (t: Throwable) {
@@ -69,10 +71,7 @@ internal object HideBatteryIconHook {
         ).forEach { methodName ->
             try {
                 hookAllMethods(
-                    findClass(
-                        "com.android.systemui.battery.BatteryMeterView",
-                        loadPackageParam.classLoader
-                    ),
+                    batteryMeterViewClass,
                     methodName,
                     callback
                 )
@@ -81,11 +80,12 @@ internal object HideBatteryIconHook {
         }
 
         try {
+            val batteryMeterViewController3Class = findClassIfExists(
+                "com.android.systemui.battery.BatteryMeterViewController\$3",
+                loadPackageParam.classLoader
+            ) ?: return
             hookAllMethods(
-                findClass(
-                    "com.android.systemui.battery.BatteryMeterViewController\$3",
-                    loadPackageParam.classLoader
-                ),
+                batteryMeterViewController3Class,
                 "onBatteryLevelChanged",
                 callback
             )
@@ -94,8 +94,7 @@ internal object HideBatteryIconHook {
 
         try {
             findAndHookMethod(
-                "com.android.systemui.battery.BatteryMeterView",
-                loadPackageParam.classLoader,
+                batteryMeterViewClass,
                 "updateColors",
                 Int::class.javaPrimitiveType,
                 Int::class.javaPrimitiveType,

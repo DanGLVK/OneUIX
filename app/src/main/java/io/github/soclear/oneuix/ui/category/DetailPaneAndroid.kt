@@ -167,6 +167,54 @@ fun DetailPaneAndroid(
                     }
                 )
 
+                items.add(
+                    stringResource(id = R.string.disableMARsAdjustRestrictionMatch_title) to {
+                        SwitchItem(
+                            icon = ImageVector.vectorResource(id = R.drawable.block),
+                            title = stringResource(id = R.string.disableMARsAdjustRestrictionMatch_title),
+                            summary = stringResource(id = R.string.disableMARsAdjustRestrictionMatch_summary),
+                            checked = uiState.disableMARsAdjustRestrictionMatch,
+                            onCheckedChange = { onEvent(AndroidEvent.DisableMARsAdjustRestrictionMatch(it)) }
+                        )
+                    }
+                )
+
+                items.add(
+                    stringResource(id = R.string.whitelistGmsFromMARsAdjustRestrictionMatch_title) to {
+                        SwitchItem(
+                            icon = ImageVector.vectorResource(id = R.drawable.google_play),
+                            title = stringResource(id = R.string.whitelistGmsFromMARsAdjustRestrictionMatch_title),
+                            summary = stringResource(id = R.string.whitelistGmsFromMARsAdjustRestrictionMatch_summary),
+                            checked = uiState.whitelistGmsFromMARsAdjustRestrictionMatch,
+                            onCheckedChange = { onEvent(AndroidEvent.WhitelistGmsFromMARsAdjustRestrictionMatch(it)) }
+                        )
+                    }
+                )
+
+                items.add(
+                    stringResource(id = R.string.grantGmsExactAlarm_title) to {
+                        SwitchItem(
+                            icon = ImageVector.vectorResource(id = R.drawable.lock_clock),
+                            title = stringResource(id = R.string.grantGmsExactAlarm_title),
+                            summary = stringResource(id = R.string.grantGmsExactAlarm_summary),
+                            checked = uiState.grantGmsExactAlarm,
+                            onCheckedChange = { onEvent(AndroidEvent.GrantGmsExactAlarm(it)) }
+                        )
+                    }
+                )
+
+                items.add(
+                    stringResource(id = R.string.enableMARsAlarmLogging_title) to {
+                        SwitchItem(
+                            icon = ImageVector.vectorResource(id = R.drawable.notes),
+                            title = stringResource(id = R.string.enableMARsAlarmLogging_title),
+                            summary = stringResource(id = R.string.enableMARsAlarmLogging_summary),
+                            checked = uiState.enableMARsAlarmLogging,
+                            onCheckedChange = { onEvent(AndroidEvent.EnableMARsAlarmLogging(it)) }
+                        )
+                    }
+                )
+
                 items.sortWith { a, b -> collator.compare(a.first, b.first) }
 
                 items.forEachIndexed { index, item ->
@@ -208,6 +256,18 @@ sealed interface AndroidEvent {
 
     @JvmInline
     value class DisableScreenWakeOnPowerUnplugged(val value: Boolean) : AndroidEvent
+
+    @JvmInline
+    value class DisableMARsAdjustRestrictionMatch(val value: Boolean) : AndroidEvent
+
+    @JvmInline
+    value class WhitelistGmsFromMARsAdjustRestrictionMatch(val value: Boolean) : AndroidEvent
+
+    @JvmInline
+    value class GrantGmsExactAlarm(val value: Boolean) : AndroidEvent
+
+    @JvmInline
+    value class EnableMARsAlarmLogging(val value: Boolean) : AndroidEvent
 }
 
 fun SettingViewModel.onAndroidEvent(event: AndroidEvent) {
@@ -273,6 +333,38 @@ fun SettingViewModel.onAndroidEvent(event: AndroidEvent) {
                 preference.copy(
                     android = preference.android.copy(
                         disableScreenWakeOnPowerUnplugged = event.value
+                    )
+                )
+            }
+
+            is AndroidEvent.DisableMARsAdjustRestrictionMatch -> {
+                preference.copy(
+                    android = preference.android.copy(
+                        disableMARsAdjustRestrictionMatch = event.value
+                    )
+                )
+            }
+
+            is AndroidEvent.WhitelistGmsFromMARsAdjustRestrictionMatch -> {
+                preference.copy(
+                    android = preference.android.copy(
+                        whitelistGmsFromMARsAdjustRestrictionMatch = event.value
+                    )
+                )
+            }
+
+            is AndroidEvent.GrantGmsExactAlarm -> {
+                preference.copy(
+                    android = preference.android.copy(
+                        grantGmsExactAlarm = event.value
+                    )
+                )
+            }
+
+            is AndroidEvent.EnableMARsAlarmLogging -> {
+                preference.copy(
+                    android = preference.android.copy(
+                        enableMARsAlarmLogging = event.value
                     )
                 )
             }

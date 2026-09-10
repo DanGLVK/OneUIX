@@ -153,6 +153,14 @@
     <string name="liftFcmNetworkLimit_title">FCM 네트워크 제한 해제</string>
     <string name="liftFcmNetworkLimit_summary">중국(홍콩 포함) 펌웨어에서 GMS/FCM 푸시 네트워크 연결을 제한하는 정책을 제거합니다</string>
     <string name="disableScreenWakeOnPowerUnplugged_title">충전기 분리 시 화면 켜짐 방지</string>
+    <string name="disableMARsAdjustRestrictionMatch_title">MARS 제한 일치 비활성화</string>
+    <string name="disableMARsAdjustRestrictionMatch_summary">백그라운드 활동을 차단하는 MARS(Modernized App Resource Saver) 제한 확인을 무력화합니다.</string>
+    <string name="whitelistGmsFromMARsAdjustRestrictionMatch_title">MARS 제한에서 GMS 제외</string>
+    <string name="whitelistGmsFromMARsAdjustRestrictionMatch_summary">시스템 정책을 유지하면서 Google Play 서비스를 MARS 제한 확인에서 제외합니다.</string>
+    <string name="grantGmsExactAlarm_title">GMS에 정확한 알람 권한 부여</string>
+    <string name="grantGmsExactAlarm_summary">Google Play 서비스의 정확한 알람 권한 확인을 우회하여 하트비트 관련 푸시 알림 지연을 수정합니다.</string>
+    <string name="enableMARsAlarmLogging_title">MARS/알람 후킹 로그 활성화</string>
+    <string name="enableMARsAlarmLogging_summary">성공적인 인터셉트를 Logcat에 기록합니다(1분마다 한 번으로 제한).</string>
     <string name="backup_config">설정 백업</string>
     <string name="restore_config">설정 복원</string>
     <string name="restore_failed">복원에 실패했습니다. 파일이 손상되었을 수 있습니다</string>

@@ -85,7 +85,11 @@ fun DetailPaneHooks(modifier: Modifier = Modifier) {
         FeatureHookInfo(R.string.physicalEsimAdapterWorkaround_title, R.string.hook_desc_physicalEsimAdapterWorkaround, R.string.hook_tech_physicalEsimAdapterWorkaround),
         FeatureHookInfo(R.string.hideQsBarDataUsage_title, R.string.hook_desc_hideQsBarDataUsage, R.string.hook_tech_hideQsBarDataUsage),
         FeatureHookInfo(R.string.disableNotificationGrouping_title, R.string.hook_desc_disableNotificationGrouping, R.string.hook_tech_disableNotificationGrouping),
+        FeatureHookInfo(R.string.autoExpandNotifications_title, R.string.hook_desc_autoExpandNotifications, R.string.hook_tech_autoExpandNotifications),
         FeatureHookInfo(R.string.hideOngoingActivityMedia_title, R.string.hook_desc_hideOngoingActivityMedia, R.string.hook_tech_hideOngoingActivityMedia),
+        FeatureHookInfo(R.string.restoreBluetoothStatusBarIcon_title, R.string.hook_desc_restoreBluetoothStatusBarIcon, R.string.hook_tech_restoreBluetoothStatusBarIcon),
+        FeatureHookInfo(R.string.useBreezyWeather_title, R.string.hook_desc_useBreezyWeather, R.string.hook_tech_useBreezyWeather),
+        FeatureHookInfo(R.string.customPowerMenu_title, R.string.hook_desc_customPowerMenu, R.string.hook_tech_customPowerMenu),
     )
 
     val settingsFeatures = listOf(
