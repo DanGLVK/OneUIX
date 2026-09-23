@@ -470,7 +470,7 @@
     <string name="hook_tech_physicalEsimAdapterWorkaround">Hooks: ModernStatusBarMobileView.constructAndBind, ModernStatusBarView.setVisibleState, and CarrierTextManager.postToCallback.</string>
     <string name="hook_tech_hideQsBarDataUsage">Hooks: DataUsageBar.isAvailable (returns false) or BottomBannerViewModel (One UI 8.5+).</string>
     <string name="hook_tech_disableNotificationGrouping">Hooks: android.service.notification.StatusBarNotification.isGroup (returns false).</string>
-    <string name="hook_tech_hideOngoingActivityMedia">Hooks: com.android.systemui.media.controls.domain.pipeline.LegacyMediaDataManagerImpl.onNotificationAdded.</string>
+    <string name="hook_tech_hideOngoingActivityMedia">Hooks: OngoingActivityController media visibility (ongoing-activity media listener).</string>
     <string name="hook_tech_supportOutdoorMode">Hooks: SecOutDoorModePreferenceController.isAvailable and BrightnessDetailAdapter.createDetailView.</string>
     <string name="hook_tech_spoofPhoneStatusAsOfficial">Hooks: SecDeviceInfoUtils (isPhoneStatusUnlocked, checkRootingCondition) and SmartManagerCN rooting checks.</string>
     <string name="hook_tech_redirectCustomTab">Hooks: com.sec.android.app.sbrowser.customtabs.CustomTabActivity.onCreate.</string>

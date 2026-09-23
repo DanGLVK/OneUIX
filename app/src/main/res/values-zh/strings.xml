@@ -175,10 +175,6 @@
     <string name="watch_pairing">手表配对</string>
     <string name="bypassWatchPairingRegionCheck_title">绕过手表配对区域检查</string>
     <string name="bypassWatchPairingRegionCheck_summary">允许配对不同区域的手表</string>
-    <string name="watchPairingConnectionMode_title">手表配对连接模式</string>
-    <string name="watchPairingConnectionMode_none">无</string>
-    <string name="watchPairingConnectionMode_china">Wear OS CN</string>
-    <string name="watchPairingConnectionMode_global">Wear OS Global</string>
     <string name="supplementChinaWearOsGms_title">补充国行 Wear OS GMS</string>
     <string name="supplementChinaWearOsGms_summary">下载国行特定的 Google Wearable 包</string>
 
@@ -459,7 +455,7 @@
     <string name="hook_tech_physicalEsimAdapterWorkaround">Hook：ModernStatusBarMobileView.constructAndBind, ModernStatusBarView.setVisibleState 和 CarrierTextManager.postToCallback。</string>
     <string name="hook_tech_hideQsBarDataUsage">Hook：DataUsageBar.isAvailable (返回 false) 或 BottomBannerViewModel (One UI 8.5+)。</string>
     <string name="hook_tech_disableNotificationGrouping">Hook：android.service.notification.StatusBarNotification.isGroup (返回 false)。</string>
-    <string name="hook_tech_hideOngoingActivityMedia">Hook：com.android.systemui.media.controls.domain.pipeline.LegacyMediaDataManagerImpl.onNotificationAdded。</string>
+    <string name="hook_tech_hideOngoingActivityMedia">Hook：OngoingActivityController media visibility (ongoing-activity media listener)。</string>
     <string name="hook_tech_supportOutdoorMode">Hook：SecOutDoorModePreferenceController.isAvailable 和 BrightnessDetailAdapter.createDetailView。</string>
     <string name="hook_tech_spoofPhoneStatusAsOfficial">Hook：SecDeviceInfoUtils (isPhoneStatusUnlocked, checkRootingCondition) 和国行智能管理器的 Root 检查。</string>
     <string name="hook_tech_redirectCustomTab">Hook：com.sec.android.app.sbrowser.customtabs.CustomTabActivity.onCreate。</string>

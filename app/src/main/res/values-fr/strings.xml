@@ -175,10 +175,6 @@
     <string name="watch_pairing">Association de Montre</string>
     <string name="bypassWatchPairingRegionCheck_title">Contourner les vérifications régionales de l\'association</string>
     <string name="bypassWatchPairingRegionCheck_summary">Contourner les vérifications de région, CSC et téléphone non pris en charge</string>
-    <string name="watchPairingConnectionMode_title">Mode de connexion de la montre</string>
-    <string name="watchPairingConnectionMode_none">Aucun</string>
-    <string name="watchPairingConnectionMode_china">Wear OS CN</string>
-    <string name="watchPairingConnectionMode_global">Wear OS Global</string>
     <string name="supplementChinaWearOsGms_title">Ajouter le GMS WearOS Chine</string>
     <string name="supplementChinaWearOsGms_summary">Si WearOS CN ne l\'ajoute pas automatiquement, ajouter com.google.android.wearable.app.cn à la liste de téléchargement</string>
 
@@ -459,7 +455,7 @@
     <string name="hook_tech_physicalEsimAdapterWorkaround">Hooks: ModernStatusBarMobileView.constructAndBind, ModernStatusBarView.setVisibleState et CarrierTextManager.postToCallback。</string>
     <string name="hook_tech_hideQsBarDataUsage">Hooks: DataUsageBar.isAvailable (retorna falso) ou BottomBannerViewModel (One UI 8.5+)。</string>
     <string name="hook_tech_disableNotificationGrouping">Hooks: android.service.notification.StatusBarNotification.isGroup (retorna falso)。</string>
-    <string name="hook_tech_hideOngoingActivityMedia">Hooks: com.android.systemui.media.controls.domain.pipeline.LegacyMediaDataManagerImpl.onNotificationAdded。</string>
+    <string name="hook_tech_hideOngoingActivityMedia">Hooks: OngoingActivityController media visibility (ongoing-activity media listener)。</string>
     <string name="hook_tech_supportOutdoorMode">Hooks: SecOutDoorModePreferenceController.isAvailable et BrightnessDetailAdapter.createDetailView。</string>
     <string name="hook_tech_spoofPhoneStatusAsOfficial">Hooks: SecDeviceInfoUtils (isPhoneStatusUnlocked, checkRootingCondition) et vérifications de root du SmartManagerCN。</string>
     <string name="hook_tech_redirectCustomTab">Hooks: com.sec.android.app.sbrowser.customtabs.CustomTabActivity.onCreate。</string>
