@@ -21,6 +21,7 @@ import android.widget.FrameLayout
 import android.widget.TextView
 import io.github.libxposed.api.XposedModule
 import io.github.libxposed.api.XposedModuleInterface
+import io.github.soclear.oneuix.common.ONE_UI_VERSION
 import io.github.soclear.oneuix.common.Package
 import io.github.soclear.oneuix.hook.util.HookConfig
 import io.github.soclear.oneuix.hook.util.afterAttach
@@ -33,6 +34,7 @@ import org.luckypray.dexkit.DexKitBridge
 import java.io.File
 import java.lang.ref.WeakReference
 import java.lang.reflect.Constructor
+import java.util.WeakHashMap
 import kotlin.math.roundToInt
 
 
@@ -432,6 +434,18 @@ object Launcher {
 
     context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
     fun hideRecentsCloseAllButton() {
+        if (param.packageName != Package.LAUNCHER) return
+        // CloseAllButton view only exists on One UI 8.5+; One UI 8 (Home 17)
+        // inflates the button from resources (id/clear_all) instead.
+        if (ONE_UI_VERSION >= 80500) {
+            hideRecentsCloseAllButtonOneUI85()
+        } else {
+            hideRecentsCloseAllButtonOneUI8()
+        }
+    }
+
+    context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
+    private fun hideRecentsCloseAllButtonOneUI85() {
         try {
             xposedModule.hook(
                 param.classLoader.loadClass("com.honeyspace.ui.honeypots.tasklist.presentation.CloseAllButton")
@@ -450,6 +464,67 @@ object Launcher {
                 }
                 hide()
                 button.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> hide() }
+                result
+            }
+        } catch (t: Throwable) {
+            xlog(t)
+        }
+    }
+
+    private val clearAllDecorObservers = WeakHashMap<View, Boolean>()
+
+    context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
+    private fun hideClearAllButtonOneUI8(activity: Activity) {
+        try {
+            val id = activity.resources.getIdentifier("clear_all", "id", param.packageName)
+            if (id == 0) return
+            val button = activity.findViewById<View>(id) ?: return
+            button.visibility = View.GONE
+            button.right = button.left
+            button.addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ ->
+                if (v.visibility != View.GONE) v.visibility = View.GONE
+                v.right = v.left
+            }
+        } catch (t: Throwable) {
+            xlog(t)
+        }
+    }
+
+    context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
+    private fun watchRecentsForClearAllButton(activity: Activity) {
+        try {
+            val decor = activity.window?.decorView as? ViewGroup ?: return
+            decor.post { hideClearAllButtonOneUI8(activity) }
+            // Recents rebuilds its views when tasks change, so re-apply on
+            // every layout pass (registered once per decor view).
+            synchronized(clearAllDecorObservers) {
+                if (clearAllDecorObservers[decor] != true) {
+                    clearAllDecorObservers[decor] = true
+                    decor.viewTreeObserver.addOnGlobalLayoutListener {
+                        hideClearAllButtonOneUI8(activity)
+                    }
+                }
+            }
+        } catch (t: Throwable) {
+            xlog(t)
+        }
+    }
+
+    context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
+    private fun hideRecentsCloseAllButtonOneUI8() {
+        try {
+            val recentsActivityClass =
+                param.classLoader.loadClass("com.android.quickstep.RecentsActivity")
+            val onCreate = recentsActivityClass.getDeclaredMethod("onCreate", Bundle::class.java)
+            val onResume = recentsActivityClass.getDeclaredMethod("onResume")
+            xposedModule.hook(onCreate).intercept { chain ->
+                val result = chain.proceed()
+                (chain.thisObject as? Activity)?.let { watchRecentsForClearAllButton(it) }
+                result
+            }
+            xposedModule.hook(onResume).intercept { chain ->
+                val result = chain.proceed()
+                (chain.thisObject as? Activity)?.let { watchRecentsForClearAllButton(it) }
                 result
             }
         } catch (t: Throwable) {
@@ -524,11 +599,61 @@ object Launcher {
         }
     }
 
+    // One UI 8 port: GridDeskView (a RecyclerView subclass) backs the recents
+    // grid style here, so force its GridLayoutManager spans directly instead of
+    // the 8.5-only RecentsGridLayoutManager + DexKit decor path.
+    context(xposedModule: XposedModule)
+    private fun Context.enableThreeRowsRecentsGridOneUI8() {
+        try {
+            val gridDeskViewClass = runCatching {
+                classLoader.loadClass("com.honeyspace.ui.honeypots.tasklist.presentation.GridDeskView")
+            }.getOrNull() ?: return
+            val glmBase = classLoader.loadClass("androidx.recyclerview.widget.GridLayoutManager")
+            val rvClass = classLoader.loadClass("androidx.recyclerview.widget.RecyclerView")
+            val recyclerClass = classLoader.loadClass($$"androidx.recyclerview.widget.RecyclerView$Recycler")
+            val stateClass = classLoader.loadClass($$"androidx.recyclerview.widget.RecyclerView$State")
+            val lmBaseClass = classLoader.loadClass($$"androidx.recyclerview.widget.RecyclerView$LayoutManager")
+
+            fun isPortrait(v: View?) =
+                v?.resources?.configuration?.orientation == Configuration.ORIENTATION_PORTRAIT
+
+            fun updateSpan(lm: Any?, view: View?) {
+                if (lm == null || !glmBase.isInstance(lm)) return
+                if (!gridDeskViewClass.isInstance(view)) return
+                val target = if (isPortrait(view)) 3 else 2
+                runCatching {
+                    if (lm.reflect.call("getSpanCount") != target) lm.reflect.call("setSpanCount", target)
+                }
+            }
+
+            xposedModule.hook(rvClass.getDeclaredMethod("setLayoutManager", lmBaseClass)).intercept { chain ->
+                chain.proceed().also { updateSpan(chain.args[0], chain.thisObject as? View) }
+            }
+
+            xposedModule.hook(glmBase.getDeclaredMethod("onLayoutChildren", recyclerClass, stateClass))
+                .intercept { chain ->
+                    val lm = chain.thisObject
+                    val rv = runCatching { lm?.reflect?.get("mRecyclerView") as? View }.getOrNull()
+                    updateSpan(lm, rv)
+                    chain.proceed()
+                }
+        } catch (t: Throwable) {
+            xlog(t)
+        }
+    }
+
     context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
     fun enableThreeRowsRecentsGrid() {
         if (param.packageName != Package.LAUNCHER) return
 
         afterAttach {
+            if (ONE_UI_VERSION < 80500) {
+                // One UI 8 (Home 17) has no RecentsGridLayoutManager (8.5+ only);
+                // its recents grid style renders in GridDeskView instead.
+                enableThreeRowsRecentsGridOneUI8()
+                return@afterAttach
+            }
+
             val hookConfig = getHookConfig {
                 getHookConfigFromDexKit()
             } ?: return@afterAttach
