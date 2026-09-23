@@ -79,8 +79,10 @@ object PowerMenu {
             PowerMenuAction.RESTART_DOWNLOAD -> RestartDownloadActionViewModel(globalActions)
             else -> systemAction(actionName)(globalActions)
         }
-        action.getActionInfo().viewType = centerViewTypes.getOrElse(index) {
-            ViewType.CENTER_ICON_CUSTOM_VIEW
+        action.getActionInfo().viewType = when (actionName) {
+            PowerMenuAction.FORCE_RESTART_MESSAGE -> ViewType.BOTTOM_FORCE_RESTART_MSG_VIEW
+            PowerMenuAction.SIDE_KEY_SETTINGS -> ViewType.KEY_SETTINGS_VIEW
+            else -> centerViewTypes.getOrElse(index) { ViewType.CENTER_ICON_CUSTOM_VIEW }
         }
         return action
     }
