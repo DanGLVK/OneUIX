@@ -106,7 +106,8 @@ class Main : XposedModule() {
                 if (preference.other.showMemoryUsageInRecents) {
                     Launcher.showMemoryUsageInRecents(
                         preference.other.memoryUsageHeight,
-                        preference.other.memoryUsagePosition
+                        preference.other.memoryUsagePosition,
+                        preference.other.memoryUsageLandscapeHeight
                     )
                 }
 

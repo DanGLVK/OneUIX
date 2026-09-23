@@ -244,6 +244,7 @@
     <string name="useBreezyWeather_summary">Replace Samsung Weather with Breezy Weather data for the lock screen and AOD. Requires Breezy Weather app with \'Weather Provider\' enabled.</string>
     <string name="showMemoryUsageInRecents_title">Show memory usage in Recents page</string>
     <string name="memoryUsageHeight_title">Memory usage vertical offset</string>
+    <string name="memoryUsageLandscapeHeight_title">Memory usage vertical offset in landscape</string>
     <string name="memoryUsagePosition_title">Memory usage position</string>
     <string name="memoryUsagePosition_bottom">Bottom</string>
     <string name="memoryUsagePosition_top">Top</string>

@@ -71,6 +71,7 @@ fun DetailPaneLauncher(
             Column {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
                     var height by remember { mutableFloatStateOf(uiState.memoryUsageHeight.toFloat()) }
+                    var landscapeHeight by remember { mutableFloatStateOf(uiState.memoryUsageLandscapeHeight.toFloat()) }
                     Column(modifier = Modifier.animateContentSize()) {
                         SwitchItem(
                             icon = ImageVector.vectorResource(id = R.drawable.memory),
@@ -101,10 +102,27 @@ fun DetailPaneLauncher(
                                 Slider(
                                     value = height,
                                     onValueChange = { height = it },
-                                    modifier = Modifier.padding(start = 72.dp, end = 24.dp, bottom = 16.dp),
+                                    modifier = Modifier.padding(start = 72.dp, end = 24.dp),
                                     valueRange = 0f..500f,
                                     onValueChangeFinished = {
                                         onEvent(LauncherEvent.MemoryUsageHeight(height.roundToInt()))
+                                    }
+                                )
+
+                                Text(
+                                    text = stringResource(id = R.string.memoryUsageLandscapeHeight_title) + ": ${landscapeHeight.roundToInt()}dp",
+                                    modifier = Modifier.padding(start = 72.dp, top = 8.dp, end = 24.dp),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+
+                                Slider(
+                                    value = landscapeHeight,
+                                    onValueChange = { landscapeHeight = it },
+                                    modifier = Modifier.padding(start = 72.dp, end = 24.dp, bottom = 16.dp),
+                                    valueRange = 0f..500f,
+                                    onValueChangeFinished = {
+                                        onEvent(LauncherEvent.MemoryUsageLandscapeHeight(landscapeHeight.roundToInt()))
                                     }
                                 )
                             }
@@ -170,6 +188,9 @@ sealed interface LauncherEvent {
     value class MemoryUsageHeight(val value: Int) : LauncherEvent
 
     @JvmInline
+    value class MemoryUsageLandscapeHeight(val value: Int) : LauncherEvent
+
+    @JvmInline
     value class MemoryUsagePosition(val value: Int) : LauncherEvent
 
     @JvmInline
@@ -197,6 +218,12 @@ fun SettingViewModel.onLauncherEvent(event: LauncherEvent) {
             is LauncherEvent.MemoryUsageHeight -> preference.copy(
                 other = preference.other.copy(
                     memoryUsageHeight = event.value
+                )
+            )
+
+            is LauncherEvent.MemoryUsageLandscapeHeight -> preference.copy(
+                other = preference.other.copy(
+                    memoryUsageLandscapeHeight = event.value
                 )
             )
 

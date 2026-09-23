@@ -41,16 +41,16 @@ import kotlin.math.roundToInt
 @SuppressLint("PrivateApi")
 object Launcher {
     context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
-    fun showMemoryUsageInRecents(height: Int = 150, position: Int = 0) {
+    fun showMemoryUsageInRecents(height: Int = 150, position: Int = 0, landscapeHeight: Int = 150) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
-            showMemoryUsageInRecentsTargetSdk36(height, position)
+            showMemoryUsageInRecentsTargetSdk36(height, position, landscapeHeight)
         } else {
-            showMemoryUsageInRecentsTargetSdk35(height)
+            showMemoryUsageInRecentsTargetSdk35(height, landscapeHeight)
         }
     }
 
     context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
-    fun showMemoryUsageInRecentsTargetSdk36(height: Int = 150, position: Int = 0) {
+    fun showMemoryUsageInRecentsTargetSdk36(height: Int = 150, position: Int = 0, landscapeHeight: Int = 150) {
         if (param.packageName != Package.LAUNCHER ||
             Build.VERSION.SDK_INT < Build.VERSION_CODES.BAKLAVA
         ) return
@@ -61,6 +61,31 @@ object Launcher {
 
         fun dpToPx(dp: Int, view: View): Int {
             return (dp * view.resources.displayMetrics.density).roundToInt()
+        }
+
+        fun effectiveHeightPx(view: View): Int {
+            val effective = if (view.resources.configuration.orientation ==
+                Configuration.ORIENTATION_LANDSCAPE
+            ) {
+                landscapeHeight
+            } else {
+                height
+            }
+            return dpToPx(effective, view)
+        }
+
+        fun applyMemoryMargin() {
+            val tv = memoryTextView ?: return
+            val lp = tv.layoutParams as? FrameLayout.LayoutParams ?: return
+            val margin = effectiveHeightPx(tv)
+            if (position == 1) {
+                lp.topMargin = margin
+                lp.bottomMargin = 0
+            } else {
+                lp.bottomMargin = margin
+                lp.topMargin = 0
+            }
+            tv.layoutParams = lp
         }
 
         try {
@@ -103,16 +128,10 @@ object Launcher {
                         } else {
                             Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
                         }
-
-                        val margin = dpToPx(height, decorView)
-                        if (position == 1) {
-                            topMargin = margin
-                        } else {
-                            bottomMargin = margin
-                        }
                     }
                 }
                 decorView.addView(memoryTextView)
+                applyMemoryMargin()
                 activityRef = WeakReference(activity)
                 result
             }
@@ -185,6 +204,19 @@ object Launcher {
                 updateMemoryText()
                 result
             }
+
+            xposedModule.hook(
+                param.classLoader.loadClass("com.android.quickstep.RecentsActivity")
+                    .getDeclaredMethod(
+                        "onConfigurationChanged",
+                        android.content.res.Configuration::class.java
+                    )
+            ).intercept { chain ->
+                val result = chain.proceed()
+                applyMemoryMargin()
+                updateMemoryText()
+                result
+            }
         } catch (t: Throwable) {
             xlog(t)
         }
@@ -192,7 +224,7 @@ object Launcher {
 
     @SuppressLint("ResourceType")
     context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
-    fun showMemoryUsageInRecentsTargetSdk35(height: Int = 150) {
+    fun showMemoryUsageInRecentsTargetSdk35(height: Int = 150, landscapeHeight: Int = 150) {
         if (param.packageName != Package.LAUNCHER ||
             Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM
         ) return
@@ -276,7 +308,14 @@ object Launcher {
                         setTextColor(Color.WHITE)
                         setTypeface(Typeface.MONOSPACE)
                         fontFeatureSettings = "'tnum' 1, 'pnum' 0"
-                        translationY = -dpToPx(height - 150, this)
+                        val effective = if (resources.configuration.orientation ==
+                            Configuration.ORIENTATION_LANDSCAPE
+                        ) {
+                            landscapeHeight
+                        } else {
+                            height
+                        }
+                        translationY = -dpToPx(effective - 150, this)
 
                     }
 
@@ -285,7 +324,14 @@ object Launcher {
                         setTextColor(Color.WHITE)
                         setTypeface(Typeface.MONOSPACE)
                         fontFeatureSettings = "'tnum' 1, 'pnum' 0"
-                        translationY = -dpToPx(height - 150, this)
+                        val effective = if (resources.configuration.orientation ==
+                            Configuration.ORIENTATION_LANDSCAPE
+                        ) {
+                            landscapeHeight
+                        } else {
+                            height
+                        }
+                        translationY = -dpToPx(effective - 150, this)
                     }
 
                     addTextView(
@@ -607,7 +653,9 @@ object Launcher {
         try {
             val gridDeskViewClass = runCatching {
                 classLoader.loadClass("com.honeyspace.ui.honeypots.tasklist.presentation.GridDeskView")
-            }.getOrNull() ?: return
+            }.getOrNull()
+            xlog("OneUI8 3-row grid: GridDeskView " + if (gridDeskViewClass != null) "found" else "MISSING")
+            gridDeskViewClass ?: return
             val glmBase = classLoader.loadClass("androidx.recyclerview.widget.GridLayoutManager")
             val rvClass = classLoader.loadClass("androidx.recyclerview.widget.RecyclerView")
             val recyclerClass = classLoader.loadClass($$"androidx.recyclerview.widget.RecyclerView$Recycler")
@@ -642,6 +690,7 @@ object Launcher {
                             (chain.thisObject as? android.content.res.Resources)
                                 ?.configuration?.orientation == Configuration.ORIENTATION_PORTRAIT
                         ) {
+                            xlog("OneUI8 3-row grid: desk_column_count 2 -> 3")
                             3
                         } else {
                             chain.proceed()
@@ -651,7 +700,12 @@ object Launcher {
             }
 
             xposedModule.hook(rvClass.getDeclaredMethod("setLayoutManager", lmBaseClass)).intercept { chain ->
-                chain.proceed().also { updateSpan(chain.args[0], chain.thisObject as? View) }
+                val lmArg = chain.args[0]
+                val rvView = chain.thisObject as? View
+                if (lmArg != null && glmBase.isInstance(lmArg) && gridDeskViewClass.isInstance(rvView)) {
+                    xlog("OneUI8 3-row grid: forcing spans on GridDeskView")
+                }
+                chain.proceed().also { updateSpan(lmArg, rvView) }
             }
 
             xposedModule.hook(glmBase.getDeclaredMethod("onLayoutChildren", recyclerClass, stateClass))
