@@ -170,10 +170,6 @@
     <string name="watch_pairing">Pareamento de Relógio</string>
     <string name="bypassWatchPairingRegionCheck_title">Ignorar restrição de região no pareamento do relógio</string>
     <string name="bypassWatchPairingRegionCheck_summary">Permite parear relógios de diferentes regiões</string>
-    <string name="watchPairingConnectionMode_title">Modo de conexão do pareamento do relógio</string>
-    <string name="watchPairingConnectionMode_none">Nenhum</string>
-    <string name="watchPairingConnectionMode_china">Wear OS CN</string>
-    <string name="watchPairingConnectionMode_global">Wear OS Global</string>
     <string name="supplementChinaWearOsGms_title">Suplementar GMS do Wear OS China</string>
     <string name="supplementChinaWearOsGms_summary">Baixa o pacote Google Wearable específico para a China</string>
 
