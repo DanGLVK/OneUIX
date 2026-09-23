@@ -626,6 +626,30 @@ object Launcher {
                 }
             }
 
+            // Grid item sizes AND the LM span both derive from the
+            // desk_column_count integer resource (default 2): forcing spans
+            // alone leaves items sized for 2 columns. Override the resource
+            // to 3 in portrait so sizes and spans stay consistent
+            // (desk_row_count is already 3).
+            runCatching {
+                val columnId = resources.getIdentifier("desk_column_count", "integer", packageName)
+                if (columnId != 0) {
+                    val getInteger = android.content.res.Resources::class.java.getDeclaredMethod(
+                        "getInteger", Int::class.javaPrimitiveType
+                    )
+                    xposedModule.hook(getInteger).intercept { chain ->
+                        if (chain.args[0] == columnId &&
+                            (chain.thisObject as? android.content.res.Resources)
+                                ?.configuration?.orientation == Configuration.ORIENTATION_PORTRAIT
+                        ) {
+                            3
+                        } else {
+                            chain.proceed()
+                        }
+                    }
+                }
+            }
+
             xposedModule.hook(rvClass.getDeclaredMethod("setLayoutManager", lmBaseClass)).intercept { chain ->
                 chain.proceed().also { updateSpan(chain.args[0], chain.thisObject as? View) }
             }
