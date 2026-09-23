@@ -5,6 +5,7 @@
     <string name="module_disabled_tip">Por favor, ative este módulo no LSPosed</string>
     <string name="close">Fechar</string>
     <string name="confirm">Confirmar</string>
+    <string name="rebootLauncher">Reiniciar Launcher (root)</string>
     <string name="rebootSystemUI">Reiniciar Interface do Sistema (root)</string>
     <string name="restartSystemUI">Reiniciar Interface do Sistema</string>
     <string name="restartRecovery">Reiniciar em Modo Recovery</string>

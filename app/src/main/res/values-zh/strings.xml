@@ -5,6 +5,7 @@
     <string name="module_disabled_tip">请在 LSPosed 中启用本模块</string>
     <string name="close">关闭</string>
     <string name="confirm">确认</string>
+    <string name="rebootLauncher">重启启动器 (root)</string>
     <string name="rebootSystemUI">重启系统 UI (root)</string>
     <string name="restartSystemUI">重启系统界面</string>
     <string name="restartRecovery">重启至 Recovery</string>
