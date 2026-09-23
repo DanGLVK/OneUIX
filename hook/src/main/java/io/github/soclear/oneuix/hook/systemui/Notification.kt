@@ -2,8 +2,10 @@ package io.github.soclear.oneuix.hook.systemui
 
 import android.annotation.SuppressLint
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Context
 import android.os.Build
+import android.view.View
 import io.github.libxposed.api.XposedModule
 import io.github.libxposed.api.XposedModuleInterface
 import io.github.soclear.oneuix.common.ONE_UI_VERSION
@@ -226,6 +228,97 @@ object Notification {
                 } catch (t: Throwable) {
                     xlog(t)
                     result
+                }
+            }
+        } catch (t: Throwable) {
+            xlog(t)
+        }
+    }
+
+    context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
+    fun disableNotificationShadows() {
+        if (param.packageName != Package.SYSTEMUI) return
+        try {
+            val clazz = runCatching {
+                param.classLoader.loadClass("com.android.systemui.statusbar.notification.row.ExpandableOutlineView")
+            }.getOrNull() ?: return
+            clazz.declaredConstructors.forEach {
+                xposedModule.hook(it).intercept { chain ->
+                    val result = chain.proceed()
+                    try {
+                        chain.thisObject.reflect["mOutlineAlpha"] = 0.0f
+                    } catch (t: Throwable) {
+                        xlog(t)
+                    }
+                    result
+                }
+            }
+        } catch (t: Throwable) {
+            xlog(t)
+        }
+    }
+
+    context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
+    fun enableNotificationExpansionAnimation() {
+        if (param.packageName != Package.SYSTEMUI) return
+        try {
+            val clazz = runCatching {
+                param.classLoader.loadClass("com.android.systemui.statusbar.phone.CentralSurfacesImpl")
+            }.getOrNull() ?: return
+            xposedModule.hook(
+                clazz.getDeclaredMethod("shouldAnimateLaunch", Boolean::class.javaPrimitiveType)
+            ).intercept { true }
+        } catch (t: Throwable) {
+            xlog(t)
+        }
+        try {
+            val clazz = runCatching {
+                param.classLoader.loadClass("com.android.systemui.edgelighting.effect.container.NotificationEffect")
+            }.getOrNull() ?: return
+            xposedModule.hook(
+                clazz.getDeclaredMethod("launchPendingIntent")
+            ).intercept { chain ->
+                try {
+                    val effectView = chain.thisObject as? View ?: return@intercept chain.proceed()
+                    val pendingIntent =
+                        effectView.reflect["mPendingIntent"] as? PendingIntent
+                            ?: return@intercept chain.proceed()
+                    val morphView =
+                        effectView.reflect["mMorphView"] as? View
+                            ?: return@intercept chain.proceed()
+                    val depClass = runCatching {
+                        param.classLoader.loadClass("com.android.systemui.Dependency")
+                    }.getOrNull() ?: return@intercept chain.proceed()
+                    val actStarterClass = runCatching {
+                        param.classLoader.loadClass("com.android.systemui.plugins.ActivityStarter")
+                    }.getOrNull() ?: return@intercept chain.proceed()
+                    val actStarter = depClass.reflect.call("get", actStarterClass)
+                        ?: return@intercept chain.proceed()
+                    val controllerClass = runCatching {
+                        param.classLoader.loadClass(
+                            $$"com.android.systemui.animation.ActivityTransitionAnimator$Controller"
+                        )
+                    }.getOrNull() ?: return@intercept chain.proceed()
+                    val controller = controllerClass.reflect.call("fromView", morphView, null)
+                    if (controller != null) {
+                        actStarter.reflect.call(
+                            "startPendingIntentWithAction",
+                            pendingIntent,
+                            null,
+                            controller
+                        )
+                        null
+                    } else {
+                        chain.proceed()
+                    }
+                } catch (t: Throwable) {
+                    xlog("OneUIX: Failed to redirect Brief launch: $t")
+                    try {
+                        chain.proceed()
+                    } catch (t2: Throwable) {
+                        xlog(t2)
+                        null
+                    }
                 }
             }
         } catch (t: Throwable) {

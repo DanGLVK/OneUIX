@@ -5,21 +5,28 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import io.github.soclear.oneuix.R
+import io.github.soclear.oneuix.ui.component.OneUILayout
 
 @Composable
 fun ListPaneCategory(
@@ -29,8 +36,9 @@ fun ListPaneCategory(
     onRestore: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Column(
-        modifier = modifier.verticalScroll(rememberScrollState())
+    OneUILayout(
+        title = stringResource(id = R.string.app_name),
+        modifier = modifier
     ) {
         Row(
             modifier = Modifier
@@ -51,23 +59,61 @@ fun ListPaneCategory(
                 Text(text = stringResource(id = R.string.restore_config))
             }
         }
-        categoryAppInfoList.forEach {
-            ListItem(
-                headlineContent = {
-                    Text(text = it.label, fontSize = 20.sp)
-                },
-                modifier = Modifier.clickable {
-                    onItemClick(it.category)
-                },
-                leadingContent = {
-                    Image(
-                        bitmap = it.icon,
-                        contentDescription = it.label,
-                        modifier = Modifier.size(60.dp),
-                        contentScale = ContentScale.Fit
-                    )
+        CategoryType.entries.forEach { type ->
+            val items = categoryAppInfoList.filter { it.type == type }.sortedBy { it.label }
+            if (items.isNotEmpty()) {
+                Text(
+                    text = stringResource(id = type.labelRes),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(start = 16.dp, bottom = 8.dp, top = 8.dp)
+                )
+                Surface(
+                    shape = RoundedCornerShape(28.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column {
+                        items.forEachIndexed { index, it ->
+                            ListItem(
+                                headlineContent = {
+                                    Text(
+                                        text = it.label,
+                                        style = MaterialTheme.typography.titleMedium
+                                    )
+                                },
+                                modifier = Modifier
+                                    .clickable {
+                                        onItemClick(it.category)
+                                    },
+                                leadingContent = it.icon?.let { bitmap ->
+                                    {
+                                        Image(
+                                            bitmap = bitmap,
+                                            contentDescription = it.label,
+                                            modifier = Modifier
+                                                .size(40.dp)
+                                                .clip(RoundedCornerShape(10.dp)),
+                                            contentScale = ContentScale.Fit
+                                        )
+                                    }
+                                },
+                                colors = ListItemDefaults.colors(
+                                    containerColor = Color.Transparent
+                                )
+                            )
+                            if (index < items.size - 1) {
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                    thickness = 0.5.dp,
+                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                                )
+                            }
+                        }
+                    }
                 }
-            )
+                Spacer(modifier = Modifier.height(16.dp))
+            }
         }
     }
 }

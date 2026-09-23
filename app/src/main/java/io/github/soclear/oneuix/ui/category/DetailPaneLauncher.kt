@@ -1,15 +1,34 @@
 package io.github.soclear.oneuix.ui.category
 
 import android.os.Build
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.unit.dp
 import io.github.soclear.oneuix.R
 import io.github.soclear.oneuix.common.Preference
 import io.github.soclear.oneuix.ui.SettingViewModel
+import io.github.soclear.oneuix.ui.component.OneUILayout
+import io.github.soclear.oneuix.ui.component.SelectItem
 import io.github.soclear.oneuix.ui.component.SwitchItem
+import kotlin.math.roundToInt
 
 @Composable
 fun DetailPaneLauncher(
@@ -17,47 +36,118 @@ fun DetailPaneLauncher(
     onEvent: (LauncherEvent) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    PackagePane(modifier) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
-            SwitchItem(
-                icon = ImageVector.vectorResource(id = R.drawable.memory),
-                title = stringResource(id = R.string.showMemoryUsageInRecents_title),
-                checked = uiState.showMemoryUsageInRecents,
-                onCheckedChange = { onEvent(LauncherEvent.ShowMemoryUsageInRecents(it)) }
-            )
+    OneUILayout(
+        title = stringResource(id = R.string.launcher),
+        modifier = modifier
+    ) {
+        Surface(
+            shape = RoundedCornerShape(28.dp),
+            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+                    var height by remember { mutableFloatStateOf(uiState.memoryUsageHeight.toFloat()) }
+                    Column(modifier = Modifier.animateContentSize()) {
+                        SwitchItem(
+                            icon = ImageVector.vectorResource(id = R.drawable.memory),
+                            title = stringResource(id = R.string.showMemoryUsageInRecents_title),
+                            checked = uiState.showMemoryUsageInRecents,
+                            onCheckedChange = { onEvent(LauncherEvent.ShowMemoryUsageInRecents(it)) }
+                        )
+                        AnimatedVisibility(visible = uiState.showMemoryUsageInRecents) {
+                            Column {
+                                SelectItem(
+                                    title = stringResource(id = R.string.memoryUsagePosition_title),
+                                    icon = ImageVector.vectorResource(id = R.drawable.tile_medium),
+                                    entries = listOf(
+                                        stringResource(id = R.string.memoryUsagePosition_bottom),
+                                        stringResource(id = R.string.memoryUsagePosition_top)
+                                    ),
+                                    selectedIndex = uiState.memoryUsagePosition,
+                                    onSelectedIndexChange = { onEvent(LauncherEvent.MemoryUsagePosition(it)) }
+                                )
+
+                                Text(
+                                    text = stringResource(id = R.string.memoryUsageHeight_title) + ": ${height.roundToInt()}dp",
+                                    modifier = Modifier.padding(start = 72.dp, top = 8.dp, end = 24.dp),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+
+                                Slider(
+                                    value = height,
+                                    onValueChange = { height = it },
+                                    modifier = Modifier.padding(start = 72.dp, end = 24.dp, bottom = 16.dp),
+                                    valueRange = 0f..500f,
+                                    onValueChangeFinished = {
+                                        onEvent(LauncherEvent.MemoryUsageHeight(height.roundToInt()))
+                                    }
+                                )
+                            }
+                        }
+                    }
+                    HorizontalDivider(
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        thickness = 0.5.dp,
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                    )
+                }
+                SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.tile_medium),
+                    title = stringResource(id = R.string.recentsGridThreeRows_title),
+                    summary = stringResource(id = R.string.recentsGridThreeRows_summary),
+                    checked = uiState.recentsGridThreeRows,
+                    onCheckedChange = { onEvent(LauncherEvent.RecentsGridThreeRows(it)) }
+                )
+                HorizontalDivider(
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                    thickness = 0.5.dp,
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                )
+                SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.block),
+                    title = stringResource(id = R.string.hideRecentsCloseAllButton_title),
+                    checked = uiState.hideRecentsCloseAllButton,
+                    onCheckedChange = { onEvent(LauncherEvent.HideRecentsCloseAllButton(it)) }
+                )
+                HorizontalDivider(
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                    thickness = 0.5.dp,
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                )
+                SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.apps),
+                    title = stringResource(id = R.string.hideAppsSearchBar_title),
+                    checked = uiState.hideAppsSearchBar,
+                    onCheckedChange = { onEvent(LauncherEvent.HideAppsSearchBar(it)) }
+                )
+                HorizontalDivider(
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                    thickness = 0.5.dp,
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                )
+                SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.position_bottom_right),
+                    title = stringResource(id = R.string.removeShortcutBadge_title),
+                    summary = stringResource(id = R.string.removeShortcutBadge_summary),
+                    checked = uiState.removeShortcutBadge,
+                    onCheckedChange = { onEvent(LauncherEvent.RemoveShortcutBadge(it)) }
+                )
+            }
         }
-        SwitchItem(
-            icon = ImageVector.vectorResource(id = R.drawable.tile_medium),
-            title = stringResource(id = R.string.recentsGridThreeRows_title),
-            summary = stringResource(id = R.string.recentsGridThreeRows_summary),
-            checked = uiState.recentsGridThreeRows,
-            onCheckedChange = { onEvent(LauncherEvent.RecentsGridThreeRows(it)) }
-        )
-        SwitchItem(
-            icon = ImageVector.vectorResource(id = R.drawable.block),
-            title = stringResource(id = R.string.hideRecentsCloseAllButton_title),
-            checked = uiState.hideRecentsCloseAllButton,
-            onCheckedChange = { onEvent(LauncherEvent.HideRecentsCloseAllButton(it)) }
-        )
-        SwitchItem(
-            icon = ImageVector.vectorResource(id = R.drawable.apps),
-            title = stringResource(id = R.string.hideAppsSearchBar_title),
-            checked = uiState.hideAppsSearchBar,
-            onCheckedChange = { onEvent(LauncherEvent.HideAppsSearchBar(it)) }
-        )
-        SwitchItem(
-            icon = ImageVector.vectorResource(id = R.drawable.position_bottom_right),
-            title = stringResource(id = R.string.removeShortcutBadge_title),
-            summary = stringResource(id = R.string.removeShortcutBadge_summary),
-            checked = uiState.removeShortcutBadge,
-            onCheckedChange = { onEvent(LauncherEvent.RemoveShortcutBadge(it)) }
-        )
     }
 }
 
 sealed interface LauncherEvent {
     @JvmInline
     value class ShowMemoryUsageInRecents(val value: Boolean) : LauncherEvent
+
+    @JvmInline
+    value class MemoryUsageHeight(val value: Int) : LauncherEvent
+
+    @JvmInline
+    value class MemoryUsagePosition(val value: Int) : LauncherEvent
 
     @JvmInline
     value class RecentsGridThreeRows(val value: Boolean) : LauncherEvent
@@ -78,6 +168,18 @@ fun SettingViewModel.onLauncherEvent(event: LauncherEvent) {
             is LauncherEvent.ShowMemoryUsageInRecents -> preference.copy(
                 other = preference.other.copy(
                     showMemoryUsageInRecents = event.value
+                )
+            )
+
+            is LauncherEvent.MemoryUsageHeight -> preference.copy(
+                other = preference.other.copy(
+                    memoryUsageHeight = event.value
+                )
+            )
+
+            is LauncherEvent.MemoryUsagePosition -> preference.copy(
+                other = preference.other.copy(
+                    memoryUsagePosition = event.value
                 )
             )
 

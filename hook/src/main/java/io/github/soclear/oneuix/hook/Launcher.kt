@@ -39,16 +39,16 @@ import kotlin.math.roundToInt
 @SuppressLint("PrivateApi")
 object Launcher {
     context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
-    fun showMemoryUsageInRecents() {
+    fun showMemoryUsageInRecents(height: Int = 150, position: Int = 0) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
-            showMemoryUsageInRecentsTargetSdk36()
+            showMemoryUsageInRecentsTargetSdk36(height, position)
         } else {
-            showMemoryUsageInRecentsTargetSdk35()
+            showMemoryUsageInRecentsTargetSdk35(height)
         }
     }
 
     context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
-    fun showMemoryUsageInRecentsTargetSdk36() {
+    fun showMemoryUsageInRecentsTargetSdk36(height: Int = 150, position: Int = 0) {
         if (param.packageName != Package.LAUNCHER ||
             Build.VERSION.SDK_INT < Build.VERSION_CODES.BAKLAVA
         ) return
@@ -76,13 +76,38 @@ object Launcher {
                 memoryTextView = TextView(activity).apply {
                     setTextColor(Color.WHITE)
                     typeface = Typeface.MONOSPACE
-                    setShadowLayer(5f, 0f, 0f, Color.BLACK)
+                    textSize = 13f // Slightly larger
+
+                    // Add a dark semi-transparent background pill
+                    background = android.graphics.drawable.GradientDrawable().apply {
+                        setColor(Color.parseColor("#99000000")) // 60% Black
+                        cornerRadius = 24f // Rounded edges
+                    }
+                    // Add padding inside the pill
+                    val paddingHorizontal = dpToPx(16, decorView)
+                    val paddingVertical = dpToPx(8, decorView)
+                    setPadding(paddingHorizontal, paddingVertical, paddingHorizontal, paddingVertical)
+
+                    // CRITICAL FIX: Force the view to render on top of the thumbnails
+                    elevation = 100f // Sets a high Z-index
+                    translationZ = 100f // Ensures it stays above animated elements
+
                     layoutParams = FrameLayout.LayoutParams(
                         FrameLayout.LayoutParams.WRAP_CONTENT,
                         FrameLayout.LayoutParams.WRAP_CONTENT
                     ).apply {
-                        gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
-                        bottomMargin = dpToPx(0, decorView)
+                        gravity = if (position == 1) {
+                            Gravity.TOP or Gravity.CENTER_HORIZONTAL
+                        } else {
+                            Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+                        }
+
+                        val margin = dpToPx(height, decorView)
+                        if (position == 1) {
+                            topMargin = margin
+                        } else {
+                            bottomMargin = margin
+                        }
                     }
                 }
                 decorView.addView(memoryTextView)
@@ -102,32 +127,29 @@ object Launcher {
                 .split(Regex("\\s+"))[1].toLong() * 1024
         }
 
-        fun formatMemory(freeBytes: Long, totalBytes: Long): String {
-            val freeBytesDouble = freeBytes.toDouble()
-            val totalBytesDouble = totalBytes.toDouble()
-            val divisor = 1024 * 1024 * 1024
-            val freeGB = freeBytesDouble / divisor
-            val freePercentage = (freeBytesDouble / totalBytes * 100).roundToInt()
-            val usedGB = (totalBytesDouble - freeBytesDouble) / divisor
-            val usedPercentage = 100 - freePercentage
-            val totalGB = totalBytesDouble / divisor
-            return "%.2fG %d%% %.2fG %d%% %.2fG".format(
-                freeGB,
-                freePercentage,
-                usedGB,
-                usedPercentage,
-                totalGB
-            )
+        fun formatMemory(freeBytes: Long, totalBytes: Long, prefix: String): String {
+            val divisor = 1024.0 * 1024.0 * 1024.0
+            val totalGB = totalBytes / divisor
+            val usedGB = (totalBytes - freeBytes) / divisor
+
+            val usedPercentage = if (totalBytes > 0) {
+                ((totalBytes - freeBytes).toDouble() / totalBytes * 100).roundToInt()
+            } else {
+                0
+            }
+
+            return "%s: %.1fG/%.1fG (%d%%)".format(prefix, usedGB, totalGB, usedPercentage)
         }
 
         fun getMemoryText(): String {
             activityManager?.getMemoryInfo(memoryInfo) ?: return ""
-            val leftText = formatMemory(memoryInfo.availMem, memoryInfo.totalMem)
+            val ramText = formatMemory(memoryInfo.availMem, memoryInfo.totalMem, "RAM")
             val swapFree = File("/proc/meminfo").readLines()
-                .first { it.startsWith("SwapFree:") }
-                .split(Regex("\\s+"))[1].toLong() * 1024
-            val rightText = formatMemory(swapFree, swapTotal)
-            return "$leftText   $rightText"
+                .firstOrNull { it.startsWith("SwapFree:") }
+                ?.split(Regex("\\s+"))?.get(1)?.toLongOrNull()?.times(1024) ?: 0L
+            val swapText = formatMemory(swapFree, swapTotal, "Swap")
+
+            return "$ramText  |  $swapText" // Side-by-side
         }
 
         fun updateMemoryText() {
@@ -168,7 +190,7 @@ object Launcher {
 
     @SuppressLint("ResourceType")
     context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
-    fun showMemoryUsageInRecentsTargetSdk35() {
+    fun showMemoryUsageInRecentsTargetSdk35(height: Int = 150) {
         if (param.packageName != Package.LAUNCHER ||
             Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM
         ) return
@@ -177,6 +199,10 @@ object Launcher {
         var rightTextView: TextView? = null
         var activityRef: WeakReference<Activity>? = null
         var activityManager: ActivityManager? = null
+
+        fun dpToPx(dp: Int, view: View): Float {
+            return dp * view.resources.displayMetrics.density
+        }
 
         fun addTextView(
             textView: TextView,
@@ -248,6 +274,7 @@ object Launcher {
                         setTextColor(Color.WHITE)
                         setTypeface(Typeface.MONOSPACE)
                         fontFeatureSettings = "'tnum' 1, 'pnum' 0"
+                        translationY = -dpToPx(height - 150, this)
 
                     }
 
@@ -256,6 +283,7 @@ object Launcher {
                         setTextColor(Color.WHITE)
                         setTypeface(Typeface.MONOSPACE)
                         fontFeatureSettings = "'tnum' 1, 'pnum' 0"
+                        translationY = -dpToPx(height - 150, this)
                     }
 
                     addTextView(
@@ -328,8 +356,8 @@ object Launcher {
             activityManager?.getMemoryInfo(memoryInfo) ?: return "" to ""
             val leftText = formatMemory(memoryInfo.availMem, memoryInfo.totalMem)
             val swapFree = File("/proc/meminfo").readLines()
-                .first { it.startsWith("SwapFree:") }
-                .split(Regex("\\s+"))[1].toLong() * 1024
+                .firstOrNull { it.startsWith("SwapFree:") }
+                ?.split(Regex("\\s+"))?.get(1)?.toLongOrNull()?.times(1024) ?: 0L
             val rightText = formatMemory(swapFree, swapTotal)
             return leftText to rightText
         }

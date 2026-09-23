@@ -317,6 +317,35 @@ object StatusBar {
     }
 
     context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
+    fun showBluetoothConnectedIcon() {
+        if (param.packageName != Package.SYSTEMUI) return
+        try {
+            val className =
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) "com.android.systemui.statusbar.phone.ui.StatusBarIconControllerImpl"
+                else "com.android.systemui.statusbar.phone.StatusBarIconControllerImpl"
+            val clazz = runCatching { param.classLoader.loadClass(className) }.getOrNull() ?: return
+            clazz.declaredConstructors.forEach { ctor ->
+                xposedModule.hook(ctor).intercept { chain ->
+                    val result = chain.proceed()
+                    try {
+                        @Suppress("UNCHECKED_CAST")
+                        val list =
+                            chain.thisObject.reflect["mSystemIconsAllowList"] as? ArrayList<String>
+                        if (list != null && !list.contains("bluetooth_connected")) {
+                            list.add("bluetooth_connected")
+                        }
+                    } catch (t: Throwable) {
+                        xlog(t)
+                    }
+                    result
+                }
+            }
+        } catch (t: Throwable) {
+            xlog(t)
+        }
+    }
+
+    context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
     fun doubleTapStatusBarToSleep() = afterAttach {
         var lastTapTime = 0L
 

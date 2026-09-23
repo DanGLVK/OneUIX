@@ -104,7 +104,10 @@ class Main : XposedModule() {
 
             Package.LAUNCHER -> {
                 if (preference.other.showMemoryUsageInRecents) {
-                    Launcher.showMemoryUsageInRecents()
+                    Launcher.showMemoryUsageInRecents(
+                        preference.other.memoryUsageHeight,
+                        preference.other.memoryUsagePosition
+                    )
                 }
 
                 if (preference.other.recentsGridThreeRows) {
@@ -307,6 +310,11 @@ class Main : XposedModule() {
 
                 if (preference.systemUI.statusBar.setCustomCarrierName) {
                     StatusBar.setCustomCarrierName(preference.systemUI.statusBar.customCarrierName)
+                    QS.hookQSCarrierText(preference.systemUI.statusBar.customCarrierName)
+                }
+
+                if (preference.systemUI.statusBar.showBluetoothConnectedIcon) {
+                    StatusBar.showBluetoothConnectedIcon()
                 }
 
                 if (preference.systemUI.statusBar.hideLockscreenStatusBar) {
@@ -326,6 +334,18 @@ class Main : XposedModule() {
 
                 if (preference.systemUI.qs.hideDeviceControlQsTile) {
                     QS.hideDeviceControlQsTile()
+                }
+
+                if (preference.systemUI.qs.disableDeviceControlUiOverride) {
+                    QS.disableDeviceControlUiOverride()
+                }
+
+                if (preference.systemUI.qs.enableExtraBrightnessOutdoorMode) {
+                    QS.enableExtraBrightnessOutdoorMode()
+                }
+
+                if (preference.systemUI.qs.hideQsLabels) {
+                    QS.hideQsLabels()
                 }
 
                 if (preference.systemUI.qs.hideSmartViewQsTile) {
@@ -382,12 +402,41 @@ class Main : XposedModule() {
                     AOD.hideAODStatusBar()
                 }
 
+                if (preference.systemUI.aod.disableLockscreenWidgetBlur) {
+                    Other.disableLockscreenWidgetBlur()
+                }
+
                 if (preference.systemUI.aod.aodLockSupportLunar) {
                     AOD.aodLockSupportLunar()
                 }
 
                 if (preference.systemUI.other.disableScreenshotCaptureSound) {
                     Other.disableScreenshotCaptureSound()
+                }
+                if (preference.systemUI.other.hideCutoutInReversePortrait) {
+                    Other.hideCutoutInReversePortrait()
+                }
+                if (preference.systemUI.other.disableMediaPlayerMarquee) {
+                    Other.disableMediaPlayerMarquee()
+                }
+                if (preference.systemUI.other.disableProgressBarOutline) {
+                    Other.disableProgressBarOutline()
+                }
+                if (preference.systemUI.other.enable5BarSignalStrength) {
+                    Other.enable5BarSignalStrength()
+                }
+                if (preference.systemUI.other.useBreezyWeather) {
+                    Other.useBreezyWeather()
+                }
+                if (preference.systemUI.other.disableNotificationShadows) {
+                    Notification.disableNotificationShadows()
+                }
+                if (preference.systemUI.other.enableNotificationExpansionAnimation) {
+                    Notification.enableNotificationExpansionAnimation()
+                }
+                if (preference.systemUI.musicWaves.customizeMusicWaves) {
+                    val w = preference.systemUI.musicWaves
+                    Other.setMusicWaves(w.numWaves, w.cycleCount, w.phaseShift, w.stepX)
                 }
                 if (preference.systemUI.notification.disableNotificationGrouping) {
                     Notification.disableNotificationGrouping()
@@ -494,6 +543,20 @@ class Main : XposedModule() {
 
         if (preference.android.disableScreenWakeOnPowerUnplugged) {
             Android.disableScreenWakeOnPowerUnplugged()
+        }
+
+        if (preference.android.disableMARsAdjustRestrictionMatch ||
+            preference.android.whitelistGmsFromMARsAdjustRestrictionMatch
+        ) {
+            Android.setMARsAdjustRestrictionMatch(
+                preference.android.disableMARsAdjustRestrictionMatch,
+                preference.android.whitelistGmsFromMARsAdjustRestrictionMatch,
+                preference.android.enableMARsAlarmLogging
+            )
+        }
+
+        if (preference.android.grantGmsExactAlarm) {
+            Android.grantGmsExactAlarm(preference.android.enableMARsAlarmLogging)
         }
     }
 }

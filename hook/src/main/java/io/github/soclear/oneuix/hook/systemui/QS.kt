@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Color
 import android.os.Build
+import android.provider.Settings
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -25,6 +26,8 @@ import kotlin.math.roundToInt
 
 @SuppressLint("PrivateApi")
 object QS {
+    private const val TAG_EXPANDED = 0x7f010099
+
     enum class QsBar {
         MediaPlayer,
         NearbyDevicesAndDeviceControl,
@@ -718,6 +721,244 @@ object QS {
                     it.text = progress
                 }
                 result
+            }
+        } catch (t: Throwable) {
+            xlog(t)
+        }
+    }
+
+    context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
+    fun hookQSCarrierText(customLabel: String) {
+        if (param.packageName != Package.SYSTEMUI) return
+        try {
+            val shadeCarrierClass = runCatching {
+                param.classLoader.loadClass("com.android.systemui.shade.carrier.ShadeCarrier")
+            }.getOrNull() ?: return
+            val setCarrierTextMethod = shadeCarrierClass.getDeclaredMethod(
+                "setCarrierText",
+                CharSequence::class.java
+            )
+            xposedModule.hook(setCarrierTextMethod).intercept { chain ->
+                val view = chain.thisObject as? View ?: return@intercept chain.proceed()
+                val context = view.context
+                val isAirplaneMode = Settings.Global.getInt(
+                    context.contentResolver,
+                    Settings.Global.AIRPLANE_MODE_ON, 0
+                ) != 0
+                val newArgs = chain.args.toTypedArray()
+                newArgs[0] = if (isAirplaneMode) "$customLabel (Offline)" else customLabel
+                chain.proceed(newArgs)
+            }
+        } catch (t: Throwable) {
+            xlog(t)
+        }
+    }
+
+    context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
+    fun hideQsLabels() {
+        if (param.packageName != Package.SYSTEMUI) return
+        try {
+            val qsPanelHostClass = runCatching {
+                param.classLoader.loadClass("com.android.systemui.qs.QSPanelHost")
+            }.getOrNull() ?: return
+            val qsTileClass = param.classLoader.loadClass("com.android.systemui.plugins.qs.QSTile")
+            val createTileViewMethod = qsPanelHostClass.getDeclaredMethod(
+                "createTileView",
+                qsTileClass,
+                Boolean::class.javaPrimitiveType
+            )
+            xposedModule.hook(createTileViewMethod).intercept { chain ->
+                val result = chain.proceed()
+                val mType = chain.thisObject.reflect["mType"] as? Int ?: return@intercept result
+                if (mType == 0) { // Expanded panel
+                    (result as? View)?.setTag(TAG_EXPANDED, true)
+                }
+                result
+            }
+
+            val secQSCommonTileViewClass = runCatching {
+                param.classLoader.loadClass("com.android.systemui.qs.tileimpl.SecQSCommonTileView")
+            }.getOrNull() ?: return
+            val stateClass = param.classLoader.loadClass(
+                $$"com.android.systemui.plugins.qs.QSTile$State"
+            )
+            val handleStateChangedMethod = secQSCommonTileViewClass.getDeclaredMethod(
+                "handleStateChanged",
+                stateClass,
+                Boolean::class.javaPrimitiveType
+            )
+            xposedModule.hook(handleStateChangedMethod).intercept { chain ->
+                val result = chain.proceed()
+                try {
+                    val parentView = chain.thisObject.reflect["parentView"] as? View
+                        ?: return@intercept result
+                    if (parentView.getTag(TAG_EXPANDED) == null) return@intercept result
+
+                    val className = parentView.javaClass.name
+                    if (className.contains("LargeTileView")) {
+                        return@intercept result
+                    }
+
+                    (chain.thisObject.reflect["label"] as? TextView)?.visibility = View.GONE
+                    (chain.thisObject.reflect["secondLine"] as? TextView)?.visibility = View.GONE
+
+                    (chain.thisObject.reflect["labelContainer"] as? View)?.apply {
+                        visibility = View.GONE
+                        layoutParams?.let { lp ->
+                            lp.height = 0
+                            layoutParams = lp
+                        }
+                    }
+
+                    if (parentView is LinearLayout) {
+                        parentView.gravity = Gravity.CENTER
+                    }
+                } catch (t: Throwable) {
+                    xlog(t)
+                }
+                result
+            }
+        } catch (t: Throwable) {
+            xlog(t)
+        }
+    }
+
+    context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
+    fun disableDeviceControlUiOverride() {
+        if (param.packageName != Package.SYSTEMUI) return
+        try {
+            val controlsListingControllerImplClass = runCatching {
+                param.classLoader.loadClass(
+                    "com.android.systemui.controls.management.ControlsListingControllerImpl"
+                )
+            }.getOrNull() ?: return
+            val updateServicesMethod = controlsListingControllerImplClass.getDeclaredMethod(
+                "updateServices",
+                MutableList::class.java
+            )
+            xposedModule.hook(updateServicesMethod).intercept { chain ->
+                val result = chain.proceed()
+                val list = chain.args[0] as? List<*> ?: return@intercept result
+                for (controlsServiceInfo in list) {
+                    if (controlsServiceInfo == null) continue
+                    runCatching { controlsServiceInfo.reflect["panelActivity"] = null }
+                }
+                result
+            }
+        } catch (t: Throwable) {
+            xlog(t)
+        }
+    }
+
+    context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
+    fun enableExtraBrightnessOutdoorMode() {
+        if (param.packageName != Package.SYSTEMUI) return
+        try {
+            val extraBrightnessClass = runCatching {
+                param.classLoader.loadClass(
+                    "com.android.systemui.settings.brightness.QuickBarBrightnessExtraBrightness"
+                )
+            }.getOrNull() ?: return
+
+            try {
+                val semFloatingFeatureClass = param.classLoader.loadClass(
+                    "com.samsung.android.feature.SemFloatingFeature"
+                )
+                val getBooleanMethod = semFloatingFeatureClass.getDeclaredMethod(
+                    "getBoolean",
+                    String::class.java
+                )
+                xposedModule.hook(getBooleanMethod).intercept { chain ->
+                    if (chain.args[0] == "SEC_FLOATING_FEATURE_LCD_SUPPORT_EXTRA_BRIGHTNESS") {
+                        true
+                    } else {
+                        chain.proceed()
+                    }
+                }
+            } catch (t: Throwable) {
+                xlog(t)
+            }
+
+            try {
+                val setVisibilityLogicMethod = extraBrightnessClass.getDeclaredMethod(
+                    "setExtraBrightnessLayoutVisibilityLogic",
+                    Boolean::class.javaObjectType
+                )
+                xposedModule.hook(setVisibilityLogicMethod).intercept { chain ->
+                    val newArgs = chain.args.toTypedArray()
+                    newArgs[0] = false
+                    chain.proceed(newArgs)
+                }
+            } catch (t: Throwable) {
+                xlog(t)
+            }
+
+            try {
+                val putExtraBrightnessMethod = extraBrightnessClass.getDeclaredMethod(
+                    $$"access$putExtraBrightness",
+                    extraBrightnessClass,
+                    Boolean::class.javaPrimitiveType
+                )
+                xposedModule.hook(putExtraBrightnessMethod).intercept { chain ->
+                    try {
+                        val instance = chain.args[0] ?: return@intercept null
+                        val enabled = chain.args[1] as? Boolean ?: return@intercept null
+                        val context = instance.reflect["context"] as? Context
+                            ?: return@intercept null
+                        Settings.System::class.java.reflect.call(
+                            "putIntForUser",
+                            context.contentResolver,
+                            "display_outdoor_mode",
+                            if (enabled) 1 else 0,
+                            -2
+                        )
+                    } catch (t: Throwable) {
+                        xlog(t)
+                    }
+                    null
+                }
+            } catch (t: Throwable) {
+                xlog(t)
+            }
+
+            try {
+                val brightnessDetailAdapterClass = runCatching {
+                    param.classLoader.loadClass(
+                        "com.android.systemui.settings.brightness.BrightnessDetailAdapter"
+                    )
+                }.getOrNull() ?: return
+                val createDetailViewMethod = brightnessDetailAdapterClass.getDeclaredMethod(
+                    "createDetailView",
+                    Context::class.java,
+                    View::class.java,
+                    ViewGroup::class.java
+                )
+                xposedModule.hook(createDetailViewMethod).intercept { chain ->
+                    val result = chain.proceed()
+                    try {
+                        val adapter = chain.thisObject
+                        val extraBrightness =
+                            adapter.reflect["quickBarBrightnessExtraBrightness"]
+                                ?: return@intercept result
+                        val context = chain.args[0] as? Context ?: return@intercept result
+                        val sw = extraBrightness.reflect["extraBrightnessSwitch"]
+                            ?: return@intercept result
+                        val isOutdoor = (Settings.System::class.java.reflect.call(
+                            "getIntForUser",
+                            context.contentResolver,
+                            "display_outdoor_mode",
+                            0,
+                            -2
+                        ) as? Int ?: 0) != 0
+                        sw.reflect.call("setChecked", isOutdoor)
+                        sw.reflect.call("setEnabled", true)
+                    } catch (t: Throwable) {
+                        xlog(t)
+                    }
+                    result
+                }
+            } catch (t: Throwable) {
+                xlog(t)
             }
         } catch (t: Throwable) {
             xlog(t)

@@ -2,6 +2,7 @@ package io.github.soclear.oneuix.hook
 
 import android.annotation.SuppressLint
 import android.app.NotificationChannel
+import android.content.Context
 import android.os.Bundle
 import io.github.libxposed.api.XposedModule
 import io.github.libxposed.api.XposedModuleInterface
@@ -10,6 +11,10 @@ import io.github.soclear.oneuix.hook.util.xlog
 
 @SuppressLint("PrivateApi")
 object Android {
+    private var lastMarsLogTime = 0L
+    private var lastAlarmLogTime = 0L
+    private const val LOG_THROTTLE_MS = 60_000L // 1 minute
+
     context(xposedModule: XposedModule, param: XposedModuleInterface.SystemServerStartingParam)
     fun disableWritingToolkitGlobally() {
         val galaxyAiRestrictionsPackage = "com.samsung.android.knox.galaxyai"
@@ -152,6 +157,112 @@ object Android {
                         if (chain.args.getOrNull(3) == "android.server.power:PLUGGED:false") {
                             null
                         } else {
+                            chain.proceed()
+                        }
+                    }
+                }
+        } catch (t: Throwable) {
+            xlog(t)
+        }
+    }
+
+    context(xposedModule: XposedModule, param: XposedModuleInterface.SystemServerStartingParam)
+    fun setMARsAdjustRestrictionMatch(
+        disableAll: Boolean,
+        whitelistGms: Boolean,
+        enableLogging: Boolean
+    ) {
+        try {
+            param.classLoader
+                .loadClass("com.android.server.am.mars.database.MARsVersionManager")
+                .declaredMethods
+                .filter { it.name == "isAdjustRestrictionMatch" }
+                .forEach {
+                    xposedModule.hook(it).intercept { chain ->
+                        if (disableAll) {
+                            if (enableLogging) {
+                                val now = System.currentTimeMillis()
+                                if (now - lastMarsLogTime > LOG_THROTTLE_MS) {
+                                    xlog("[OneUIX] MARS: Disabled AdjustRestrictionMatch check (throttled)")
+                                    lastMarsLogTime = now
+                                }
+                            }
+                            false
+                        } else if (whitelistGms) {
+                            val callee = chain.args.getOrNull(1) as? String
+                            val caller = chain.args.getOrNull(2) as? String
+                            if (callee == "com.google.android.gms" || caller == "com.google.android.gms") {
+                                if (enableLogging) {
+                                    val now = System.currentTimeMillis()
+                                    if (now - lastMarsLogTime > LOG_THROTTLE_MS) {
+                                        xlog("[OneUIX] MARS: Whitelisted GMS from AdjustRestrictionMatch (callee=$callee, caller=$caller) (throttled)")
+                                        lastMarsLogTime = now
+                                    }
+                                }
+                                false
+                            } else {
+                                chain.proceed()
+                            }
+                        } else {
+                            chain.proceed()
+                        }
+                    }
+                }
+        } catch (t: Throwable) {
+            xlog(t)
+        }
+    }
+
+    context(xposedModule: XposedModule, param: XposedModuleInterface.SystemServerStartingParam)
+    fun grantGmsExactAlarm(enableLogging: Boolean) {
+        try {
+            val ams = param.classLoader.loadClass("com.android.server.alarm.AlarmManagerService")
+
+            listOf("hasUseExactAlarmInternal", "hasScheduleExactAlarmInternal").forEach { name ->
+                ams.declaredMethods
+                    .filter { it.name == name }
+                    .forEach {
+                        xposedModule.hook(it).intercept { chain ->
+                            val pkg = chain.args.getOrNull(1) as? String
+                            if (pkg == "com.google.android.gms") {
+                                if (enableLogging) {
+                                    val now = System.currentTimeMillis()
+                                    if (now - lastAlarmLogTime > LOG_THROTTLE_MS) {
+                                        xlog("[OneUIX] Alarm: Granted exact alarm permission to GMS via package check ($name) (throttled)")
+                                        lastAlarmLogTime = now
+                                    }
+                                }
+                                true
+                            } else {
+                                chain.proceed()
+                            }
+                        }
+                    }
+            }
+
+            ams.declaredMethods
+                .filter { it.name == "isExemptFromExactAlarmPermissionNoLock" }
+                .forEach {
+                    xposedModule.hook(it).intercept { chain ->
+                        try {
+                            val uid = chain.args.getOrNull(0) as? Int ?: return@intercept chain.proceed()
+                            val context =
+                                chain.thisObject.reflect.call("getContext") as? Context
+                            val packages = context?.packageManager?.getPackagesForUid(uid)
+                            if (packages?.contains("com.google.android.gms") == true) {
+                                if (enableLogging) {
+                                    val now = System.currentTimeMillis()
+                                    if (now - lastAlarmLogTime > LOG_THROTTLE_MS) {
+                                        xlog("[OneUIX] Alarm: Granted exact alarm exemption to GMS UID $uid (throttled)")
+                                        lastAlarmLogTime = now
+                                    }
+                                }
+                                true
+                            } else {
+                                chain.proceed()
+                            }
+                        } catch (t: Throwable) {
+                            xlog(t)
                             chain.proceed()
                         }
                     }

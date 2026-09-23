@@ -23,6 +23,11 @@ data class Preference(
         val liftFcmNetworkLimit: Boolean = false,
         val disableScreenWakeOnPowerUnplugged: Boolean = false,
         val disableWritingToolkitGlobally: Boolean = false,
+        // Custom: MARs / GMS exact alarm
+        val disableMARsAdjustRestrictionMatch: Boolean = false,
+        val whitelistGmsFromMARsAdjustRestrictionMatch: Boolean = false,
+        val grantGmsExactAlarm: Boolean = false,
+        val enableMARsAlarmLogging: Boolean = false,
     )
 
     @Serializable
@@ -31,6 +36,7 @@ data class Preference(
         val qs: QS = QS(),
         val aod: AOD = AOD(),
         val notification: Notification = Notification(),
+        val musicWaves: MusicWaves = MusicWaves(),
         val other: Other = Other(),
     ) {
         @Serializable
@@ -66,6 +72,8 @@ data class Preference(
             val customCarrierName: String = "",
             val hideLockscreenStatusBar: Boolean = false,
             val restoreBluetoothStatusBarIcon: Boolean = false,
+            // Custom
+            val showBluetoothConnectedIcon: Boolean = false,
         )
 
         @Serializable
@@ -86,12 +94,27 @@ data class Preference(
             val showTraditionalChineseDateOnQS: Boolean = false,
             val modifyQSClockTextSize: Boolean = false,
             val qsClockTextSize: Float = 32f,
+            // Custom
+            val disableDeviceControlUiOverride: Boolean = false,
+            val enableExtraBrightnessOutdoorMode: Boolean = false,
+            val hideQsLabels: Boolean = false,
         )
 
         @Serializable
         data class AOD(
             val hideAODStatusBar: Boolean = false,
             val aodLockSupportLunar: Boolean = false,
+            // Custom
+            val disableLockscreenWidgetBlur: Boolean = false,
+        )
+
+        @Serializable
+        data class MusicWaves(
+            val customizeMusicWaves: Boolean = false,
+            val numWaves: Int = 2,
+            val cycleCount: Int = 3,
+            val phaseShift: Float = -0.025f,
+            val stepX: Int = 2,
         )
 
         @Serializable
@@ -106,7 +129,15 @@ data class Preference(
         data class Other(
             val disableScreenshotCaptureSound: Boolean = false,
             val customPowerMenu: Boolean = false,
-            val powerMenuActions: List<PowerMenuAction> = PowerMenuAction.defaultPreferences()
+            val powerMenuActions: List<PowerMenuAction> = PowerMenuAction.defaultPreferences(),
+            // Custom
+            val disableMediaPlayerMarquee: Boolean = false,
+            val disableNotificationShadows: Boolean = false,
+            val disableProgressBarOutline: Boolean = false,
+            val enable5BarSignalStrength: Boolean = false,
+            val enableNotificationExpansionAnimation: Boolean = false,
+            val hideCutoutInReversePortrait: Boolean = false,
+            val useBreezyWeather: Boolean = false,
         )
     }
 
@@ -143,6 +174,8 @@ data class Preference(
         val makeAllUserAppsAvailable: Boolean = true,
         val setWeatherProviderCN: Boolean = false,
         val showMemoryUsageInRecents: Boolean = false,
+        val memoryUsageHeight: Int = 150,
+        val memoryUsagePosition: Int = 0,
         val recentsGridThreeRows: Boolean = false,
         val hideRecentsCloseAllButton: Boolean = false,
         val showMorePlaybackSpeeds: Boolean = false,

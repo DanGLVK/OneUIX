@@ -2,6 +2,7 @@
     <string name="app_name">One UI X</string>
     <string name="xposed_description">Расширение One UI для Samsung</string>
     <string name="module_disabled_tip">Пожалуйста, включите этот модуль в LSPosed</string>
+    <string name="close">Закрыть</string>
     <string name="confirm">Подтвердить</string>
     <string name="other">Другое</string>
     <string name="notification">Уведомления</string>
@@ -24,8 +25,6 @@
     <string name="supportRealTimeNetworkSpeed_summary">Настройки -> Уведомления -> Дополнительные параметры -> Скорость сети в реальном времени</string>
     <string name="showSeparateUpDownNetworkSpeeds_title">Раздельная скорость приема/передачи в строке состояния</string>
     <string name="showSeparateUpDownNetworkSpeeds_summary">Сверху — выгрузка, снизу — загрузка</string>
-    <string name="networkSpeedThreshold_title">Порог отображения скорости сети</string>
-    <string name="networkSpeedThreshold_label">Порог (КБ/с)</string>
     <string name="turnOn5gQsTile_title">Включить плитку 5G в быстрых настройках</string>
     <string name="turnOn5gQsTile_summary">Требуется выбрать «System UI» и «Настройки вызовов» в LSPosed</string>
     <string name="root5gQsTile_summary">Предоставьте Root-права приложению, затем добавьте плитку 5G вручную</string>
@@ -114,8 +113,6 @@
     <string name="addBrightnessProgressToQsBar_title">Показывать уровень яркости в панели быстрых настроек</string>
     <string name="addVolumeProgressToQsBar_title">Показывать уровень громкости в панели быстрых настроек</string>
     <string name="showMemoryUsageInRecents_title">Использование памяти в меню запущенных приложений</string>
-    <string name="recentsGridThreeRows_title">Три ряда в сетке недавних приложений</string>
-    <string name="recentsGridThreeRows_summary">Отображать стиль «Сетка» в меню недавних приложений в 3 ряда</string>
     <string name="hideRecentsCloseAllButton_title">Скрыть кнопку «Закрыть все» в меню недавних приложений</string>
     <string name="showForcePeakRefreshRatePreference_title">Пункт «Частота обновления экрана» в параметрах разработчика</string>
     <string name="showForcePeakRefreshRatePreference_summary">Появится в поиске настроек как «Частота обновления экрана»</string>
@@ -126,12 +123,6 @@
     <string name="enableChineseHolidayDisplay_title">Китайские праздники в календаре</string>
     <string name="supportBlockMessage_title">Блокировка сообщений</string>
     <string name="setThemeTrialNeverExpired_title">Бесконечный пробный период тем и значков</string>
-    <string name="spoofBrowserCountryCodeToUS_title">Настройка поисковой системы браузера</string>
-    <string name="spoofBrowserCountryCodeToUS_summary">Эксклюзивно для китайских прошивок, поддержка Google и Bing</string>
-    <string name="showGeocodedLocationInRecentCall_title">Регион абонента в журнале вызовов</string>
-    <string name="isOpStyleCHN_title">Журнал вызовов в китайском стиле</string>
-    <string name="supportAutoPowerOnOff_title">Автоматическое включение и выключение</string>
-    <string name="supportAutoPowerOnOff_summary">Настройки -> Общие настройки -> Сброс -> Автоматическое вкл./выкл.</string>
     <string name="spoofPhoneStatusAsOfficial_title">Показывать состояние телефона как официальное</string>
     <string name="spoofPhoneStatusAsOfficial_summary">Настройки -> Сведения о телефоне -> Сведения о состоянии</string>
     <string name="noAIWatermark_title">Отключить ИИ-водяные знаки</string>
@@ -156,15 +147,33 @@
     <string name="bypassWatchPairingRegionCheck_summary">Обход проверок региона, CSC и неподдерживаемого телефона</string>
     <string name="supplementChinaWearOsGms_title">Добавить China WearOS GMS</string>
     <string name="supplementChinaWearOsGms_summary">Если WearOS CN не добавляет его автоматически, добавить com.google.android.wearable.app.cn в список загрузки</string>
+    <string name="restartSystemUI">Перезапуск System UI</string>
+    <string name="restartRecovery">Перезагрузка в Recovery</string>
+    <string name="restartDownload">Перезагрузка в режим Download</string>
     <string name="sideKeySettings">Настройки боковой кнопки</string>
     <string name="allowAllRotation_title">Разрешить все углы поворота</string>
     <string name="allowAllRotation_summary">Включить поворот на 180° на телефонах (обычно доступно только на планшетах)</string>
     <string name="liftFcmNetworkLimit_title">Снять ограничение сети FCM</string>
     <string name="liftFcmNetworkLimit_summary">Убрать ограничение прошивки Китая (включая Гонконг), блокирующее сетевой доступ push GMS/FCM</string>
     <string name="disableScreenWakeOnPowerUnplugged_title">Не включать экран при отключении зарядки</string>
+
+    <string name="disableMARsAdjustRestrictionMatch_title">Отключить соответствие ограничений MARS</string>
+    <string name="disableMARsAdjustRestrictionMatch_summary">Нейтрализует проверку ограничений MARS (Modernized App Resource Saver), которая блокирует фоновую активность</string>
+    <string name="whitelistGmsFromMARsAdjustRestrictionMatch_title">Белый список GMS для MARS</string>
+    <string name="whitelistGmsFromMARsAdjustRestrictionMatch_summary">Исключает сервисы Google Play из проверок ограничений MARS, сохраняя при этом общесистемную политику активной</string>
+    <string name="grantGmsExactAlarm_title">Предоставить GMS разрешение на точные будильники</string>
+    <string name="grantGmsExactAlarm_summary">Обходит проверку разрешений SCHEDULE_EXACT_ALARM для Google Play Services для исправления задержек push-уведомлений</string>
+    <string name="enableMARsAlarmLogging_title">Включить логирование MARS/Alarm</string>
+    <string name="enableMARsAlarmLogging_summary">Записывать успешные перехваты в Logcat (ограничено одним разом в минуту)</string>
+
     <string name="disableWritingToolkitGlobally_title">Отключить инструменты для письма глобально</string>
     <string name="disableWritingToolkitGlobally_summary">Удаляет инструменты для письма Samsung из меню выделения текста во всех приложениях через системный фреймворк</string>
+
     <string name="backup_config">Резервное копирование</string>
     <string name="restore_config">Восстановить конфиг</string>
     <string name="restore_failed">Ошибка восстановления, файл может быть повреждён</string>
+    <string name="networkSpeedThreshold_title">Порог отображения скорости сети</string>
+    <string name="networkSpeedThreshold_label">Порог (КБ/с)</string>
+    <string name="recentsGridThreeRows_title">Три ряда в сетке недавних приложений</string>
+    <string name="recentsGridThreeRows_summary">Отображать стиль «Сетка» в меню недавних приложений в 3 ряда</string>
 </resources>

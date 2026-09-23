@@ -7,6 +7,10 @@ import androidx.core.graphics.drawable.toBitmap
 import androidx.datastore.core.DataStore
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.soclear.oneuix.common.IgnoreUnknownKeysJson
+import io.github.soclear.oneuix.common.Preference
+import io.github.soclear.oneuix.ui.category.Category
+import io.github.soclear.oneuix.ui.category.CategoryAppInfo
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -16,10 +20,6 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import io.github.soclear.oneuix.common.IgnoreUnknownKeysJson
-import io.github.soclear.oneuix.common.Preference
-import io.github.soclear.oneuix.ui.category.Category
-import io.github.soclear.oneuix.ui.category.CategoryAppInfo
 import java.io.InputStream
 import java.io.OutputStream
 
@@ -37,12 +37,13 @@ class SettingViewModel(application: Application) : ViewModel() {
                 null
             }
             val label = applicationInfo?.loadLabel(packageManager)?.toString()
-                ?: category.packageName
+                ?: application.resources.getIdentifier(category.packageName, "string", application.packageName).let { id ->
+                    if (id != 0) application.getString(id) else category.name
+                }
             val icon = applicationInfo?.loadIcon(packageManager)?.toBitmap()?.asImageBitmap()
                 ?: fallbackIcon
-            (applicationInfo != null) to CategoryAppInfo(category, label, icon)
-        }.partition { it.first }
-            .let { (installed, missing) -> (installed + missing).map { it.second } }
+            CategoryAppInfo(category, label, icon, category.type)
+        }
         emit(categoryAppInfoList)
     }.flowOn(Dispatchers.IO).stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
