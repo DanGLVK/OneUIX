@@ -45,6 +45,10 @@ fun DetailPaneHooks(modifier: Modifier = Modifier) {
         FeatureHookInfo(R.string.supportAppJumpBlock_title, R.string.hook_desc_supportAppJumpBlock, R.string.hook_tech_supportAppJumpBlock),
         FeatureHookInfo(R.string.allowAllRotation_title, R.string.hook_desc_allowAllRotation, R.string.hook_tech_allowAllRotation),
         FeatureHookInfo(R.string.liftFcmNetworkLimit_title, R.string.hook_desc_liftFcmNetworkLimit, R.string.hook_tech_liftFcmNetworkLimit),
+        FeatureHookInfo(R.string.disableMARsAdjustRestrictionMatch_title, R.string.disableMARsAdjustRestrictionMatch_summary, R.string.hook_tech_liftFcmNetworkLimit), // Reusing tech info for now
+        FeatureHookInfo(R.string.whitelistGmsFromMARsAdjustRestrictionMatch_title, R.string.whitelistGmsFromMARsAdjustRestrictionMatch_summary, R.string.hook_tech_liftFcmNetworkLimit),
+        FeatureHookInfo(R.string.grantGmsExactAlarm_title, R.string.grantGmsExactAlarm_summary, R.string.hook_tech_liftFcmNetworkLimit),
+        FeatureHookInfo(R.string.enableMARsAlarmLogging_title, R.string.enableMARsAlarmLogging_summary, R.string.hook_tech_liftFcmNetworkLimit),
     )
 
     val systemUiFeatures = listOf(

@@ -1,13 +1,20 @@
 package io.github.soclear.oneuix.ui.category
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.unit.dp
 import io.github.soclear.oneuix.R
 import io.github.soclear.oneuix.data.Preference
 import io.github.soclear.oneuix.ui.SettingViewModel
+import io.github.soclear.oneuix.ui.component.OneUILayout
 import io.github.soclear.oneuix.ui.component.SwitchItem
 
 @Composable
@@ -16,14 +23,25 @@ fun DetailPaneGalaxyStore(
     onEvent: (GalaxyStoreEvent) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    PackagePane(modifier) {
-        SwitchItem(
-            icon = ImageVector.vectorResource(id = R.drawable.ad_off),
-            title = stringResource(id = R.string.blockGalaxyStoreAds_title),
-            summary = stringResource(id = R.string.blockGalaxyStoreAds_summary),
-            checked = uiState.blockGalaxyStoreAds,
-            onCheckedChange = { onEvent(GalaxyStoreEvent.BlockGalaxyStoreAds(it)) }
-        )
+    OneUILayout(
+        title = stringResource(id = R.string.galaxy_store),
+        modifier = modifier
+    ) {
+        Surface(
+            shape = RoundedCornerShape(28.dp),
+            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column {
+                SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.ad_off),
+                    title = stringResource(id = R.string.blockGalaxyStoreAds_title),
+                    summary = stringResource(id = R.string.blockGalaxyStoreAds_summary),
+                    checked = uiState.blockGalaxyStoreAds,
+                    onCheckedChange = { onEvent(GalaxyStoreEvent.BlockGalaxyStoreAds(it)) }
+                )
+            }
+        }
     }
 }
 

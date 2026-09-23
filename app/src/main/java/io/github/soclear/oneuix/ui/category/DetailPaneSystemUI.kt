@@ -916,7 +916,9 @@ fun DetailPaneSystemUI(
                             R.string.stepX_title to { val v = uiState.musicWaves.stepX.toFloat(); v to { it: Float -> onEvent(SystemUIEvent.MusicWaves.StepX(it.toInt())) } }
                         )
                         sliders.forEach { (label, dataProvider) ->
-                            val (value, callback) = dataProvider()
+                            val data = dataProvider()
+                            val value = data.first
+                            val callback = data.second
                             val range = when(label) {
                                 R.string.numWaves_title -> 0f..2f
                                 R.string.cycleCount_title -> 1f..10f

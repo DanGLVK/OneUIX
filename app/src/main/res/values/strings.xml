@@ -47,6 +47,8 @@
     <string name="messaging">Messaging</string>
     <string name="theme_center">Theme Center</string>
     <string name="launcher">Launcher</string>
+    <string name="spen">S Pen</string>
+    <string name="sketchbook">Sketchbook</string>
 
     <!-- Android System -->
     <string name="disablePinVerifyPer72h_title">Disable PIN verification every 72 hours</string>

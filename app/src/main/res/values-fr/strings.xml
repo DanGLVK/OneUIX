@@ -47,6 +47,8 @@
     <string name="messaging">Messages</string>
     <string name="theme_center">Thèmes</string>
     <string name="launcher">Lanceur</string>
+    <string name="spen">S Pen</string>
+    <string name="sketchbook">Sketchbook</string>
 
     <!-- Android System -->
     <string name="disablePinVerifyPer72h_title">Désactiver la vérification du code PIN toutes les 72 heures</string>

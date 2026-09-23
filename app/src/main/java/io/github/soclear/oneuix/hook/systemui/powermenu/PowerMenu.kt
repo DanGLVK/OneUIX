@@ -3,7 +3,9 @@ package io.github.soclear.oneuix.hook.systemui.powermenu
 import android.app.AndroidAppHelper
 import android.content.Context
 import com.samsung.android.globalactions.presentation.SamsungGlobalActions
+import com.samsung.android.globalactions.presentation.SamsungGlobalActionsPresenter
 import com.samsung.android.globalactions.presentation.viewmodel.ActionViewModel
+import com.samsung.android.globalactions.presentation.viewmodel.ViewType
 import de.robv.android.xposed.XC_MethodHook
 import de.robv.android.xposed.XposedBridge
 import de.robv.android.xposed.XposedHelpers
@@ -15,6 +17,16 @@ import io.github.soclear.oneuix.data.PowerMenuAction
 
 object PowerMenu {
     private var installed = false
+    private val centerViewTypes = listOf(
+        ViewType.CENTER_ICON_1P_VIEW,
+        ViewType.CENTER_ICON_2P_VIEW,
+        ViewType.CENTER_ICON_3P_VIEW,
+        ViewType.CENTER_ICON_4P_VIEW,
+        ViewType.CENTER_ICON_5P_VIEW,
+        ViewType.CENTER_ICON_6P_VIEW,
+        ViewType.CENTER_ICON_7P_VIEW,
+        ViewType.CENTER_ICON_8P_VIEW,
+    )
 
     private fun systemAction(actionName: String): (SamsungGlobalActions) -> ActionViewModel = { globalActions ->
         val viewModelFactory = XposedHelpers.getObjectField(globalActions, "mViewModelFactory")
@@ -35,23 +47,15 @@ object PowerMenu {
         }
         val callback = object : XC_MethodHook() {
             override fun afterHookedMethod(param: MethodHookParam) {
-                val presenter = param.thisObject
-                val classLoader = loadPackageParam.classLoader
-
+                val presenter = param.thisObject as? SamsungGlobalActionsPresenter ?: return
                 val normalizedActions = PowerMenuAction.normalize(configuredActions)
                 val visibleActions = normalizedActions.filter { it.visible }
 
-                PowerMenuAction.DEFAULT_ORDER.forEach { name ->
-                    XposedHelpers.callMethod(presenter, "clearActions", name)
-                }
+                PowerMenuAction.DEFAULT_ORDER.forEach(presenter::clearActions)
 
-                var iconIndex = 0
-                visibleActions.forEach { action ->
+                visibleActions.forEachIndexed { index, action ->
                     runCatching {
-                        val isSpecial = action.name == PowerMenuAction.FORCE_RESTART_MESSAGE || action.name == PowerMenuAction.SIDE_KEY_SETTINGS
-                        val actionViewModel = createAction(presenter as SamsungGlobalActions, action.name, if (isSpecial) -1 else iconIndex, classLoader)
-                        XposedHelpers.callMethod(presenter, "addAction", actionViewModel)
-                        if (!isSpecial) iconIndex++
+                        presenter.addAction(createAction(presenter, action.name, index))
                     }.onFailure {
                         XposedBridge.log(it)
                     }
@@ -76,18 +80,11 @@ object PowerMenu {
         globalActions: SamsungGlobalActions,
         actionName: String,
         index: Int,
-        classLoader: ClassLoader,
     ): ActionViewModel {
-        val systemRestartIconId = runCatching {
-            val restartAction = systemAction(PowerMenuAction.RESTART)(globalActions)
-            val info = restartAction.actionInfo
-            info.icon
-        }.getOrDefault(-1)
-
         val action = when (actionName) {
-            PowerMenuAction.RESTART_SYSTEMUI -> RestartSystemUIActionViewModel(globalActions, systemRestartIconId)
-            PowerMenuAction.RESTART_RECOVERY -> RestartRecoveryActionViewModel(globalActions, systemRestartIconId)
-            PowerMenuAction.RESTART_DOWNLOAD -> RestartDownloadActionViewModel(globalActions, systemRestartIconId)
+            PowerMenuAction.RESTART_SYSTEMUI -> RestartSystemUIActionViewModel(globalActions)
+            PowerMenuAction.RESTART_RECOVERY -> RestartRecoveryActionViewModel(globalActions)
+            PowerMenuAction.RESTART_DOWNLOAD -> RestartDownloadActionViewModel(globalActions)
             else -> systemAction(actionName)(globalActions)
         }
 
@@ -103,28 +100,12 @@ object PowerMenu {
             }
         }
 
-        val viewTypeEnumClass = XposedHelpers.findClass("com.samsung.android.globalactions.presentation.viewmodel.ViewType", classLoader)
-
-        val viewTypeName = when (actionName) {
-            PowerMenuAction.FORCE_RESTART_MESSAGE -> "BOTTOM_FORCE_RESTART_MSG_VIEW"
-            PowerMenuAction.SIDE_KEY_SETTINGS -> "KEY_SETTINGS_VIEW"
-            else -> {
-                val types = listOf(
-                    "CENTER_ICON_1P_VIEW",
-                    "CENTER_ICON_2P_VIEW",
-                    "CENTER_ICON_3P_VIEW",
-                    "CENTER_ICON_4P_VIEW",
-                    "CENTER_ICON_5P_VIEW",
-                    "CENTER_ICON_6P_VIEW",
-                    "CENTER_ICON_7P_VIEW",
-                    "CENTER_ICON_8P_VIEW"
-                )
-                types.getOrElse(index) { "CENTER_ICON_CUSTOM_VIEW" }
-            }
+        actionInfo.viewType = when (actionName) {
+            PowerMenuAction.FORCE_RESTART_MESSAGE -> ViewType.BOTTOM_FORCE_RESTART_MSG_VIEW
+            PowerMenuAction.SIDE_KEY_SETTINGS -> ViewType.KEY_SETTINGS_VIEW
+            else -> centerViewTypes.getOrElse(index) { ViewType.CENTER_ICON_CUSTOM_VIEW }
         }
 
-        val viewType = XposedHelpers.getStaticObjectField(viewTypeEnumClass, viewTypeName)
-        XposedHelpers.callMethod(actionInfo, "setViewType", viewType)
         return action
     }
 }

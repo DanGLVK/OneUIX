@@ -47,6 +47,8 @@
     <string name="messaging">信息</string>
     <string name="theme_center">主题商店</string>
     <string name="launcher">主屏幕</string>
+    <string name="spen">S Pen</string>
+    <string name="sketchbook">Sketchbook</string>
 
     <!-- Android System -->
     <string name="disablePinVerifyPer72h_title">禁用每 72 小时验证锁屏密码</string>
