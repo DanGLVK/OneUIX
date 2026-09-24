@@ -463,6 +463,14 @@ class Main : XposedModule() {
                 }
             }
 
+            // Edge lighting (brief popups) runs in its own :edgelighting process,
+            // so the main-process branch above never fires there.
+            Package.SYSTEMUI if (processName == "${Package.SYSTEMUI}:edgelighting") -> {
+                if (preference.systemUI.other.enableNotificationExpansionAnimation) {
+                    Notification.enableNotificationExpansionAnimation()
+                }
+            }
+
             Package.TELEPHONYUI -> {
                 if (preference.call.supportVoiceCallRecording) {
                     Call.supportVoiceCallRecording(
