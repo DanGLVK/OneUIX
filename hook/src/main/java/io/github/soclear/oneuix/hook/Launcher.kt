@@ -650,6 +650,91 @@ object Launcher {
         }
     }
 
+    // One UI 8 grid decor bypass: stock offsets assume stock spans, so whenever
+    // we forced spans (3 rows) or orientation (vertical), lay out uniform lanes
+    // instead. Registered once from either grid entry point.
+    context(xposedModule: XposedModule)
+    private fun Context.ensureRecentsGridDecorHook() {
+        if (oneUI8GridDecorHooked) return
+        oneUI8GridDecorHooked = true
+        try {
+            val recentsActivityClass = classLoader.loadClass("com.android.quickstep.RecentsActivity")
+            val glmClass = classLoader.loadClass("androidx.recyclerview.widget.GridLayoutManager")
+            System.loadLibrary("dexkit")
+            DexKitBridge.create(classLoader, true).use { bridge ->
+                val decorClasses = bridge.findClass {
+                    excludePackages(listOf("android", "androidx", "com", "kotlin", "kotlinx"))
+                    matcher {
+                        methods {
+                            add { name = "getItemOffsets" }
+                        }
+                        fields {
+                            count(1..20)
+                            add { type("com.honeyspace.common.recentstyler.RecentStylerV2") }
+                        }
+                    }
+                }
+                for (decorClassData in decorClasses) {
+                    try {
+                        val decorClass = classLoader.loadClass(decorClassData.name)
+                        val stylerField = decorClass.declaredFields.firstOrNull {
+                            it.type.name == "com.honeyspace.common.recentstyler.RecentStylerV2"
+                        } ?: continue
+                        stylerField.isAccessible = true
+                        decorClass.declaredMethods
+                            .filter { it.name == "getItemOffsets" && it.parameterTypes.firstOrNull() == Rect::class.java }
+                            .forEach { method ->
+                                xposedModule.hook(method).intercept { chain ->
+                                    try {
+                                        val outRect = chain.args[0] as? Rect
+                                            ?: return@intercept chain.proceed()
+                                        val view = chain.args.getOrNull(1) as? View
+                                        val parent = chain.args.getOrNull(2) as? View
+                                            ?: return@intercept chain.proceed()
+                                        val lm = (parent as? ViewGroup)?.reflect?.call("getLayoutManager")
+                                        if (!glmClass.isInstance(lm)) return@intercept chain.proceed()
+                                        var cc: Context? = parent.context
+                                        var recents = false
+                                        while (cc != null && !recents) {
+                                            recents = recentsActivityClass.isInstance(cc)
+                                            cc = (cc as? ContextWrapper)?.baseContext
+                                        }
+                                        if (!recents) return@intercept chain.proceed()
+                                        val span = lm?.reflect?.call("getSpanCount") as? Int
+                                            ?: return@intercept chain.proceed()
+                                        // Stock handles its own spans; only take over forced ones.
+                                        if (span != 3 && !verticalGridScroll) return@intercept chain.proceed()
+                                        val pos = parent.reflect.call("getChildAdapterPosition", view) as? Int
+                                            ?: return@intercept chain.proceed()
+                                        val adapter = parent.reflect.call("getAdapter")
+                                        val viewType = adapter?.reflect?.call("getItemViewType", pos) as? Int
+                                        // Blank/add-desk/special items keep stock offsets.
+                                        if (viewType == 101 || viewType == 104 ||
+                                            viewType == 105 || viewType == 106
+                                        ) {
+                                            return@intercept chain.proceed()
+                                        }
+                                        val styler = runCatching { stylerField.get(chain.thisObject) }.getOrNull()
+                                        val styleData = styler?.reflect?.call("getStyleData")
+                                            ?: return@intercept chain.proceed()
+                                        val horizontal = (lm?.reflect?.call("getOrientation") as? Int ?: 1) != 1
+                                        applyUniformGridOffsets(outRect, pos, parent, styleData, horizontal)
+                                        null
+                                    } catch (_: Throwable) {
+                                        chain.proceed()
+                                    }
+                                }
+                            }
+                    } catch (t: Throwable) {
+                        xlog(t)
+                    }
+                }
+            }
+        } catch (t: Throwable) {
+            xlog(t)
+        }
+    }
+
     // One UI 8 port: the phone recents grid is a plain GridLayoutManager built as
     // GridLayoutManager(context, 2, HORIZONTAL, true) inside the recents HoneyPot
     // (GridDeskView/RecentsGridLayoutManager are desktop/8.5-only and never load
@@ -812,23 +897,31 @@ object Launcher {
                         }
                     }
                 }
+
+            ensureRecentsGridDecorHook()
         } catch (t: Throwable) {
             xlog(t)
         }
     }
 
-    // Vertical-grid lane math shared by both One UI paths: columns from the
-    // live span count, even gutters, edge margins, RTL mirrored.
-    private fun applyVerticalGridOffsets(
+    // Set once the One UI 8 grid decor hook below is registered (called from
+    // both the 3-row and vertical entries, whichever runs first).
+    @Volatile
+    private var oneUI8GridDecorHooked = false
+
+    // Uniform grid offsets shared by both One UI paths: columns from the live
+    // span count, even gutters, edge margins, RTL mirrored. Used whenever the
+    // stock decor can't be trusted (forced spans, vertical scrolling).
+    private fun applyUniformGridOffsets(
         outRect: Rect,
         pos: Int,
         parent: View,
         styleData: Any?,
+        horizontal: Boolean,
     ) {
         val lm = (parent as? ViewGroup)?.reflect?.call("getLayoutManager")
         val span = (lm?.reflect?.call("getSpanCount") as? Int)?.takeIf { it > 0 } ?: 3
-        val col = pos % span
-        val row = pos / span
+        val (row, col) = if (horizontal) (pos % span) to (pos / span) else (pos / span) to (pos % span)
         val pageSpacing = (styleData?.reflect?.call("getPageSpacing") as? Number)?.toInt() ?: 0
         val pageSideMargin = (styleData?.reflect?.call("getPageSideMargin") as? Number)?.toInt() ?: 0
         val rowGap = (styleData?.reflect?.call("getRowGap") as? Number)?.toInt() ?: 0
@@ -914,6 +1007,8 @@ object Launcher {
             xposedModule.hook(rvClass.getDeclaredMethod("setLayoutManager", lmBaseClass)).intercept { chain ->
                 chain.proceed().also { applyVertical(chain.args[0], chain.thisObject as? View) }
             }
+
+            ensureRecentsGridDecorHook()
         } catch (t: Throwable) {
             xlog(t)
         }
@@ -988,7 +1083,7 @@ object Launcher {
                                     ?: (view?.let { parent.reflect.call("getChildAdapterPosition", it) as? Int } ?: 0)
 
                                 if (verticalGridScroll) {
-                                    applyVerticalGridOffsets(outRect, actualPos, parent, styleData)
+                                    applyUniformGridOffsets(outRect, actualPos, parent, styleData, horizontal = false)
                                     return@intercept null
                                 }
 
