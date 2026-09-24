@@ -3,11 +3,15 @@ package io.github.soclear.oneuix.ui.component
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -15,7 +19,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -32,16 +38,37 @@ fun SelectItem(
 
     Box(modifier = modifier) {
         ListItem(
-            headlineContent = { Text(title) },
+            headlineContent = {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold
+                )
+            },
             supportingContent = {
-                Text(entries.getOrElse(selectedIndex) { summary ?: "" })
+                Text(
+                    text = entries.getOrElse(selectedIndex) { summary ?: "" },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
+                )
             },
             leadingContent = icon?.let {
-                { Icon(it, title) }
+                {
+                    Icon(
+                        imageVector = it,
+                        contentDescription = title,
+                        modifier = Modifier.size(24.dp),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
             },
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable { expanded = true }
+                .padding(vertical = 4.dp)
+                .clickable { expanded = true },
+            colors = ListItemDefaults.colors(
+                containerColor = Color.Transparent
+            )
         )
 
         DropdownMenu(

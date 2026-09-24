@@ -800,11 +800,8 @@ object Launcher {
                                         if (parent.resources.configuration.orientation !=
                                             Configuration.ORIENTATION_PORTRAIT
                                         ) return@intercept chain.proceed()
-                                        // Horizontal-lane math doesn't apply to vertical scrolling.
-                                        if (verticalGridScroll) return@intercept chain.proceed()
-
                                         val lm = (parent as? ViewGroup)?.reflect?.call("getLayoutManager")
-                                        if (lm?.reflect?.call("getSpanCount") != 3 || !glmClass.isInstance(lm)) {
+                                        if (!glmClass.isInstance(lm)) {
                                             return@intercept chain.proceed()
                                         }
                                         var cc: Context? = parent.context
@@ -829,6 +826,15 @@ object Launcher {
                                         val styler = runCatching { stylerField.get(chain.thisObject) }.getOrNull()
                                         val styleData = styler?.reflect?.call("getStyleData")
                                             ?: return@intercept chain.proceed()
+
+                                        if (verticalGridScroll) {
+                                            applyVerticalGridOffsets(outRect, pos, parent, styleData)
+                                            return@intercept null
+                                        }
+
+                                        if (lm?.reflect?.call("getSpanCount") != 3) {
+                                            return@intercept chain.proceed()
+                                        }
 
                                         val row = pos % 3
                                         val col = pos / 3
@@ -884,9 +890,41 @@ object Launcher {
         }
     }
 
+    // Vertical-grid lane math shared by both One UI paths: columns from the
+    // live span count, even gutters, edge margins, RTL mirrored.
+    private fun applyVerticalGridOffsets(
+        outRect: Rect,
+        pos: Int,
+        parent: View,
+        styleData: Any?,
+    ) {
+        val lm = (parent as? ViewGroup)?.reflect?.call("getLayoutManager")
+        val span = (lm?.reflect?.call("getSpanCount") as? Int)?.takeIf { it > 0 } ?: 3
+        val col = pos % span
+        val row = pos / span
+        val pageSpacing = (styleData?.reflect?.call("getPageSpacing") as? Number)?.toInt() ?: 0
+        val pageSideMargin = (styleData?.reflect?.call("getPageSideMargin") as? Number)?.toInt() ?: 0
+        val rowGap = (styleData?.reflect?.call("getRowGap") as? Number)?.toInt() ?: 0
+        val halfGap = pageSpacing / 2
+        val isRtl = parent.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        val left = if (col == 0) pageSideMargin else halfGap
+        val right = if (col == span - 1) pageSideMargin else halfGap
+        val top = if (row == 0) {
+            val topInset = parent.rootWindowInsets?.getInsetsIgnoringVisibility(
+                WindowInsets.Type.statusBars() or WindowInsets.Type.displayCutout()
+            )?.top?.toFloat() ?: 128f
+            (topInset + 6f).coerceAtLeast(134f).roundToInt()
+        } else {
+            rowGap
+        }
+        outRect.set(
+            if (isRtl) right else left, top,
+            if (isRtl) left else right, 0
+        )
+    }
+
     context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
-    fun setRecentsGridVerticalScroll() {
-        if (param.packageName != Package.LAUNCHER) return
+    fun setRecentsGridVerticalScroll() {        if (param.packageName != Package.LAUNCHER) return
         verticalGridScroll = true
         afterAttach {
             if (ONE_UI_VERSION >= 80500) {
@@ -1007,11 +1045,9 @@ object Launcher {
                                 val view = chain.args.getOrNull(1) as? View
                                 val parent = chain.args.getOrNull(2) as? View ?: return@intercept chain.proceed()
                                 if (!isPortrait(parent)) return@intercept chain.proceed()
-                                // Horizontal-lane math doesn't apply to vertical scrolling.
-                                if (verticalGridScroll) return@intercept chain.proceed()
 
                                 val lm = (parent as? ViewGroup)?.reflect?.call("getLayoutManager")
-                                if (lm?.reflect?.call("getSpanCount") != 3 || !glmClass.isInstance(lm)) {
+                                if (!glmClass.isInstance(lm)) {
                                     return@intercept chain.proceed()
                                 }
 
@@ -1020,9 +1056,18 @@ object Launcher {
                                     styler?.reflect?.call("getStyleData") ?: return@intercept chain.proceed()
 
                                 val actualPos = (chain.args.getOrNull(1) as? Int)
-                                    ?: (view?.let { lm.reflect.call("getPosition", it) as? Int }
+                                    ?: (view?.let { lm?.reflect?.call("getPosition", it) as? Int }
                                         ?: -1).takeIf { it != -1 }
                                     ?: (view?.let { parent.reflect.call("getChildAdapterPosition", it) as? Int } ?: 0)
+
+                                if (verticalGridScroll) {
+                                    applyVerticalGridOffsets(outRect, actualPos, parent, styleData)
+                                    return@intercept null
+                                }
+
+                                if (lm?.reflect?.call("getSpanCount") != 3) {
+                                    return@intercept chain.proceed()
+                                }
 
                                 val row = actualPos % 3
                                 val col = actualPos / 3
