@@ -4,6 +4,8 @@ import android.annotation.SuppressLint
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
+import android.media.session.MediaSessionManager
+import android.media.session.PlaybackState
 import android.os.Build
 import android.view.View
 import io.github.libxposed.api.XposedModule
@@ -154,6 +156,18 @@ object Notification {
                 try {
                     if (chain.args.firstOrNull() == true) {
                         val controller = chain.thisObject.reflect[$$"this$0"]
+                        val context = controller?.reflect?.get("mContext") as? Context
+                        // Only hide when nothing is actually playing: a live
+                        // session keeps its chip, paused/stopped ones are hidden.
+                        val playing = runCatching {
+                            context?.getSystemService(MediaSessionManager::class.java)
+                                ?.getActiveSessions(null).orEmpty().any { session ->
+                                    session.packageName in packages &&
+                                        (session.playbackState?.state == PlaybackState.STATE_PLAYING ||
+                                            session.playbackState?.state == PlaybackState.STATE_BUFFERING)
+                                }
+                        }.getOrDefault(false)
+                        if (playing) return@intercept chain.proceed()
                         val mediaHost = controller?.reflect?.get("mediaHost")
                         val mediaData = if (ONE_UI_VERSION >= 80500) {
                             // 8.5 shares and sorts media data across surfaces. The latest
@@ -172,7 +186,6 @@ object Notification {
                         if (packageName in packages) {
                             // Notifications survive a SystemUI restart, while isMediaVisible
                             // starts false. Cancel stale entries even if the callback returns early.
-                            val context = controller?.reflect?.get("mContext") as? Context
                             context?.getSystemService(NotificationManager::class.java)
                                 ?.cancel(12030705)
                             // Let the original callback cancel an existing live activity
