@@ -666,6 +666,54 @@ object Launcher {
                 Int::class.javaPrimitiveType,
                 Boolean::class.javaPrimitiveType
             )
+                        // Span-query fix: the grid decor hardcodes span 2 when asking its
+            // SpanSizeLookup for row/column indices, so forced-span items land in
+            // wrong lanes in every mode. Route those queries through the LM's live
+            // span count instead, letting stock Samsung layout math stay correct.
+            // Ownership is tracked per-LM instance, so other grids (desktop,
+            // drawer) are untouched.
+            val lookupOwners =
+                java.util.Collections.synchronizedMap(java.util.WeakHashMap<Any, Any>())
+
+            fun trackLookup(lm: Any?, rv: View?) {
+                if (lm == null || !glmClass.isInstance(lm)) return
+                if (rv != null) {
+                    var c: Context? = rv.context
+                    var recents = false
+                    while (c != null && !recents) {
+                        recents = recentsActivityClass.isInstance(c)
+                        c = (c as? ContextWrapper)?.baseContext
+                    }
+                    if (!recents) return
+                }
+                runCatching {
+                    val lookup = lm.reflect.call("getSpanSizeLookup") ?: return
+                    lookupOwners[lookup] = lm
+                }
+            }
+
+            val lookupClass =
+                classLoader.loadClass($$"androidx.recyclerview.widget.GridLayoutManager$SpanSizeLookup")
+            for (m in lookupClass.declaredMethods) {
+                if ((m.name == "getSpanGroupIndex" || m.name == "getSpanIndex") &&
+                    m.parameterCount == 2 &&
+                    m.parameterTypes[0] == Int::class.javaPrimitiveType &&
+                    m.parameterTypes[1] == Int::class.javaPrimitiveType
+                ) {
+                    xposedModule.hook(m).intercept { chain ->
+                        val owner = chain.thisObject
+                        if (owner != null && chain.args[1] == 2) {
+                            val lm = lookupOwners[owner]
+                            val liveSpan = lm?.reflect?.call("getSpanCount") as? Int
+                            if (lm != null && liveSpan != null && liveSpan != 2) {
+                                return@intercept chain.proceed(arrayOf(chain.args[0], liveSpan))
+                            }
+                        }
+                        chain.proceed()
+                    }
+                }
+            }
+
             xposedModule.hook(ctor).intercept { chain ->
                 val result = chain.proceed()
                 try {
@@ -677,6 +725,7 @@ object Launcher {
                             c = (c as? ContextWrapper)?.baseContext
                         }
                         if (inRecents) {
+                            trackLookup(chain.thisObject, null)
                             val portrait = (chain.args[0] as? Context)
                                 ?.resources?.configuration?.orientation ==
                                 Configuration.ORIENTATION_PORTRAIT
@@ -730,6 +779,7 @@ object Launcher {
 
             xposedModule.hook(rvClass.getDeclaredMethod("setLayoutManager", lmBaseClass)).intercept { chain ->
                 chain.proceed().also {
+                    trackLookup(chain.args[0], chain.thisObject as? View)
                     enforceSpan(chain.args[0], chain.thisObject as? View)
                 }
             }
@@ -738,6 +788,7 @@ object Launcher {
                 .intercept { chain ->
                     val lm = chain.thisObject
                     val rv = runCatching { lm?.reflect?.get("mRecyclerView") as? View }.getOrNull()
+                    trackLookup(lm, rv)
                     enforceSpan(lm, rv)
                     if (rv != null && isPortraitView(rv) && inRecentsView(rv)) {
                         runCatching { rv.reflect.call("markItemDecorInsetsDirty") }
@@ -761,130 +812,6 @@ object Launcher {
                         }
                     }
                 }
-
-            // Item offsets: the grid decor computes rows/columns assuming 2 spans,
-            // so forced 3-span items land in wrong lanes. Override offsets with
-            // span-aware math whenever the forced grid lays out (same formula as
-            // the 8.5 path; style getters exist on One UI 8's RecentStyleData).
-            System.loadLibrary("dexkit")
-            DexKitBridge.create(classLoader, true).use { bridge ->
-                val decorClasses = bridge.findClass {
-                    excludePackages(listOf("android", "androidx", "com", "kotlin", "kotlinx"))
-                    matcher {
-                        methods {
-                            add { name = "getItemOffsets" }
-                        }
-                        fields {
-                            count(1..20)
-                            add { type("com.honeyspace.common.recentstyler.RecentStylerV2") }
-                        }
-                    }
-                }
-                for (decorClassData in decorClasses) {
-                    try {
-                        val decorClass = classLoader.loadClass(decorClassData.name)
-                        val stylerField = decorClass.declaredFields.firstOrNull {
-                            it.type.name == "com.honeyspace.common.recentstyler.RecentStylerV2"
-                        } ?: continue
-                        stylerField.isAccessible = true
-                        decorClass.declaredMethods
-                            .filter { it.name == "getItemOffsets" && it.parameterTypes.firstOrNull() == Rect::class.java }
-                            .forEach { method ->
-                                xposedModule.hook(method).intercept { chain ->
-                                    try {
-                                        val outRect = chain.args[0] as? Rect
-                                            ?: return@intercept chain.proceed()
-                                        val view = chain.args.getOrNull(1) as? View
-                                        val parent = chain.args.getOrNull(2) as? View
-                                            ?: return@intercept chain.proceed()
-                                        if (parent.resources.configuration.orientation !=
-                                            Configuration.ORIENTATION_PORTRAIT
-                                        ) return@intercept chain.proceed()
-                                        val lm = (parent as? ViewGroup)?.reflect?.call("getLayoutManager")
-                                        if (!glmClass.isInstance(lm)) {
-                                            return@intercept chain.proceed()
-                                        }
-                                        var cc: Context? = parent.context
-                                        var recents = false
-                                        while (cc != null && !recents) {
-                                            recents = recentsActivityClass.isInstance(cc)
-                                            cc = (cc as? ContextWrapper)?.baseContext
-                                        }
-                                        if (!recents) return@intercept chain.proceed()
-
-                                        val pos = parent.reflect.call("getChildAdapterPosition", view) as? Int
-                                            ?: return@intercept chain.proceed()
-                                        val adapter = parent.reflect.call("getAdapter")
-                                        val viewType = adapter?.reflect?.call("getItemViewType", pos) as? Int
-                                        // Blank/add-desk/special items keep stock offsets.
-                                        if (viewType == 101 || viewType == 104 ||
-                                            viewType == 105 || viewType == 106
-                                        ) {
-                                            return@intercept chain.proceed()
-                                        }
-
-                                        val styler = runCatching { stylerField.get(chain.thisObject) }.getOrNull()
-                                        val styleData = styler?.reflect?.call("getStyleData")
-                                            ?: return@intercept chain.proceed()
-
-                                        if (verticalGridScroll) {
-                                            applyVerticalGridOffsets(outRect, pos, parent, styleData)
-                                            return@intercept null
-                                        }
-
-                                        if (lm?.reflect?.call("getSpanCount") != 3) {
-                                            return@intercept chain.proceed()
-                                        }
-
-                                        val row = pos % 3
-                                        val col = pos / 3
-                                        val cardHeight =
-                                            (styleData.reflect.call("getTaskViewCoordinate") as RectF).height()
-                                        val pageSpacing =
-                                            (styleData.reflect.call("getPageSpacing") as Number).toInt()
-                                        val pageSideMargin =
-                                            (styleData.reflect.call("getPageSideMargin") as Number).toInt()
-
-                                        val topInset = parent.rootWindowInsets?.getInsetsIgnoringVisibility(
-                                            WindowInsets.Type.statusBars() or WindowInsets.Type.displayCutout()
-                                        )?.top?.toFloat() ?: 128f
-                                        val targetTop = (topInset + 6f).coerceAtLeast(134f)
-
-                                        val decor = parent.rootView as? ViewGroup
-                                        val memHeight =
-                                            (0 until (decor?.childCount
-                                                ?: 0)).firstNotNullOfOrNull { decor?.getChildAt(it) as? TextView }?.height?.toFloat()
-                                                ?: 0f
-                                        val bottomReserved = if (memHeight > 0) memHeight + 15f else 138f
-                                        val gap = ((parent.height - bottomReserved - targetTop - 3 * cardHeight) / 2)
-                                            .coerceIn(0f, (styleData.reflect.call("getRowGap") as Number).toFloat())
-
-                                        val borders = lm.reflect["mCachedBorders"] as? IntArray
-                                        val laneStart = borders?.getOrNull(row) ?: (row * parent.height / 3)
-                                        val topOffset =
-                                            (targetTop + row * (cardHeight + gap) - laneStart).roundToInt()
-
-                                        val isRtl = parent.layoutDirection == View.LAYOUT_DIRECTION_RTL
-                                        val side = if (col == 0) pageSideMargin else pageSpacing / 2
-                                        val halfGap = pageSpacing / 2
-
-                                        outRect.set(
-                                            if (isRtl) side else halfGap,
-                                            topOffset,
-                                            if (isRtl) halfGap else side,
-                                            0
-                                        )
-                                        null
-                                    } catch (_: Throwable) {
-                                        chain.proceed()
-                                    }
-                                }
-                            }
-                    } catch (t: Throwable) {
-                        xlog(t)
-                    }
-                }
-            }
         } catch (t: Throwable) {
             xlog(t)
         }
