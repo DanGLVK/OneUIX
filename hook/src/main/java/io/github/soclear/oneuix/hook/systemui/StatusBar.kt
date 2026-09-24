@@ -258,7 +258,7 @@ object StatusBar {
                 )
                 xposedModule.hook(setIconMethod).intercept { chain ->
                     val slot = chain.args[0] as? String
-                    if (slot == "secure_folder") {
+                    if (slot == "managed_profile" || slot == "secure_folder") {
                         null
                     } else {
                         chain.proceed()
@@ -276,7 +276,7 @@ object StatusBar {
                 )
                 xposedModule.hook(setIconMethod).intercept { chain ->
                     val slot = chain.args[0] as? String
-                    if (slot == "secure_folder") {
+                    if (slot == "managed_profile" || slot == "secure_folder") {
                         null
                     } else {
                         chain.proceed()
