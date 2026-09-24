@@ -333,9 +333,18 @@ object QS {
     context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
     fun alwaysShowTimeDateOnQs() {
         if (param.packageName != Package.SYSTEMUI ||
-            Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM ||
-            ONE_UI_VERSION >= 80500
+            Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM
         ) return
+        if (ONE_UI_VERSION >= 80500) {
+            alwaysShowTimeDateOnQsOneUI85()
+        } else {
+            alwaysShowTimeDateOnQsLegacy()
+        }
+    }
+
+    // One UI 8.5+: QS animator classes were renamed to SecQSFragmentAnimatorBase.
+    context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
+    private fun alwaysShowTimeDateOnQsOneUI85() {
         try {
             val animatorClass = param.classLoader.loadClass(
                 "com.android.systemui.qs.animator.SecQSFragmentAnimatorBase"
@@ -379,6 +388,60 @@ object QS {
                 )
                 val method = expandAnimatorClass.getDeclaredMethod("updateViews")
                 xposedModule.hook(method).intercept(callback)
+            }
+        } catch (t: Throwable) {
+            xlog(t)
+        }
+    }
+
+    // Below One UI 8.5: animators still live under PanelTransitionAnimator.
+    context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
+    private fun alwaysShowTimeDateOnQsLegacy() {
+        try {
+            val animatorClass = runCatching {
+                param.classLoader.loadClass("com.android.systemui.qs.animator.PanelTransitionAnimator")
+            }.getOrNull() ?: return
+            val qsClass = param.classLoader.loadClass("com.android.systemui.plugins.qs.QS")
+            val setQsMethod = animatorClass.getDeclaredMethod("setQs", qsClass)
+            xposedModule.hook(setQsMethod).intercept { chain ->
+                val result = chain.proceed()
+                if (param.applicationInfo.targetSdkVersion >= Build.VERSION_CODES.BAKLAVA) {
+                    chain.thisObject.reflect["clockDateContainer"] = null
+                } else {
+                    val context = chain.thisObject.reflect["context"] as? Context
+                    if (context != null) {
+                        chain.thisObject.reflect["clockDateContainer"] = View(context)
+                    }
+                }
+                result
+            }
+        } catch (t: Throwable) {
+            xlog(t)
+        }
+
+        try {
+            val callback = XposedInterface.Hooker { chain ->
+                val result = chain.proceed()
+                val mContext = chain.thisObject.reflect["mContext"] as? Context
+                if (mContext != null) {
+                    chain.thisObject.reflect["mClockDateContainer"] = View(mContext)
+                }
+                result
+            }
+            if (param.applicationInfo.targetSdkVersion >= Build.VERSION_CODES.BAKLAVA) {
+                runCatching {
+                    param.classLoader.loadClass("com.android.systemui.qs.animator.LegacyQsExpandAnimator")
+                }.getOrNull()?.let { legacyAnimatorClass ->
+                    val method = legacyAnimatorClass.getDeclaredMethod($$"updateViews$2")
+                    xposedModule.hook(method).intercept(callback)
+                }
+            } else {
+                runCatching {
+                    param.classLoader.loadClass("com.android.systemui.qs.animator.QsExpandAnimator")
+                }.getOrNull()?.let { expandAnimatorClass ->
+                    val method = expandAnimatorClass.getDeclaredMethod("updateViews")
+                    xposedModule.hook(method).intercept(callback)
+                }
             }
         } catch (t: Throwable) {
             xlog(t)
