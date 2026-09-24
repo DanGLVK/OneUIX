@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.ActivityManager
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.Rect
@@ -645,76 +646,47 @@ object Launcher {
         }
     }
 
-    // One UI 8 port: GridDeskView (a RecyclerView subclass) backs the recents
-    // grid style here, so force its GridLayoutManager spans directly instead of
-    // the 8.5-only RecentsGridLayoutManager + DexKit decor path.
+    // One UI 8 port: the phone recents grid is a plain GridLayoutManager built as
+    // GridLayoutManager(context, 2, HORIZONTAL, true) inside the recents HoneyPot
+    // (GridDeskView/RecentsGridLayoutManager are desktop/8.5-only and never load
+    // here). Catch it at construction: RecentsActivity + span 2 + horizontal,
+    // then force 3 spans in portrait. No obfuscated names involved.
     context(xposedModule: XposedModule)
     private fun Context.enableThreeRowsRecentsGridOneUI8() {
         try {
-            val gridDeskViewClass = runCatching {
-                classLoader.loadClass("com.honeyspace.ui.honeypots.tasklist.presentation.GridDeskView")
-            }.getOrNull()
-            xlog("OneUI8 3-row grid: GridDeskView " + if (gridDeskViewClass != null) "found" else "MISSING")
-            gridDeskViewClass ?: return
-            val glmBase = classLoader.loadClass("androidx.recyclerview.widget.GridLayoutManager")
-            val rvClass = classLoader.loadClass("androidx.recyclerview.widget.RecyclerView")
-            val recyclerClass = classLoader.loadClass($$"androidx.recyclerview.widget.RecyclerView$Recycler")
-            val stateClass = classLoader.loadClass($$"androidx.recyclerview.widget.RecyclerView$State")
-            val lmBaseClass = classLoader.loadClass($$"androidx.recyclerview.widget.RecyclerView$LayoutManager")
-
-            fun isPortrait(v: View?) =
-                v?.resources?.configuration?.orientation == Configuration.ORIENTATION_PORTRAIT
-
-            fun updateSpan(lm: Any?, view: View?) {
-                if (lm == null || !glmBase.isInstance(lm)) return
-                if (!gridDeskViewClass.isInstance(view)) return
-                val target = if (isPortrait(view)) 3 else 2
-                runCatching {
-                    if (lm.reflect.call("getSpanCount") != target) lm.reflect.call("setSpanCount", target)
-                }
-            }
-
-            // Grid item sizes AND the LM span both derive from the
-            // desk_column_count integer resource (default 2): forcing spans
-            // alone leaves items sized for 2 columns. Override the resource
-            // to 3 in portrait so sizes and spans stay consistent
-            // (desk_row_count is already 3).
-            runCatching {
-                val columnId = resources.getIdentifier("desk_column_count", "integer", packageName)
-                if (columnId != 0) {
-                    val getInteger = android.content.res.Resources::class.java.getDeclaredMethod(
-                        "getInteger", Int::class.javaPrimitiveType
-                    )
-                    xposedModule.hook(getInteger).intercept { chain ->
-                        if (chain.args[0] == columnId &&
-                            (chain.thisObject as? android.content.res.Resources)
-                                ?.configuration?.orientation == Configuration.ORIENTATION_PORTRAIT
-                        ) {
-                            xlog("OneUI8 3-row grid: desk_column_count 2 -> 3")
-                            3
-                        } else {
-                            chain.proceed()
+            val recentsActivityClass = classLoader.loadClass("com.android.quickstep.RecentsActivity")
+            val glmClass = classLoader.loadClass("androidx.recyclerview.widget.GridLayoutManager")
+            val ctor = glmClass.getDeclaredConstructor(
+                Context::class.java,
+                Int::class.javaPrimitiveType,
+                Int::class.javaPrimitiveType,
+                Boolean::class.javaPrimitiveType
+            )
+            xposedModule.hook(ctor).intercept { chain ->
+                val result = chain.proceed()
+                try {
+                    if (chain.args[1] == 2 && chain.args[2] == 0) {
+                        var c: Context? = chain.args[0] as? Context
+                        var inRecents = false
+                        while (c != null && !inRecents) {
+                            inRecents = recentsActivityClass.isInstance(c)
+                            c = (c as? ContextWrapper)?.baseContext
+                        }
+                        if (inRecents) {
+                            val portrait = (chain.args[0] as? Context)
+                                ?.resources?.configuration?.orientation ==
+                                Configuration.ORIENTATION_PORTRAIT
+                            if (portrait) {
+                                chain.thisObject?.reflect?.call("setSpanCount", 3)
+                                xlog("OneUI8 3-row grid: span 2 -> 3")
+                            }
                         }
                     }
+                } catch (t: Throwable) {
+                    xlog(t)
                 }
+                result
             }
-
-            xposedModule.hook(rvClass.getDeclaredMethod("setLayoutManager", lmBaseClass)).intercept { chain ->
-                val lmArg = chain.args[0]
-                val rvView = chain.thisObject as? View
-                if (lmArg != null && glmBase.isInstance(lmArg) && gridDeskViewClass.isInstance(rvView)) {
-                    xlog("OneUI8 3-row grid: forcing spans on GridDeskView")
-                }
-                chain.proceed().also { updateSpan(lmArg, rvView) }
-            }
-
-            xposedModule.hook(glmBase.getDeclaredMethod("onLayoutChildren", recyclerClass, stateClass))
-                .intercept { chain ->
-                    val lm = chain.thisObject
-                    val rv = runCatching { lm?.reflect?.get("mRecyclerView") as? View }.getOrNull()
-                    updateSpan(lm, rv)
-                    chain.proceed()
-                }
         } catch (t: Throwable) {
             xlog(t)
         }
