@@ -239,6 +239,8 @@
     <string name="useBreezyWeather_summary">Substitui o clima da Samsung pelos dados do Breezy Weather na tela de bloqueio e AOD. Requer o app Breezy Weather com \'Weather Provider\' ativado.</string>
     <string name="showMemoryUsageInRecents_title">Mostrar uso de memória nos Recentes</string>
     <string name="memoryUsageHeight_title">Deslocamento vertical da barra de uso de memória</string>
+    <string name="recentsGridVerticalScroll_title">Rolagem vertical da grade</string>
+    <string name="recentsGridVerticalScroll_summary">Rolar a grade de recentes verticalmente</string>
     <string name="memoryUsageLandscapeHeight_title">Deslocamento vertical em paisagem</string>
     <string name="memoryUsagePosition_title">Posição da barra de uso de memória</string>
     <string name="memoryUsagePosition_bottom">Embaixo</string>

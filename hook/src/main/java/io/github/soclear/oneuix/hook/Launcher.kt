@@ -41,6 +41,10 @@ import kotlin.math.roundToInt
 
 @SuppressLint("PrivateApi")
 object Launcher {
+    // Set when the vertical-grid toggle is on; read by the grid hooks at
+    // layout time so the 3-row offset math (horizontal lanes) is skipped.
+    @Volatile
+    private var verticalGridScroll = false
     context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
     fun showMemoryUsageInRecents(height: Int = 150, position: Int = 0, landscapeHeight: Int = 150) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
@@ -717,6 +721,10 @@ object Launcher {
                     if (lm.reflect.call("getSpanCount") != target) {
                         lm.reflect.call("setSpanCount", target)
                     }
+                    if (verticalGridScroll) {
+                        lm.reflect.call("setOrientation", 1) // VERTICAL
+                        rvView.overScrollMode = View.OVER_SCROLL_ALWAYS
+                    }
                 }
             }
 
@@ -792,6 +800,8 @@ object Launcher {
                                         if (parent.resources.configuration.orientation !=
                                             Configuration.ORIENTATION_PORTRAIT
                                         ) return@intercept chain.proceed()
+                                        // Horizontal-lane math doesn't apply to vertical scrolling.
+                                        if (verticalGridScroll) return@intercept chain.proceed()
 
                                         val lm = (parent as? ViewGroup)?.reflect?.call("getLayoutManager")
                                         if (lm?.reflect?.call("getSpanCount") != 3 || !glmClass.isInstance(lm)) {
@@ -875,13 +885,84 @@ object Launcher {
     }
 
     context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
+    fun setRecentsGridVerticalScroll() {
+        if (param.packageName != Package.LAUNCHER) return
+        verticalGridScroll = true
+        afterAttach {
+            if (ONE_UI_VERSION >= 80500) {
+                setRecentsGridVerticalScrollOneUI85()
+            } else {
+                setRecentsGridVerticalScrollOneUI8()
+            }
+        }
+    }
+
+    context(xposedModule: XposedModule)
+    private fun Context.setRecentsGridVerticalScrollOneUI85() {
+        try {
+            val glmClass = classLoader.loadClass(
+                "com.honeyspace.ui.honeypots.tasklist.presentation.layoutmanager.RecentsGridLayoutManager"
+            )
+            val rvClass = classLoader.loadClass("androidx.recyclerview.widget.RecyclerView")
+            val lmBaseClass = classLoader.loadClass($$"androidx.recyclerview.widget.RecyclerView$LayoutManager")
+
+            fun applyVertical(lm: Any?, rv: View?) {
+                if (lm == null || !glmClass.isInstance(lm)) return
+                runCatching {
+                    lm.reflect.call("setOrientation", 1) // VERTICAL
+                    (rv as? ViewGroup)?.overScrollMode = View.OVER_SCROLL_ALWAYS
+                }
+            }
+
+            xposedModule.hook(rvClass.getDeclaredMethod("setLayoutManager", lmBaseClass)).intercept { chain ->
+                chain.proceed().also { applyVertical(chain.args[0], chain.thisObject as? View) }
+            }
+        } catch (t: Throwable) {
+            xlog(t)
+        }
+    }
+
+    context(xposedModule: XposedModule)
+    private fun Context.setRecentsGridVerticalScrollOneUI8() {
+        try {
+            val recentsActivityClass = classLoader.loadClass("com.android.quickstep.RecentsActivity")
+            val glmClass = classLoader.loadClass("androidx.recyclerview.widget.GridLayoutManager")
+            val rvClass = classLoader.loadClass("androidx.recyclerview.widget.RecyclerView")
+            val lmBaseClass = classLoader.loadClass($$"androidx.recyclerview.widget.RecyclerView$LayoutManager")
+
+            fun applyVertical(lm: Any?, rv: View?) {
+                if (lm == null || !glmClass.isInstance(lm)) return
+                val rvView = rv ?: return
+                var c: Context? = rvView.context
+                var recents = false
+                while (c != null && !recents) {
+                    recents = recentsActivityClass.isInstance(c)
+                    c = (c as? ContextWrapper)?.baseContext
+                }
+                if (!recents) return
+                runCatching {
+                    lm.reflect.call("setOrientation", 1) // VERTICAL
+                    rvView.overScrollMode = View.OVER_SCROLL_ALWAYS
+                }
+            }
+
+            xposedModule.hook(rvClass.getDeclaredMethod("setLayoutManager", lmBaseClass)).intercept { chain ->
+                chain.proceed().also { applyVertical(chain.args[0], chain.thisObject as? View) }
+            }
+        } catch (t: Throwable) {
+            xlog(t)
+        }
+    }
+
+    context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
     fun enableThreeRowsRecentsGrid() {
         if (param.packageName != Package.LAUNCHER) return
 
         afterAttach {
             if (ONE_UI_VERSION < 80500) {
                 // One UI 8 (Home 17) has no RecentsGridLayoutManager (8.5+ only);
-                // its recents grid style renders in GridDeskView instead.
+                // its phone recents grid is a plain GridLayoutManager in the
+                // recents HoneyPot instead.
                 enableThreeRowsRecentsGridOneUI8()
                 return@afterAttach
             }
@@ -909,6 +990,10 @@ object Launcher {
                     if (lm != null && glmClass.isInstance(lm)) {
                         val target = if (isPortrait(view)) 3 else 2
                         if (lm.reflect.call("getSpanCount") != target) lm.reflect.call("setSpanCount", target)
+                        if (verticalGridScroll) {
+                            lm.reflect.call("setOrientation", 1) // VERTICAL
+                            (view as? ViewGroup)?.overScrollMode = View.OVER_SCROLL_ALWAYS
+                        }
                     }
                 }
 
@@ -922,6 +1007,8 @@ object Launcher {
                                 val view = chain.args.getOrNull(1) as? View
                                 val parent = chain.args.getOrNull(2) as? View ?: return@intercept chain.proceed()
                                 if (!isPortrait(parent)) return@intercept chain.proceed()
+                                // Horizontal-lane math doesn't apply to vertical scrolling.
+                                if (verticalGridScroll) return@intercept chain.proceed()
 
                                 val lm = (parent as? ViewGroup)?.reflect?.call("getLayoutManager")
                                 if (lm?.reflect?.call("getSpanCount") != 3 || !glmClass.isInstance(lm)) {

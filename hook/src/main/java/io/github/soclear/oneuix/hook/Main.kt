@@ -115,6 +115,10 @@ class Main : XposedModule() {
                     Launcher.enableThreeRowsRecentsGrid()
                 }
 
+                if (preference.other.recentsGridVerticalScroll) {
+                    Launcher.setRecentsGridVerticalScroll()
+                }
+
                 if (preference.other.hideRecentsCloseAllButton) {
                     Launcher.hideRecentsCloseAllButton()
                 }

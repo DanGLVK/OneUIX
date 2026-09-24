@@ -478,6 +478,8 @@
     <string name="hook_tech_redirectCustomTab">Hooks: com.sec.android.app.sbrowser.customtabs.CustomTabActivity.onCreate.</string>
     <string name="networkSpeedThreshold_title">Network speed display threshold</string>
     <string name="networkSpeedThreshold_label">Threshold (KB/s)</string>
+    <string name="recentsGridVerticalScroll_title">Vertical recents grid scrolling</string>
+    <string name="recentsGridVerticalScroll_summary">Scroll the recents grid vertically with overscroll</string>
     <string name="recentsGridThreeRows_title">Three rows in Recents grid</string>
     <string name="recentsGridThreeRows_summary">Display Recents Grid style in 3 rows</string>
 </resources>

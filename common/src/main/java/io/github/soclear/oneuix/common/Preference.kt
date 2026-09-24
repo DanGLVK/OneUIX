@@ -178,6 +178,7 @@ data class Preference(
         val memoryUsagePosition: Int = 0,
         val memoryUsageLandscapeHeight: Int = 150,
         val recentsGridThreeRows: Boolean = false,
+        val recentsGridVerticalScroll: Boolean = false,
         val hideRecentsCloseAllButton: Boolean = false,
         val showMorePlaybackSpeeds: Boolean = false,
         val redirectCustomTab: Boolean = false,

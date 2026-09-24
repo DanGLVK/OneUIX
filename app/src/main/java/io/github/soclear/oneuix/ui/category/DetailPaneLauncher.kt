@@ -147,6 +147,18 @@ fun DetailPaneLauncher(
                     color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
                 )
                 SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.tile_medium),
+                    title = stringResource(id = R.string.recentsGridVerticalScroll_title),
+                    summary = stringResource(id = R.string.recentsGridVerticalScroll_summary),
+                    checked = uiState.recentsGridVerticalScroll,
+                    onCheckedChange = { onEvent(LauncherEvent.RecentsGridVerticalScroll(it)) }
+                )
+                HorizontalDivider(
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                    thickness = 0.5.dp,
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                )
+                SwitchItem(
                     icon = ImageVector.vectorResource(id = R.drawable.block),
                     title = stringResource(id = R.string.hideRecentsCloseAllButton_title),
                     checked = uiState.hideRecentsCloseAllButton,
@@ -197,6 +209,9 @@ sealed interface LauncherEvent {
     value class RecentsGridThreeRows(val value: Boolean) : LauncherEvent
 
     @JvmInline
+    value class RecentsGridVerticalScroll(val value: Boolean) : LauncherEvent
+
+    @JvmInline
     value class HideRecentsCloseAllButton(val value: Boolean) : LauncherEvent
 
     @JvmInline
@@ -236,6 +251,12 @@ fun SettingViewModel.onLauncherEvent(event: LauncherEvent) {
             is LauncherEvent.RecentsGridThreeRows -> preference.copy(
                 other = preference.other.copy(
                     recentsGridThreeRows = event.value
+                )
+            )
+
+            is LauncherEvent.RecentsGridVerticalScroll -> preference.copy(
+                other = preference.other.copy(
+                    recentsGridVerticalScroll = event.value
                 )
             )
 
