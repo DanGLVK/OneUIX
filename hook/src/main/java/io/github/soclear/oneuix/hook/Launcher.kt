@@ -909,9 +909,13 @@ object Launcher {
     @Volatile
     private var oneUI8GridDecorHooked = false
 
+    @Volatile
+    private var loggedGridMetrics = false
+
     // Uniform grid offsets shared by both One UI paths: columns from the live
     // span count, even gutters, edge margins, RTL mirrored. Used whenever the
     // stock decor can't be trusted (forced spans, vertical scrolling).
+    context(xposedModule: XposedModule)
     private fun applyUniformGridOffsets(
         outRect: Rect,
         pos: Int,
@@ -926,9 +930,12 @@ object Launcher {
         val pageSideMargin = (styleData?.reflect?.call("getPageSideMargin") as? Number)?.toInt() ?: 0
         val rowGap = (styleData?.reflect?.call("getRowGap") as? Number)?.toInt() ?: 0
         val halfGap = pageSpacing / 2
+        // A zero side margin would pin content flush to the edge; fall back
+        // to half a gutter instead (Samsung's own offsets never go edge-zero).
+        val edgeMargin = pageSideMargin.takeIf { it > 0 } ?: halfGap
         val isRtl = parent.layoutDirection == View.LAYOUT_DIRECTION_RTL
-        val left = if (col == 0) pageSideMargin else halfGap
-        val right = if (col == span - 1) pageSideMargin else halfGap
+        val left = if (col == 0) edgeMargin else halfGap
+        val right = if (col == span - 1) edgeMargin else halfGap
         val top = if (row == 0) {
             val topInset = parent.rootWindowInsets?.getInsetsIgnoringVisibility(
                 WindowInsets.Type.statusBars() or WindowInsets.Type.displayCutout()
@@ -936,6 +943,14 @@ object Launcher {
             (topInset + 6f).coerceAtLeast(134f).roundToInt()
         } else {
             rowGap
+        }
+        if (!loggedGridMetrics) {
+            loggedGridMetrics = true
+            xlog(
+                "grid metrics: pageSpacing=$pageSpacing pageSideMargin=$pageSideMargin " +
+                    "rowGap=$rowGap span=$span horizontal=$horizontal " +
+                    "left=$left right=$right top=$top parent=${parent.width}x${parent.height}"
+            )
         }
         outRect.set(
             if (isRtl) right else left, top,
