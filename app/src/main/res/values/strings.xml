@@ -323,7 +323,7 @@
     <string name="hook_desc_doubleTapStatusBarToSleep">Injects a custom touch event listener into the PhoneStatusBarView to detect rapid sequential taps and broadcast a system sleep command.</string>
     <string name="hook_desc_enableChineseHolidayDisplay">Hooks into the Samsung Calendar\'s internal feature manager to force-enable native holiday display logic regardless of the current system region.</string>
     <string name="hook_desc_enable5BarSignalStrength">Forces the signal strength indicator to use 5 bars instead of 4 by overriding carrier infrastructure and mobile signal icon group levels.</string>
-    <string name="hook_desc_enableNotificationExpansionAnimation">Overrides expansion logic within CentralSurfaces to bypass condition checks, forcing full expansion animations for all incoming notifications.</string>
+    <string name="hook_desc_enableNotificationExpansionAnimation">Relaunches brief-popup taps through the morph-view transition animator so they play an expansion animation.</string>
     <string name="hook_desc_hideAODStatusBar">Hooks into the battery meter\'s view controller during attachment to suppress status bar visibility specifically while the Always On Display is active.</string>
     <string name="hook_desc_hideBatteryPercentageSign">Dynamically patches the system\'s internal string resources to remove the percentage symbol while preserving the raw numerical battery level formatting.</string>
     <string name="hook_desc_hideCutoutInReversePortrait">Hooks into Android\'s core Display and DisplayCutout logic to manipulate the reported safe-inset areas when the device is in a reverse-portrait orientation.</string>
@@ -414,7 +414,7 @@
     <string name="hook_tech_doubleTapStatusBarToSleep">Hooks: com.android.systemui.statusbar.phone.PhoneStatusBarView.onTouchEvent.</string>
     <string name="hook_tech_enableChineseHolidayDisplay">Hooks: com.samsung.android.calendar.util.Feature.isSupportLocalHoliday (returns true).</string>
     <string name="hook_tech_enable5BarSignalStrength">Hooks: SemCarrierFeature.getInt (CarrierFeature_SystemUI_ConfigMaxRssiLevel) and MobileSignalIconResource.getMobileSignalIconGroup.</string>
-    <string name="hook_tech_enableNotificationExpansionAnimation">Hooks: CentralSurfacesImpl.shouldAnimateLaunch and NotificationEffect.launchPendingIntent.</string>
+    <string name="hook_tech_enableNotificationExpansionAnimation">Hooks: NotificationEffect.launchPendingIntent (ghosted morph controller + dismissing-keyguard launch).</string>
     <string name="hook_tech_hideAODStatusBar">Hooks: com.android.systemui.battery.BatteryMeterViewController.onViewAttached.</string>
     <string name="hook_tech_hideBatteryPercentageSign">Action: Replaces status_bar_settings_battery_meter_format with %d.</string>
     <string name="hook_tech_hideCutoutInReversePortrait">Hooks: android.view.Display.getCutout and DisplayCutout.getRotated.</string>

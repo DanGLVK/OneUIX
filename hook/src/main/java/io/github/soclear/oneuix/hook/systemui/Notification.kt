@@ -261,16 +261,13 @@ object Notification {
     context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
     fun enableNotificationExpansionAnimation() {
         if (param.packageName != Package.SYSTEMUI) return
-        try {
-            val clazz = runCatching {
-                param.classLoader.loadClass("com.android.systemui.statusbar.phone.CentralSurfacesImpl")
-            }.getOrNull() ?: return
-            xposedModule.hook(
-                clazz.getDeclaredMethod("shouldAnimateLaunch", Boolean::class.javaPrimitiveType)
-            ).intercept { true }
-        } catch (t: Throwable) {
-            xlog(t)
-        }
+        // Brief (edge-lighting) popup taps fire the intent with no transition.
+        // Relaunch through the ghosted morph-view animator so the tap plays an
+        // expansion animation. NOTE: the old shouldAnimateLaunch gate doesn't
+        // exist on this SystemUI, and Controller.fromView /
+        // startPendingIntentWithAction don't either — resolved against the
+        // decompiled build (GhostedViewTransitionAnimatorController.fromView
+        // + postStartActivityDismissingKeyguard).
         try {
             val clazz = runCatching {
                 param.classLoader.loadClass("com.android.systemui.edgelighting.effect.container.NotificationEffect")
@@ -294,23 +291,21 @@ object Notification {
                     }.getOrNull() ?: return@intercept chain.proceed()
                     val actStarter = depClass.reflect.call("get", actStarterClass)
                         ?: return@intercept chain.proceed()
-                    val controllerClass = runCatching {
+                    val ghostClass = runCatching {
                         param.classLoader.loadClass(
-                            $$"com.android.systemui.animation.ActivityTransitionAnimator$Controller"
+                            $$"com.android.systemui.animation.ActivityTransitionAnimator$GhostedViewTransitionAnimatorController"
                         )
                     }.getOrNull() ?: return@intercept chain.proceed()
-                    val controller = controllerClass.reflect.call("fromView", morphView, null)
-                    if (controller != null) {
-                        actStarter.reflect.call(
-                            "startPendingIntentWithAction",
-                            pendingIntent,
-                            null,
-                            controller
-                        )
-                        null
-                    } else {
-                        chain.proceed()
-                    }
+                    // Mirrors the synthetic fromView$default: (view, null, null, null, null, true).
+                    val controller = ghostClass.reflect.call(
+                        "fromView", morphView, null, null, null, null, true
+                    ) ?: return@intercept chain.proceed()
+                    actStarter.reflect.call(
+                        "postStartActivityDismissingKeyguard",
+                        pendingIntent,
+                        controller
+                    )
+                    null
                 } catch (t: Throwable) {
                     xlog("OneUIX: Failed to redirect Brief launch: $t")
                     try {
