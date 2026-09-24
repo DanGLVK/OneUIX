@@ -688,6 +688,72 @@ object Launcher {
                 result
             }
 
+            // Continuous enforcement through open animations: the grid LM can be
+            // (re)created or reset mid-animation, which briefly flashes 2 columns.
+            // Mirror the 8.5 structure so spans never transiently regress.
+            val rvClass = classLoader.loadClass("androidx.recyclerview.widget.RecyclerView")
+            val recyclerClass = classLoader.loadClass($$"androidx.recyclerview.widget.RecyclerView$Recycler")
+            val stateClass = classLoader.loadClass($$"androidx.recyclerview.widget.RecyclerView$State")
+            val lmBaseClass = classLoader.loadClass($$"androidx.recyclerview.widget.RecyclerView$LayoutManager")
+
+            fun isPortraitView(v: View?) =
+                v?.resources?.configuration?.orientation == Configuration.ORIENTATION_PORTRAIT
+
+            fun inRecentsView(v: View?): Boolean {
+                var c: Context? = v?.context
+                while (c != null) {
+                    if (recentsActivityClass.isInstance(c)) return true
+                    c = (c as? ContextWrapper)?.baseContext
+                }
+                return false
+            }
+
+            fun enforceSpan(lm: Any?, rv: View?) {
+                if (lm == null || !glmClass.isInstance(lm)) return
+                val rvView = rv ?: return
+                if (!inRecentsView(rvView)) return
+                val target = if (isPortraitView(rvView)) 3 else 2
+                runCatching {
+                    if (lm.reflect.call("getSpanCount") != target) {
+                        lm.reflect.call("setSpanCount", target)
+                    }
+                }
+            }
+
+            xposedModule.hook(rvClass.getDeclaredMethod("setLayoutManager", lmBaseClass)).intercept { chain ->
+                chain.proceed().also {
+                    enforceSpan(chain.args[0], chain.thisObject as? View)
+                }
+            }
+
+            xposedModule.hook(glmClass.getDeclaredMethod("onLayoutChildren", recyclerClass, stateClass))
+                .intercept { chain ->
+                    val lm = chain.thisObject
+                    val rv = runCatching { lm?.reflect?.get("mRecyclerView") as? View }.getOrNull()
+                    enforceSpan(lm, rv)
+                    if (rv != null && isPortraitView(rv) && inRecentsView(rv)) {
+                        runCatching { rv.reflect.call("markItemDecorInsetsDirty") }
+                    }
+                    chain.proceed()
+                }
+
+            glmClass.declaredMethods
+                .filter {
+                    it.name in setOf("onItemsRemoved", "onItemsAdded", "onItemsMoved", "onItemsChanged") &&
+                        it.parameterTypes.firstOrNull() == rvClass
+                }
+                .forEach { method ->
+                    xposedModule.hook(method).intercept { chain ->
+                        chain.proceed().also {
+                            val rv = chain.args[0] as? View
+                            if (rv != null && isPortraitView(rv) && inRecentsView(rv)) {
+                                runCatching { rv.reflect.call("markItemDecorInsetsDirty") }
+                                rv.post { runCatching { rv.reflect.call("invalidateItemDecorations") } }
+                            }
+                        }
+                    }
+                }
+
             // Item offsets: the grid decor computes rows/columns assuming 2 spans,
             // so forced 3-span items land in wrong lanes. Override offsets with
             // span-aware math whenever the forced grid lays out (same formula as
