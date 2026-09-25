@@ -1,21 +1,18 @@
 package io.github.soclear.oneuix.hook.systemui
 
 import android.annotation.SuppressLint
-import android.app.KeyguardManager
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
 import android.os.Build
-import android.os.PowerManager
 import android.view.View
 import io.github.libxposed.api.XposedModule
 import io.github.libxposed.api.XposedModuleInterface
 import io.github.soclear.oneuix.common.ONE_UI_VERSION
 import io.github.soclear.oneuix.common.Package
 import io.github.soclear.oneuix.hook.util.afterAttach
-import io.github.soclear.oneuix.hook.util.afterAttachTry
 import io.github.soclear.oneuix.hook.util.reflect
 import io.github.soclear.oneuix.hook.util.xlog
 
@@ -248,48 +245,6 @@ object Notification {
             }
         } catch (t: Throwable) {
             xlog(t)
-        }
-    }
-
-    // AOD -> lockscreen wake animates stack heights through the shelf line,
-    // so a trailing notification blinks icon-only for a frame. Keep rows out
-    // of the shelf while interactively on the keyguard (AOD untouched).
-    context(xposedModule: XposedModule)
-    fun showFullNotificationsOnLockscreen() = afterAttachTry {
-        val algorithmClass = classLoader.loadClass(
-            "com.android.systemui.statusbar.notification.stack.StackScrollAlgorithm"
-        )
-        val viewClass = classLoader.loadClass(
-            "com.android.systemui.statusbar.notification.row.ExpandableView"
-        )
-        val stateClass = classLoader.loadClass(
-            "com.android.systemui.statusbar.notification.stack.ExpandableViewState"
-        )
-        val method = algorithmClass.getDeclaredMethod(
-            "updateViewWithShelf",
-            viewClass,
-            stateClass,
-            Float::class.javaPrimitiveType,
-            Float::class.javaPrimitiveType
-        )
-        xposedModule.hook(method).intercept { chain ->
-            val result = chain.proceed()
-            try {
-                val view = chain.args[0] as? View ?: return@intercept result
-                val km = view.context.getSystemService(KeyguardManager::class.java)
-                    ?: return@intercept result
-                val pm = view.context.getSystemService(PowerManager::class.java)
-                    ?: return@intercept result
-                if (km.isKeyguardLocked && pm.isInteractive) {
-                    chain.args[1]?.reflect?.let {
-                        it["hidden"] = false
-                        it["inShelf"] = false
-                    }
-                }
-            } catch (t: Throwable) {
-                xlog(t)
-            }
-            result
         }
     }
 

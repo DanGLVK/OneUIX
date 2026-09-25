@@ -158,8 +158,6 @@
     <string name="disableScreenshotCaptureSound_title">Desativar som de captura de tela</string>
     <string name="disableNotificationGrouping_title">Desativar agrupamento de notificações</string>
     <string name="disableNotificationGrouping_summary">Evita a fusão de ícones na barra de status e o agrupamento no centro de notificações para o mesmo aplicativo</string>
-    <string name="showFullNotificationsOnLockscreen_title">Mostrar notificações completas na tela de bloqueio</string>
-    <string name="showFullNotificationsOnLockscreen_summary">Não recolher notificações em ícones na tela de bloqueio</string>
     <string name="autoExpandNotifications_title">Expandir notificações automaticamente</string>
     <string name="hideOngoingActivityMedia_title">Ocultar atividade contínua de apps de mídia</string>
     <string name="hideOngoingActivityMedia_summary">Oculta o indicador de atividade na barra de status e o cartão de mídia na aba de notificações ao reproduzir música em segundo plano</string>
