@@ -86,6 +86,8 @@
     <string name="setStatusBarClockFormat_title">设置状态栏日期时间格式</string>
     <string name="setStatusBarMaxNotificationIcons_title">修改状态栏最大通知图标数量</string>
 
+    <string name="showChargingCurrent_title">显示充电电流</string>
+    <string name="showChargingCurrent_summary">在锁屏充电百分比下方显示实时 mA 电流</string>
     <string name="showBluetoothConnectedIcon_title">状态栏显示蓝牙连接图标</string>
     <string name="showBluetoothConnectedIcon_summary">连接设备时在状态栏显示蓝牙图标</string>
     <string name="showSeparateUpDownNetworkSpeeds_title">状态栏显示上传下载网速</string>

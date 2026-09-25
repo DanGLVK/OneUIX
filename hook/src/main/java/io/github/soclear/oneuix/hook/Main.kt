@@ -322,6 +322,10 @@ class Main : XposedModule() {
                     StatusBar.showBluetoothConnectedIcon()
                 }
 
+                if (preference.systemUI.statusBar.showChargingCurrent) {
+                    StatusBar.showChargingCurrent()
+                }
+
                 if (preference.systemUI.statusBar.hideLockscreenStatusBar) {
                     StatusBar.hideLockscreenStatusBar()
                 }

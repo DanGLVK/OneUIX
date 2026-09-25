@@ -2,6 +2,7 @@ package io.github.soclear.oneuix.hook.systemui
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.os.BatteryManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -339,6 +340,44 @@ object StatusBar {
                     }
                     result
                 }
+            }
+        } catch (t: Throwable) {
+            xlog(t)
+        }
+    }
+
+    // Appends live charging current under the lockscreen charging percentage
+    // by extending the indication text after KeyguardIndicationController sets it.
+    context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
+    fun showChargingCurrent() {
+        if (param.packageName != Package.SYSTEMUI) return
+        try {
+            val viewClass = param.classLoader.loadClass(
+                "com.android.systemui.statusbar.KeyguardIndicationTextView"
+            )
+            val method = viewClass.getDeclaredMethod("setText", CharSequence::class.java)
+            xposedModule.hook(method).intercept { chain ->
+                val result = chain.proceed()
+                try {
+                    val view = chain.thisObject as? TextView ?: return@intercept result
+                    if (!Thread.currentThread().stackTrace.any {
+                            it.className.contains("KeyguardIndicationController")
+                        }
+                    ) {
+                        return@intercept result
+                    }
+                    val text = view.text?.toString() ?: return@intercept result
+                    if (!text.contains("%") || text.trimEnd().endsWith("mA")) return@intercept result
+                    val bm = view.context.getSystemService(BatteryManager::class.java)
+                        ?: return@intercept result
+                    if (!bm.isCharging) return@intercept result
+                    val ua = bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW)
+                    if (ua == Long.MIN_VALUE) return@intercept result
+                    view.text = "$text\n${kotlin.math.abs(ua) / 1000} mA"
+                } catch (t: Throwable) {
+                    xlog(t)
+                }
+                result
             }
         } catch (t: Throwable) {
             xlog(t)

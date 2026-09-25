@@ -461,6 +461,16 @@ fun DetailPaneSystemUI(
                     )
                 })
 
+                items.add(stringResource(id = R.string.showChargingCurrent_title) to {
+                    SwitchItem(
+                        icon = ImageVector.vectorResource(id = R.drawable.battery),
+                        title = stringResource(id = R.string.showChargingCurrent_title),
+                        summary = stringResource(id = R.string.showChargingCurrent_summary),
+                        checked = uiState.statusBar.showChargingCurrent,
+                        onCheckedChange = { onEvent(SystemUIEvent.StatusBar.ShowChargingCurrent(it)) }
+                    )
+                })
+
                 items.add(stringResource(id = R.string.showSeparateUpDownNetworkSpeeds_title) to {
                     SwitchItem(
                         icon = ImageVector.vectorResource(id = R.drawable.net_speed),
@@ -1227,6 +1237,7 @@ sealed interface SystemUIEvent {
         @JvmInline value class SetStatusBarClockFormat(val value: Boolean) : StatusBar
         @JvmInline value class SetStatusBarClockTextScale(val value: Boolean) : StatusBar
         @JvmInline value class ShowBluetoothConnectedIcon(val value: Boolean) : StatusBar
+        @JvmInline value class ShowChargingCurrent(val value: Boolean) : StatusBar
         @JvmInline value class ShowSeparateUpDownNetworkSpeeds(val value: Boolean) : StatusBar
         @JvmInline value class NetworkSpeedThreshold(val value: Int) : StatusBar
         @JvmInline value class StatusBarClockFormat(val value: String) : StatusBar
@@ -1324,6 +1335,7 @@ fun SettingViewModel.onSystemUIEvent(event: SystemUIEvent) {
                 is SystemUIEvent.StatusBar.SetStatusBarClockFormat -> systemUI.statusBar.copy(setStatusBarClockFormat = event.value)
                 is SystemUIEvent.StatusBar.SetStatusBarClockTextScale -> systemUI.statusBar.copy(setStatusBarClockTextScale = event.value)
                 is SystemUIEvent.StatusBar.ShowBluetoothConnectedIcon -> systemUI.statusBar.copy(showBluetoothConnectedIcon = event.value)
+                is SystemUIEvent.StatusBar.ShowChargingCurrent -> systemUI.statusBar.copy(showChargingCurrent = event.value)
                 is SystemUIEvent.StatusBar.ShowSeparateUpDownNetworkSpeeds -> systemUI.statusBar.copy(showSeparateUpDownNetworkSpeeds = event.value)
                 is SystemUIEvent.StatusBar.NetworkSpeedThreshold -> systemUI.statusBar.copy(networkSpeedThresholdKb = event.value)
                 is SystemUIEvent.StatusBar.StatusBarClockFormat -> systemUI.statusBar.copy(statusBarClockFormat = event.value)

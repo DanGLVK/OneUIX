@@ -74,6 +74,7 @@ data class Preference(
             val restoreBluetoothStatusBarIcon: Boolean = false,
             // Custom
             val showBluetoothConnectedIcon: Boolean = false,
+            val showChargingCurrent: Boolean = false,
         )
 
         @Serializable

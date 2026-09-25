@@ -86,6 +86,8 @@
     <string name="setStatusBarClockFormat_title">Définir le format de l\'horloge de la barre d\'état</string>
     <string name="setStatusBarMaxNotificationIcons_title">Modifier le nombre maximum d\'icônes de notification (Barre d\'état)</string>
 
+    <string name="showChargingCurrent_title">Afficher le courant de charge</string>
+    <string name="showChargingCurrent_summary">Affiche les mA en direct sous le pourcentage de charge</string>
     <string name="showBluetoothConnectedIcon_title">Afficher l\'icône Bluetooth connecté dans la barre d\'état</string>
     <string name="showBluetoothConnectedIcon_summary">Afficher l\'icône Bluetooth lorsqu\'un appareil est connecté</string>
     <string name="showSeparateUpDownNetworkSpeeds_title">Afficher les vitesses d\'envoi/téléchargement (Barre d\'état)</string>
