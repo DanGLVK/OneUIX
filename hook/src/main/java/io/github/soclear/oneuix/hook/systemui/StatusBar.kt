@@ -615,6 +615,26 @@ object StatusBar {
             // AOD battery text lives in plugin-loaded views: catch any
             // % text set on them regardless of view class or caller.
             // Samsung sets indication text via switchIndication, not setText.
+            // Belt and braces: also catch plain text sets on the indication
+            // views themselves (no stack walk, just a type check).
+            runCatching {
+                val setText = android.widget.TextView::class.java.getDeclaredMethod(
+                    "setText", CharSequence::class.java,
+                    android.widget.TextView.BufferType::class.java
+                )
+                xposedModule.hook(setText).intercept { chain ->
+                    val result = chain.proceed()
+                    try {
+                        val v = chain.thisObject as? TextView
+                        if (v != null && viewClass.isInstance(v)) {
+                            appendCurrent(v)
+                        }
+                    } catch (t: Throwable) {
+                        xlog(t)
+                    }
+                    result
+                }
+            }
             runCatching {
                 val indicationClass = param.classLoader.loadClass(
                     "com.android.systemui.keyguard.KeyguardIndication"
