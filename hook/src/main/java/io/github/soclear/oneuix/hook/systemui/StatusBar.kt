@@ -346,22 +346,52 @@ object StatusBar {
         }
     }
 
-    // Instantaneous readings lie on Samsung charging ICs and counter
-    // deltas quantize badly, so use the averaged API reading directly.
-    private var lastCurrentLogBase: String? = null
+    // Charging current via the platform BatteryManager.
+    //
+    // Per the BatteryManager docs, BATTERY_PROPERTY_CURRENT_AVERAGE and
+    // BATTERY_PROPERTY_CURRENT_NOW both return MICROAMPERES as an Int, positive =
+    // net current flowing into the battery. That is a current (mA), not a capacity
+    // (mAh), so the on-screen unit is CURRENT_UNIT.
+    //
+    // The average is preferred (the original author reported instantaneous readings
+    // being unreliable on Samsung charging ICs; that is an observation, not
+    // something the docs state). CURRENT_NOW is only a fallback when the average is
+    // unsupported or outside the plausible range.
+    private const val CURRENT_UNIT = "mA"
+    private const val MIN_PLAUSIBLE_UA = 10_000L      // 10 mA
+    private const val MAX_PLAUSIBLE_UA = 20_000_000L  // 20 A
+    private val CURRENT_SUFFIX = Regex("\\n\\d+ ${CURRENT_UNIT}$")
+    private val CURRENT_PROPERTIES = intArrayOf(
+        BatteryManager.BATTERY_PROPERTY_CURRENT_AVERAGE,
+        BatteryManager.BATTERY_PROPERTY_CURRENT_NOW,
+    )
 
-    private fun readChargingUa(bm: BatteryManager): Long? {
-        return runCatching { bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_AVERAGE).toLong() }
-            .getOrNull()?.takeIf { it != Long.MIN_VALUE && kotlin.math.abs(it) in 10_000..20_000_000 }
+    private var lastCurrentLogBase: String? = null
+    private var lastRejectLog: String? = null
+
+    /**
+     * Magnitude of the battery current in microamperes, or null if no plausible
+     * reading is available. [onReject] receives a description of what was read and
+     * why it was discarded, so unit/support problems are visible in the log.
+     */
+    private fun readChargingUa(bm: BatteryManager, onReject: (String) -> Unit): Long? {
+        val rejected = StringBuilder()
+        for (prop in CURRENT_PROPERTIES) {
+            val raw = runCatching { bm.getIntProperty(prop) }.getOrNull()
+            // Int.MIN_VALUE is the "property not provided" sentinel for int properties.
+            if (raw == null || raw == Int.MIN_VALUE) {
+                rejected.append("prop$prop=unsupported ")
+                continue
+            }
+            // Widen before abs() so the magnitude can't overflow.
+            val ua = kotlin.math.abs(raw.toLong())
+            if (ua in MIN_PLAUSIBLE_UA..MAX_PLAUSIBLE_UA) return ua
+            rejected.append("prop$prop=$raw ")
+        }
+        onReject(rejected.toString().trim())
+        return null
     }
 
-    // Appends live charging current under the lockscreen charging percentage
-    // by extending the indication text after the indication controller sets it.
-    // Note: KeyguardIndicationTextView (statusbar.phone) declares no setText of
-    // its own, so TextView.setText(CharSequence, BufferType) is hooked and
-    // scoped to indication updates via the caller chain + view type. The clock
-    // plugin battery rule is covered too, since some styles render the
-    // percentage there instead.
     context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
     fun showChargingCurrent() {
         if (param.packageName != Package.SYSTEMUI) return
@@ -383,21 +413,27 @@ object StatusBar {
                     if (!bm.isCharging) return
                     val cur = view.text?.toString() ?: return
                     // Strip our own stale suffix so system text updates are picked up.
-                    val stripped = cur.replace(Regex("\\n\\d+ mAh$"), "")
+                    val stripped = cur.replace(CURRENT_SUFFIX, "")
                     if (!stripped.contains("%")) {
                         reschedule(retriesLeft - 1)
                         return
                     }
-                    val ua = readChargingUa(bm)
+                    val ua = readChargingUa(bm) { reason ->
+                        if (reason != lastRejectLog) {
+                            lastRejectLog = reason
+                            xlog("charging current: no plausible reading ($reason)")
+                        }
+                    }
                     if (ua == null) {
                         reschedule(retriesLeft - 1)
                         return
                     }
-                    val want = "$stripped\n${kotlin.math.abs(ua) / 1000} mAh"
+                    val ma = (ua / 1000.0).roundToInt()
+                    val want = "$stripped\n$ma $CURRENT_UNIT"
                     if (cur != want) {
                         if (lastCurrentLogBase != stripped) {
                             lastCurrentLogBase = stripped
-                            xlog("charging current: ${kotlin.math.abs(ua) / 1000} mAh on '${stripped.take(40)}'")
+                            xlog("charging current: $ma $CURRENT_UNIT on '${stripped.take(40)}'")
                         }
                         view.text = want
                     }
