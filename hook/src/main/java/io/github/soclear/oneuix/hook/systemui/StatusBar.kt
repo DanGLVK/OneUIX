@@ -418,6 +418,25 @@ object StatusBar {
                     result
                 }
             }
+
+            // Samsung sets indication text via switchIndication, not setText.
+            runCatching {
+                val indicationClass = param.classLoader.loadClass(
+                    "com.android.systemui.keyguard.KeyguardIndication"
+                )
+                val switchMethod = viewClass.getDeclaredMethod(
+                    "switchIndication", CharSequence::class.java, indicationClass
+                )
+                xposedModule.hook(switchMethod).intercept { chain ->
+                    val result = chain.proceed()
+                    try {
+                        (chain.thisObject as? TextView)?.let(::appendCurrent)
+                    } catch (t: Throwable) {
+                        xlog(t)
+                    }
+                    result
+                }
+            }
             xlog("charging current hooks registered")
         } catch (t: Throwable) {
             xlog(t)
