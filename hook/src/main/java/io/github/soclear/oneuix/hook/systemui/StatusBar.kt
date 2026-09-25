@@ -564,22 +564,15 @@ object StatusBar {
                                         }
                                         runCatching {
                                             org.luckypray.dexkit.DexKitBridge.create(pluginLoader, true).use { bridge ->
-                                                val viewClass = bridge.findClass {
-                                                    excludePackages(
-                                                        listOf(
-                                                            "android",
-                                                            "androidx",
-                                                            "com",
-                                                            "kotlin",
-                                                            "kotlinx"
-                                                        )
-                                                    )
+                                                val found = bridge.findClass {
                                                     matcher {
                                                         methods {
                                                             add { name = "getBatteryTextView" }
                                                         }
                                                     }
-                                                }.singleOrNull()?.let { pluginLoader.loadClass(it.name) }
+                                                }
+                                                xlog("charging current: AOD battery owner candidates=${found.size}")
+                                                val viewClass = found.singleOrNull()?.let { pluginLoader.loadClass(it.name) }
                                                     ?: return@use
                                                 viewClass.declaredMethods
                                                     .filter { m ->
