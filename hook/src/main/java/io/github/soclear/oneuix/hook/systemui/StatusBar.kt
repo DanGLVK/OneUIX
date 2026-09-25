@@ -540,6 +540,28 @@ object StatusBar {
                                     // the BatteryData updater when present.
                                     val pluginLoader = chain.args.getOrNull(0)?.javaClass?.classLoader
                                     if (pluginLoader != null) {
+                                        fun hookBatteryUpdate(method: java.lang.reflect.Method) {
+                                            xposedModule.hook(method).intercept { c2 ->
+                                                val r2 = c2.proceed()
+                                                try {
+                                                    val batteryView = runCatching {
+                                                        method.declaringClass.cast(chain.thisObject)
+                                                            ?.let {
+                                                                it.reflect.call("getBatteryTextView") as? TextView
+                                                            }
+                                                    }.getOrNull() ?: return@intercept r2
+                                                    val timeView = findAodTimeView(batteryView)
+                                                    if (timeView != null) {
+                                                        appendCurrent(timeView, 30, true)
+                                                    } else {
+                                                        appendCurrent(batteryView, 30)
+                                                    }
+                                                } catch (t: Throwable) {
+                                                    xlog(t)
+                                                }
+                                                r2
+                                            }
+                                        }
                                         runCatching {
                                             org.luckypray.dexkit.DexKitBridge.create(pluginLoader, true).use { bridge ->
                                                 val viewClass = bridge.findClass {
@@ -569,28 +591,6 @@ object StatusBar {
                                                     }
                                                     .forEach(::hookBatteryUpdate)
                                                 xlog("charging current: AOD battery updater hooked")
-                                            }
-                                        }
-                                        fun hookBatteryUpdate(method: java.lang.reflect.Method) {
-                                            xposedModule.hook(method).intercept { c2 ->
-                                                val r2 = c2.proceed()
-                                                try {
-                                                    val batteryView = runCatching {
-                                                        method.declaringClass.cast(chain.thisObject)
-                                                            ?.let {
-                                                                it.reflect.call("getBatteryTextView") as? TextView
-                                                            }
-                                                    }.getOrNull() ?: return@intercept r2
-                                                    val timeView = findAodTimeView(batteryView)
-                                                    if (timeView != null) {
-                                                        appendCurrent(timeView, 30, true)
-                                                    } else {
-                                                        appendCurrent(batteryView, 30)
-                                                    }
-                                                } catch (t: Throwable) {
-                                                    xlog(t)
-                                                }
-                                                r2
                                             }
                                         }
                                 }
