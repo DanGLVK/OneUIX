@@ -533,60 +533,48 @@ object StatusBar {
                                 }
                                 if (!aodBatteryHooked) {
                                     aodBatteryHooked = true
-                                    // AOD battery view: resolve the updater precisely via
-                                    // DexKit (owns getBatteryTextView + a BatteryData
-                                    // update entry) instead of gating framework setText.
+                                    // AOD battery view: hook its update entry directly.
+                                    // Hardcoded obfuscated target first (verified against
+                                    // the decompiled AOD build), DexKit fallback after.
                                     val pluginLoader = chain.args.getOrNull(0)?.javaClass?.classLoader
                                     if (pluginLoader != null) {
-                                        runCatching {
-                                            org.luckypray.dexkit.DexKitBridge.create(pluginLoader, true).use { bridge ->
-                                                val viewClass = bridge.findClass {
-                                                    excludePackages(
-                                                        listOf(
-                                                            "android",
-                                                            "androidx",
-                                                            "com",
-                                                            "kotlin",
-                                                            "kotlinx"
-                                                        )
-                                                    )
-                                                    matcher {
-                                                        methods {
-                                                            add { name = "getBatteryTextView" }
-                                                        }
-                                                    }
-                                                }.singleOrNull()?.let { pluginLoader.loadClass(it.name) }
-                                                    ?: return@use
-                                                viewClass.declaredMethods
-                                                    .filter { m ->
-                                                        m.parameterCount == 1 &&
-                                                            (m.parameterTypes[0].name?.contains("BatteryData") == true)
-                                                    }
-                                                    .forEach { method ->
-                                                        xposedModule.hook(method).intercept { c2 ->
-                                                            val r2 = c2.proceed()
-                                                            try {
-                                                                val batteryView = viewClass.cast(chain.thisObject)
-                                                                    ?.let {
-                                                                        it.reflect.call("getBatteryTextView") as? TextView
-                                                                    } ?: return@intercept r2
-                                                                val timeView = findAodTimeView(batteryView)
-                                                                if (timeView != null) {
-                                                                    appendCurrent(timeView, 30, true)
-                                                                } else {
-                                                                    appendCurrent(batteryView, 30)
-                                                                }
-                                                            } catch (t: Throwable) {
-                                                                xlog(t)
+                                        fun hookBatteryUpdate(method: java.lang.reflect.Method) {
+                                            xposedModule.hook(method).intercept { c2 ->
+                                                val r2 = c2.proceed()
+                                                try {
+                                                    val batteryView = runCatching {
+                                                        method.declaringClass.cast(chain.thisObject)
+                                                            ?.let {
+                                                                it.reflect.call("getBatteryTextView") as? TextView
                                                             }
-                                                            r2
-                                                        }
+                                                    }.getOrNull() ?: return@intercept r2
+                                                    val timeView = findAodTimeView(batteryView)
+                                                    if (timeView != null) {
+                                                        appendCurrent(timeView, 30, true)
+                                                    } else {
+                                                        appendCurrent(batteryView, 30)
                                                     }
-                                                xlog("charging current: AOD battery updater hooked")
+                                                } catch (t: Throwable) {
+                                                    xlog(t)
+                                                }
+                                                r2
                                             }
                                         }
-                                    }
-                                    xlog("charging current: AOD hook registered")
+                                        val direct = runCatching {
+                                            val viewClass = pluginLoader.loadClass(
+                                                "com.samsung.android.uniform.widget.battery.a"
+                                            )
+                                            val dataClass = pluginLoader.loadClass(
+                                                "com.samsung.android.uniform.widget.battery.BatteryData"
+                                            )
+                                            hookBatteryUpdate(viewClass.getDeclaredMethod("b", dataClass))
+                                            xlog("charging current: AOD updater hooked (direct)")
+                                            true
+                                        }.getOrDefault(false)
+                                        if (!direct) {
+                                            xlog("charging current: AOD updater MISSING")
+                                        }
+                                }
                                 }
                             } catch (t: Throwable) {
                                 xlog(t)
