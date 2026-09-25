@@ -621,6 +621,43 @@ object StatusBar {
             } catch (t: Throwable) {
                 xlog(t)
             }
+            // AOD picks its slow text when BatteryData.getBatteryChargingType()
+            // returns 8. Those classes arrive with the facewidget plugin, so
+            // resolve them lazily off its classloader.
+            var aodSlowHooked = false
+            runCatching {
+                val wrapperClass = param.classLoader.loadClass(
+                    "com.android.systemui.facewidget.plugin.FaceWidgetContainerWrapper"
+                )
+                wrapperClass.declaredMethods
+                    .filter { it.name == "initPlugin" && it.parameterCount == 3 }
+                    .forEach { method ->
+                        xposedModule.hook(method).intercept { chain ->
+                            val result = chain.proceed()
+                            try {
+                                if (!aodSlowHooked) {
+                                    aodSlowHooked = true
+                                    val pluginLoader =
+                                        chain.args.getOrNull(0)?.javaClass?.classLoader
+                                    val batteryDataClass = pluginLoader?.loadClass(
+                                        "com.samsung.android.uniform.widget.battery.BatteryData"
+                                    )
+                                    val getter = batteryDataClass?.getDeclaredMethod("getBatteryChargingType")
+                                    if (getter != null) {
+                                        xposedModule.hook(getter).intercept { c2 ->
+                                            val r2 = c2.proceed()
+                                            if ((r2 as? Int) == 8) 0 else r2
+                                        }
+                                        xlog("slow charging: AOD battery type hooked")
+                                    }
+                                }
+                            } catch (t: Throwable) {
+                                xlog(t)
+                            }
+                            result
+                        }
+                    }
+            }
         }
     }
 
