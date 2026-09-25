@@ -49,6 +49,8 @@ fun DetailPaneHooks(modifier: Modifier = Modifier) {
         FeatureHookInfo(R.string.whitelistGmsFromMARsAdjustRestrictionMatch_title, R.string.whitelistGmsFromMARsAdjustRestrictionMatch_summary, R.string.hook_tech_liftFcmNetworkLimit),
         FeatureHookInfo(R.string.grantGmsExactAlarm_title, R.string.grantGmsExactAlarm_summary, R.string.hook_tech_liftFcmNetworkLimit),
         FeatureHookInfo(R.string.enableMARsAlarmLogging_title, R.string.enableMARsAlarmLogging_summary, R.string.hook_tech_liftFcmNetworkLimit),
+        FeatureHookInfo(R.string.disableScreenWakeOnPowerUnplugged_title, R.string.hook_desc_disableScreenWakeOnPowerUnplugged, R.string.hook_tech_disableScreenWakeOnPowerUnplugged),
+        FeatureHookInfo(R.string.disableWritingToolkitGlobally_title, R.string.hook_desc_disableWritingToolkitGlobally, R.string.hook_tech_disableWritingToolkitGlobally),
     )
 
     val systemUiFeatures = listOf(
@@ -94,6 +96,15 @@ fun DetailPaneHooks(modifier: Modifier = Modifier) {
         FeatureHookInfo(R.string.restoreBluetoothStatusBarIcon_title, R.string.hook_desc_restoreBluetoothStatusBarIcon, R.string.hook_tech_restoreBluetoothStatusBarIcon),
         FeatureHookInfo(R.string.useBreezyWeather_title, R.string.hook_desc_useBreezyWeather, R.string.hook_tech_useBreezyWeather),
         FeatureHookInfo(R.string.customPowerMenu_title, R.string.hook_desc_customPowerMenu, R.string.hook_tech_customPowerMenu),
+        FeatureHookInfo(R.string.hideLockscreenStatusBar_title, R.string.hook_desc_hideLockscreenStatusBar, R.string.hook_tech_hideLockscreenStatusBar),
+        FeatureHookInfo(R.string.hideSmartViewQsTile_title, R.string.hook_desc_hideSmartViewQsTile, R.string.hook_tech_hideSmartViewQsTile),
+        FeatureHookInfo(R.string.networkSpeedThreshold_title, R.string.hook_desc_networkSpeedThreshold, R.string.hook_tech_networkSpeedThreshold),
+        FeatureHookInfo(R.string.customizeMusicWaves_title, R.string.hook_desc_customizeMusicWaves, R.string.hook_tech_customizeMusicWaves),
+        FeatureHookInfo(R.string.disableLockscreenWidgetBlur_title, R.string.hook_desc_disableLockscreenWidgetBlur, R.string.hook_tech_disableLockscreenWidgetBlur),
+        FeatureHookInfo(R.string.removeWidgetBackgrounds_title, R.string.hook_desc_removeWidgetBackgrounds, R.string.hook_tech_removeWidgetBackgrounds),
+        FeatureHookInfo(R.string.disableMediaPlayerMarquee_title, R.string.hook_desc_disableMediaPlayerMarquee, R.string.hook_tech_disableMediaPlayerMarquee),
+        FeatureHookInfo(R.string.disableNotificationShadows_title, R.string.hook_desc_disableNotificationShadows, R.string.hook_tech_disableNotificationShadows),
+        FeatureHookInfo(R.string.disableProgressBarOutline_title, R.string.hook_desc_disableProgressBarOutline, R.string.hook_tech_disableProgressBarOutline),
     )
 
     val settingsFeatures = listOf(
@@ -137,10 +148,17 @@ fun DetailPaneHooks(modifier: Modifier = Modifier) {
 
     val launcherFeatures = listOf(
         FeatureHookInfo(R.string.showMemoryUsageInRecents_title, R.string.hook_desc_showMemoryUsageInRecents, R.string.hook_tech_showMemoryUsageInRecents),
+        FeatureHookInfo(R.string.hideAppsSearchBar_title, R.string.hook_desc_hideAppsSearchBar, R.string.hook_tech_hideAppsSearchBar),
+        FeatureHookInfo(R.string.hideRecentsCloseAllButton_title, R.string.hook_desc_hideRecentsCloseAllButton, R.string.hook_tech_hideRecentsCloseAllButton),
+        FeatureHookInfo(R.string.recentsGridThreeRows_title, R.string.hook_desc_recentsGridThreeRows, R.string.hook_tech_recentsGridThreeRows),
+        FeatureHookInfo(R.string.recentsGridVerticalScroll_title, R.string.hook_desc_recentsGridVerticalScroll, R.string.hook_tech_recentsGridVerticalScroll),
+        FeatureHookInfo(R.string.removeShortcutBadge_title, R.string.hook_desc_removeShortcutBadge, R.string.hook_tech_removeShortcutBadge),
     )
 
     val galleryFeatures = listOf(
         FeatureHookInfo(R.string.supportAllGallerySettings_title, R.string.hook_desc_supportAllGallerySettings, R.string.hook_tech_supportAllGallerySettings),
+        FeatureHookInfo(R.string.hideVideoEditorStudio_title, R.string.hook_desc_hideVideoEditorStudio, R.string.hook_tech_hideVideoEditorStudio),
+        FeatureHookInfo(R.string.supportSharedAlbumsInHide_title, R.string.hook_desc_supportSharedAlbumsInHide, R.string.hook_tech_supportSharedAlbumsInHide),
     )
 
     val notesFeatures = listOf(
@@ -159,8 +177,17 @@ fun DetailPaneHooks(modifier: Modifier = Modifier) {
         FeatureHookInfo(R.string.setThemeTrialNeverExpired_title, R.string.hook_desc_setThemeTrialNeverExpired, R.string.hook_tech_setThemeTrialNeverExpired),
     )
 
+    val spenFeatures = listOf(
+        FeatureHookInfo(R.string.useSPenGoogleTranslate_title, R.string.hook_desc_useSPenGoogleTranslate, R.string.hook_tech_useSPenGoogleTranslate),
+    )
+
+    val watchManagerFeatures = listOf(
+        FeatureHookInfo(R.string.bypassWatchPairingRegionCheck_title, R.string.hook_desc_bypassWatchPairingRegionCheck, R.string.hook_tech_bypassWatchPairingRegionCheck),
+        FeatureHookInfo(R.string.supplementChinaWearOsGms_title, R.string.hook_desc_supplementChinaWearOsGms, R.string.hook_tech_supplementChinaWearOsGms),
+        FeatureHookInfo(R.string.watchPairing_connectionMode_title, R.string.hook_desc_watchPairingConnectionMode, R.string.hook_tech_watchPairingConnectionMode),
+    )
+
     val browserFeatures = listOf(
-        FeatureHookInfo(R.string.customizeBrowserSearchEngine_title, R.string.hook_desc_customizeBrowserSearchEngine, R.string.hook_tech_customizeBrowserSearchEngine),
         FeatureHookInfo(R.string.spoofBrowserCountryCodeToUS_title, R.string.hook_desc_spoofBrowserCountryCodeToUS, R.string.hook_tech_spoofBrowserCountryCodeToUS),
         FeatureHookInfo(R.string.redirect_custom_tab_title, R.string.hook_desc_redirectCustomTab, R.string.hook_tech_redirectCustomTab),
     )
@@ -197,6 +224,8 @@ fun DetailPaneHooks(modifier: Modifier = Modifier) {
             stringResource(R.string.messaging) to messagingFeatures,
             stringResource(R.string.photo_editor) to photoEditorFeatures,
             stringResource(R.string.samsung_browser) to browserFeatures,
+            stringResource(R.string.spen) to spenFeatures,
+            stringResource(R.string.watch_pairing) to watchManagerFeatures,
             stringResource(R.string.samsung_notes) to notesFeatures,
             stringResource(R.string.hook_title_settings_app) to settingsFeatures,
             stringResource(R.string.hook_title_system_ui) to systemUiFeatures,
