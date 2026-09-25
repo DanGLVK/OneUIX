@@ -294,6 +294,11 @@ object Other {
     private val widgetContainers =
         java.util.Collections.synchronizedMap(java.util.WeakHashMap<View, Boolean>())
 
+    private val loggedWidgetComponents =
+        java.util.Collections.synchronizedSet(java.util.HashSet<String>())
+
+    private var widgetDecoratorHooked = false
+
     private fun clearWidgetBackgrounds(root: View) {
         try {
             root.background = null
@@ -336,6 +341,7 @@ object Other {
                                 widgetContainers[container] = true
                                 clearWidgetBackgrounds(container)
                             }
+                            hookWidgetBackgroundDecorator(chain.args.getOrNull(0))
                         } catch (t: Throwable) {
                             xlog(t)
                         }
@@ -354,6 +360,45 @@ object Other {
                     }
                 }
             }
+        } catch (t: Throwable) {
+            xlog(t)
+        }
+    }
+
+    // Precise path: the facewidget plugin decorates backgrounds per widget via
+    // ComplicationWidgetBackgroundDecorator (plugin classloader). Skip decoration
+    // and log each widget's component name once for future allowlisting.
+    context(xposedModule: XposedModule)
+    private fun hookWidgetBackgroundDecorator(pluginImpl: Any?) {
+        if (widgetDecoratorHooked) return
+        try {
+            val pluginLoader = pluginImpl?.javaClass?.classLoader ?: return
+            val decorClass = runCatching {
+                pluginLoader.loadClass(
+                    "com.samsung.android.app.facewidget.complication.ComplicationWidgetBackgroundDecorator"
+                )
+            }.getOrNull() ?: return
+            widgetDecoratorHooked = true
+            decorClass.declaredMethods
+                .filter {
+                    (it.name == "applyBackground" && it.parameterCount == 3) ||
+                        (it.name == "updateBackground" && it.parameterCount == 2)
+                }
+                .forEach { method ->
+                    xposedModule.hook(method).intercept { chain ->
+                        try {
+                            val info = chain.args.getOrNull(1) ?: chain.args.getOrNull(2)
+                            val component = info?.reflect?.call("getComponentName") as? String
+                                ?: info?.reflect?.call("getId") as? String
+                                ?: "unknown"
+                            if (loggedWidgetComponents.add(component)) {
+                                xlog("facewidget background skipped for $component")
+                            }
+                        } catch (_: Throwable) { }
+                        // applyBackground returns the (un)decorated view; updateBackground is Unit.
+                        if (method.name == "applyBackground") chain.args[0] else null
+                    }
+                }
         } catch (t: Throwable) {
             xlog(t)
         }
