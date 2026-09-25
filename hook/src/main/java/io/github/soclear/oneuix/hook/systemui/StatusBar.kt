@@ -418,7 +418,12 @@ object StatusBar {
                     }, 4000)
                 }
                 try {
-                    if (!view.isAttachedToWindow) return
+                    // Detach is transient on AOD (burn-in shifts, doze transitions):
+                    // keep polling for reattach instead of dying here.
+                    if (!view.isAttachedToWindow) {
+                        reschedule(retriesLeft - 1)
+                        return
+                    }
                     val bm = view.context.getSystemService(BatteryManager::class.java) ?: return
                     if (!bm.isCharging) return
                     val cur = view.text?.toString() ?: return
