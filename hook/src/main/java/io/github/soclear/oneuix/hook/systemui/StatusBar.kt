@@ -373,6 +373,10 @@ object StatusBar {
      * Magnitude of the battery current in microamperes, or null if no plausible
      * reading is available. [onReject] receives a description of what was read and
      * why it was discarded, so unit/support problems are visible in the log.
+     *
+     * Samsung violates the microampere contract on some charging ICs and reports
+     * plain milliamperes instead (e.g. raw 1600 displayed as 1 after /1000), so
+     * mA-range values are used as-is while larger ones are scaled down.
      */
     private fun readChargingUa(bm: BatteryManager, onReject: (String) -> Unit): Long? {
         val rejected = StringBuilder()
@@ -383,10 +387,16 @@ object StatusBar {
                 rejected.append("prop$prop=unsupported ")
                 continue
             }
-            // Widen before abs() so the magnitude can't overflow.
-            val ua = kotlin.math.abs(raw.toLong())
-            if (ua in MIN_PLAUSIBLE_UA..MAX_PLAUSIBLE_UA) return ua
-            rejected.append("prop$prop=$raw ")
+            val a = kotlin.math.abs(raw.toLong())
+            val ua = when {
+                a in 20..15000 -> a * 1000L // already milliamperes
+                a in 20000..MAX_PLAUSIBLE_UA -> a // microamperes
+                else -> {
+                    rejected.append("prop$prop=$raw ")
+                    continue
+                }
+            }
+            return ua
         }
         onReject(rejected.toString().trim())
         return null
