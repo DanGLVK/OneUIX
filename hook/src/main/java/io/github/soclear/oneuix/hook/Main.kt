@@ -415,9 +415,6 @@ class Main : XposedModule() {
                     AOD.aodLockSupportLunar()
                 }
 
-                if (preference.systemUI.other.disableScreenshotCaptureSound) {
-                    Other.disableScreenshotCaptureSound()
-                }
                 if (preference.systemUI.other.hideCutoutInReversePortrait) {
                     Other.hideCutoutInReversePortrait()
                 }
@@ -443,6 +440,7 @@ class Main : XposedModule() {
                     val w = preference.systemUI.musicWaves
                     Other.setMusicWaves(w.numWaves, w.cycleCount, w.phaseShift, w.stepX)
                 }
+
                 if (preference.systemUI.notification.disableNotificationGrouping) {
                     Notification.disableNotificationGrouping()
                 }
@@ -468,6 +466,12 @@ class Main : XposedModule() {
             Package.SYSTEMUI if (processName == "${Package.SYSTEMUI}:edgelighting") -> {
                 if (preference.systemUI.other.enableNotificationExpansionAnimation) {
                     Notification.enableNotificationExpansionAnimation()
+                }
+            }
+
+            Package.SYSTEMUI if (processName == "${Package.SYSTEMUI}:screenshot") -> {
+                if (preference.systemUI.other.disableScreenshotCaptureSound) {
+                    Other.disableScreenshotCaptureSound()
                 }
             }
 
