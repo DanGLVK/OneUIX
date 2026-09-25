@@ -569,7 +569,9 @@ object StatusBar {
     // Kills every slow-charging classification at the source: with the
     // slowly-threshold forced to zero, no wattage qualifies as slow, so the
     // lockscreen text, toasts, dialogs and icons never trigger — including
-    // plugin-rendered AOD paths that read the same resource.
+    // plugin-rendered AOD paths that read the same resource. Samsung also
+    // flags slowness directly from the battery service (mSlowCharger == 2),
+    // which bypasses the resource entirely and is cleared here too.
     context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
     fun suppressSlowChargingText() {
         if (param.packageName != Package.SYSTEMUI) return
@@ -589,6 +591,24 @@ object StatusBar {
                     if (chain.args[0] == id) 0 else chain.proceed()
                 }
                 xlog("slow charging warnings suppressed")
+            } catch (t: Throwable) {
+                xlog(t)
+            }
+            try {
+                val statusClass = classLoader.loadClass(
+                    "com.android.systemui.statusbar.KeyguardBatteryStatus"
+                )
+                statusClass.declaredConstructors.forEach { ctor ->
+                    xposedModule.hook(ctor).intercept { chain ->
+                        val result = chain.proceed()
+                        try {
+                            chain.thisObject.reflect["mSlowCharger"] = 0
+                        } catch (t: Throwable) {
+                            xlog(t)
+                        }
+                        result
+                    }
+                }
             } catch (t: Throwable) {
                 xlog(t)
             }
