@@ -5,7 +5,6 @@ import android.database.ContentObserver
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Rect
-import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -291,39 +290,14 @@ object Other {
         }
     }
 
-    private val widgetContainers =
-        java.util.Collections.synchronizedMap(java.util.WeakHashMap<View, Boolean>())
-
     private val loggedWidgetComponents =
         java.util.Collections.synchronizedSet(java.util.HashSet<String>())
 
     private var widgetDecoratorHooked = false
 
-    private fun clearWidgetBackgrounds(root: View) {
-        try {
-            root.background = null
-            (root as? ViewGroup)?.let { group ->
-                for (i in 0 until group.childCount) {
-                    group.getChildAt(i)?.let { clearWidgetBackgrounds(it) }
-                }
-            }
-        } catch (_: Throwable) { }
-    }
-
-    private fun isInWidgetContainer(view: View?): Boolean {
-        var v: View? = view
-        var depth = 0
-        while (v != null && depth < 16) {
-            if (widgetContainers.containsKey(v)) return true
-            v = v.parent as? View
-            depth++
-        }
-        return false
-    }
-
-    // The plugin draws card backgrounds behind lockscreen/AOD widgets. Track
-    // its container and drop every background set inside it (present and
-    // future) so widgets float with no card behind them.
+    // The plugin draws card backgrounds behind lockscreen/AOD widgets. Hook its
+    // decorator directly so decoration never happens; the container gate is
+    // intentionally not used (it also ate functional visuals).
     context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
     fun removeWidgetBackgrounds() {
         if (param.packageName != Package.SYSTEMUI) return
@@ -337,10 +311,6 @@ object Other {
                     xposedModule.hook(method).intercept { chain ->
                         val result = chain.proceed()
                         try {
-                            (chain.args.getOrNull(1) as? View)?.let { container ->
-                                widgetContainers[container] = true
-                                clearWidgetBackgrounds(container)
-                            }
                             hookWidgetBackgroundDecorator(chain.args.getOrNull(0))
                         } catch (t: Throwable) {
                             xlog(t)
@@ -348,18 +318,6 @@ object Other {
                         result
                     }
                 }
-            for (m in android.view.View::class.java.declaredMethods) {
-                val p = m.parameterTypes
-                if (((m.name == "setBackgroundDrawable" || m.name == "setBackground") &&
-                            p.size == 1 && p[0] == Drawable::class.java) ||
-                    ((m.name == "setBackgroundColor" || m.name == "setBackgroundResource") &&
-                            p.size == 1 && p[0] == Int::class.javaPrimitiveType)
-                ) {
-                    xposedModule.hook(m).intercept { chain ->
-                        if (isInWidgetContainer(chain.thisObject as? View)) null else chain.proceed()
-                    }
-                }
-            }
         } catch (t: Throwable) {
             xlog(t)
         }
