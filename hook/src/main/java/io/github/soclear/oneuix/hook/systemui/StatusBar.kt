@@ -375,36 +375,21 @@ object StatusBar {
         java.util.Collections.synchronizedMap(java.util.WeakHashMap<View, Boolean>())
 
     /**
-     * Magnitude of the battery current in microamperes, or null if no plausible
-     * reading is available. [onReject] receives a description of what was read and
-     * why it was discarded, so unit/support problems are visible in the log.
-     *
-     * Samsung violates the microampere contract on some charging ICs and reports
-     * plain milliamperes instead (e.g. raw 1600 displayed as 1 after /1000), so
-     * mA-range values are used as-is while larger ones are scaled down.
+     * Magnitude of the battery current in microamperes, or null if no reading
+     * is available at all. Prefers plausible values but displays rather than
+     * hides: mA-range readings pass through, larger ones scale as microamperes.
      */
     private fun readChargingUa(bm: BatteryManager, onReject: (String) -> Unit): Long? {
-        val rejected = StringBuilder()
-        for (prop in CURRENT_PROPERTIES) {
-            val raw = runCatching { bm.getIntProperty(prop) }.getOrNull()
-            // Int.MIN_VALUE is the "property not provided" sentinel for int properties.
-            if (raw == null || raw == Int.MIN_VALUE) {
-                rejected.append("prop$prop=unsupported ")
-                continue
-            }
-            val a = kotlin.math.abs(raw.toLong())
-            val ua = when {
-                a in 20..15000 -> a * 1000L // already milliamperes
-                a in 20000..MAX_PLAUSIBLE_UA -> a // microamperes
-                else -> {
-                    rejected.append("prop$prop=$raw ")
-                    continue
-                }
-            }
-            return ua
+        val readings = CURRENT_PROPERTIES.map { prop ->
+            prop to runCatching { bm.getIntProperty(prop) }.getOrNull()
         }
-        onReject(rejected.toString().trim())
-        return null
+        val valid = readings.firstOrNull { (_, raw) -> raw != null && raw != Int.MIN_VALUE }
+        if (valid == null) {
+            onReject("all unsupported")
+            return null
+        }
+        val a = kotlin.math.abs(valid.second!!.toLong())
+        return if (a < 20000) a * 1000L else a
     }
 
     context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
