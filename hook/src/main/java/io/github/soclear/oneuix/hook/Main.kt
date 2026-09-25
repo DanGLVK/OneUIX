@@ -323,7 +323,7 @@ class Main : XposedModule() {
                 }
 
                 if (preference.systemUI.statusBar.showChargingCurrent) {
-                    StatusBar.showChargingCurrent()
+                    StatusBar.showChargingCurrent(preference.systemUI.statusBar.chargingCurrentOffsetMa)
                 }
 
                 if (preference.systemUI.statusBar.hideLockscreenStatusBar) {

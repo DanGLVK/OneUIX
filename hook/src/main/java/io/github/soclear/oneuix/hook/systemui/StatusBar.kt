@@ -403,7 +403,7 @@ object StatusBar {
     }
 
     context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
-    fun showChargingCurrent() {
+    fun showChargingCurrent(offsetMa: Int = 0) {
         if (param.packageName != Package.SYSTEMUI) return
         try {
             fun appendCurrent(view: TextView, retriesLeft: Int = 8) {
@@ -438,7 +438,7 @@ object StatusBar {
                         reschedule(retriesLeft - 1)
                         return
                     }
-                    val ma = (ua / 1000.0).roundToInt()
+                    val ma = maxOf(0, (ua / 1000.0).roundToInt() + offsetMa)
                     val want = "$stripped\n$ma $CURRENT_UNIT"
                     if (cur != want) {
                         if (lastCurrentLogBase != stripped) {
@@ -460,6 +460,7 @@ object StatusBar {
             }.getOrNull() ?: return
 
             var clockRulePluginHooked = false
+            var aodTextHooked = false
 
             fun hookClockRule(loader: ClassLoader, tag: String) {
                 runCatching {
@@ -505,6 +506,28 @@ object StatusBar {
                                     (chain.args.getOrNull(0)?.javaClass?.classLoader)?.let {
                                         hookClockRule(it, "plugin")
                                     }
+                                }
+                                if (!aodTextHooked) {
+                                    aodTextHooked = true
+                                    // AOD battery text lives in plugin-loaded views: catch any
+                                    // % text set on them regardless of view class or caller.
+                                    val pluginLoader = chain.args.getOrNull(0)?.javaClass?.classLoader
+                                    val setText = android.widget.TextView::class.java.getDeclaredMethod(
+                                        "setText", CharSequence::class.java,
+                                        android.widget.TextView.BufferType::class.java
+                                    )
+                                    xposedModule.hook(setText).intercept { c2 ->
+                                        val r2 = c2.proceed()
+                                        try {
+                                            val v = c2.thisObject as? TextView ?: return@intercept r2
+                                            if (v.javaClass.classLoader != pluginLoader) return@intercept r2
+                                            appendCurrent(v)
+                                        } catch (t: Throwable) {
+                                            xlog(t)
+                                        }
+                                        r2
+                                    }
+                                    xlog("charging current: AOD text hook registered")
                                 }
                             } catch (t: Throwable) {
                                 xlog(t)

@@ -86,6 +86,9 @@
     <string name="setStatusBarClockFormat_title">Formato de data e hora na barra de status</string>
     <string name="setStatusBarMaxNotificationIcons_title">Número máximo de ícones de notificação na barra de status</string>
 
+    <string name="chargingCurrentOffset_title">Calibração da corrente</string>
+    <string name="chargingCurrentOffset_summary">Deslocamento somado à corrente exibida</string>
+    <string name="reset">Redefinir</string>
     <string name="showChargingCurrent_title">Mostrar corrente de carga</string>
     <string name="showChargingCurrent_summary">Exibe os mA ao vivo abaixo da porcentagem na tela de bloqueio</string>
     <string name="showBluetoothConnectedIcon_title">Ícone de Bluetooth conectado na barra de status</string>

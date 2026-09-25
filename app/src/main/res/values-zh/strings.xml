@@ -86,6 +86,9 @@
     <string name="setStatusBarClockFormat_title">设置状态栏日期时间格式</string>
     <string name="setStatusBarMaxNotificationIcons_title">修改状态栏最大通知图标数量</string>
 
+    <string name="chargingCurrentOffset_title">充电电流校准</string>
+    <string name="chargingCurrentOffset_summary">显示电流的偏移量</string>
+    <string name="reset">重置</string>
     <string name="showChargingCurrent_title">显示充电电流</string>
     <string name="showChargingCurrent_summary">在锁屏充电百分比下方显示实时 mA 电流</string>
     <string name="showBluetoothConnectedIcon_title">状态栏显示蓝牙连接图标</string>

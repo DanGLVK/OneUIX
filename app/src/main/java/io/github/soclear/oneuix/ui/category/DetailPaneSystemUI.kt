@@ -27,6 +27,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -462,13 +463,47 @@ fun DetailPaneSystemUI(
                 })
 
                 items.add(stringResource(id = R.string.showChargingCurrent_title) to {
-                    SwitchItem(
-                        icon = ImageVector.vectorResource(id = R.drawable.battery),
-                        title = stringResource(id = R.string.showChargingCurrent_title),
-                        summary = stringResource(id = R.string.showChargingCurrent_summary),
-                        checked = uiState.statusBar.showChargingCurrent,
-                        onCheckedChange = { onEvent(SystemUIEvent.StatusBar.ShowChargingCurrent(it)) }
-                    )
+                    var offset by remember { mutableFloatStateOf(uiState.statusBar.chargingCurrentOffsetMa.toFloat()) }
+                    Column(modifier = Modifier.animateContentSize()) {
+                        SwitchItem(
+                            icon = ImageVector.vectorResource(id = R.drawable.battery),
+                            title = stringResource(id = R.string.showChargingCurrent_title),
+                            summary = stringResource(id = R.string.showChargingCurrent_summary),
+                            checked = uiState.statusBar.showChargingCurrent,
+                            onCheckedChange = { onEvent(SystemUIEvent.StatusBar.ShowChargingCurrent(it)) }
+                        )
+                        AnimatedVisibility(visible = uiState.statusBar.showChargingCurrent) {
+                            Column {
+                                Text(
+                                    text = stringResource(id = R.string.chargingCurrentOffset_title) + ": ${offset.roundToInt()} mA",
+                                    modifier = Modifier.padding(start = 72.dp, top = 8.dp, end = 24.dp),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.padding(start = 72.dp, end = 24.dp, bottom = 16.dp)
+                                ) {
+                                    Slider(
+                                        value = offset,
+                                        onValueChange = { offset = it },
+                                        modifier = Modifier.weight(1f),
+                                        valueRange = -1000f..1000f,
+                                        onValueChangeFinished = {
+                                            onEvent(SystemUIEvent.StatusBar.ChargingCurrentOffset(offset.roundToInt()))
+                                        }
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    TextButton(onClick = {
+                                        offset = 0f
+                                        onEvent(SystemUIEvent.StatusBar.ChargingCurrentOffset(0))
+                                    }) {
+                                        Text(text = stringResource(id = R.string.reset))
+                                    }
+                                }
+                            }
+                        }
+                    }
                 })
 
                 items.add(stringResource(id = R.string.showSeparateUpDownNetworkSpeeds_title) to {
@@ -1238,6 +1273,7 @@ sealed interface SystemUIEvent {
         @JvmInline value class SetStatusBarClockTextScale(val value: Boolean) : StatusBar
         @JvmInline value class ShowBluetoothConnectedIcon(val value: Boolean) : StatusBar
         @JvmInline value class ShowChargingCurrent(val value: Boolean) : StatusBar
+        @JvmInline value class ChargingCurrentOffset(val value: Int) : StatusBar
         @JvmInline value class ShowSeparateUpDownNetworkSpeeds(val value: Boolean) : StatusBar
         @JvmInline value class NetworkSpeedThreshold(val value: Int) : StatusBar
         @JvmInline value class StatusBarClockFormat(val value: String) : StatusBar
@@ -1336,6 +1372,7 @@ fun SettingViewModel.onSystemUIEvent(event: SystemUIEvent) {
                 is SystemUIEvent.StatusBar.SetStatusBarClockTextScale -> systemUI.statusBar.copy(setStatusBarClockTextScale = event.value)
                 is SystemUIEvent.StatusBar.ShowBluetoothConnectedIcon -> systemUI.statusBar.copy(showBluetoothConnectedIcon = event.value)
                 is SystemUIEvent.StatusBar.ShowChargingCurrent -> systemUI.statusBar.copy(showChargingCurrent = event.value)
+                is SystemUIEvent.StatusBar.ChargingCurrentOffset -> systemUI.statusBar.copy(chargingCurrentOffsetMa = event.value)
                 is SystemUIEvent.StatusBar.ShowSeparateUpDownNetworkSpeeds -> systemUI.statusBar.copy(showSeparateUpDownNetworkSpeeds = event.value)
                 is SystemUIEvent.StatusBar.NetworkSpeedThreshold -> systemUI.statusBar.copy(networkSpeedThresholdKb = event.value)
                 is SystemUIEvent.StatusBar.StatusBarClockFormat -> systemUI.statusBar.copy(statusBarClockFormat = event.value)
