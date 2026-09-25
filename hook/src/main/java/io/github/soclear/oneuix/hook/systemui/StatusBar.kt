@@ -346,6 +346,22 @@ object StatusBar {
         }
     }
 
+    // CURRENT_NOW alone often reports 0/stale values on Samsung charging
+    // ICs, so fall back through average + sysfs and sanity-check the result.
+    private fun readChargingUa(bm: BatteryManager): Long? {
+        val candidates = listOf(
+            runCatching { bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW) }.getOrNull(),
+            runCatching { bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_AVERAGE) }.getOrNull(),
+            runCatching {
+                java.io.File("/sys/class/power_supply/battery/current_now").readText().trim().toLong()
+            }.getOrNull(),
+            runCatching {
+                java.io.File("/sys/class/power_supply/battery/current_avg").readText().trim().toLong()
+            }.getOrNull(),
+        )
+        return candidates.firstOrNull { it != null && it != Long.MIN_VALUE && kotlin.math.abs(it) in 10_000..20_000_000 }
+    }
+
     // Appends live charging current under the lockscreen charging percentage
     // by extending the indication text after the indication controller sets it.
     // Note: KeyguardIndicationTextView (statusbar.phone) declares no setText of
@@ -363,8 +379,7 @@ object StatusBar {
                     if (!text.contains("%") || text.trimEnd().endsWith("mAh")) return
                     val bm = view.context.getSystemService(BatteryManager::class.java) ?: return
                     if (!bm.isCharging) return
-                    val ua = bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW)
-                    if (ua == Long.MIN_VALUE) return
+                    val ua = readChargingUa(bm) ?: return
                     val base = text
                     fun refresh(): Boolean {
                         if (!view.isAttachedToWindow) return false
@@ -372,8 +387,7 @@ object StatusBar {
                         if (!cur.startsWith(base)) return false
                         val now = view.context.getSystemService(BatteryManager::class.java)
                             ?.takeIf { it.isCharging }
-                            ?.getLongProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW)
-                            ?.takeIf { it != Long.MIN_VALUE } ?: return false
+                            ?.let(::readChargingUa) ?: return false
                         view.text = "$base\n${kotlin.math.abs(now) / 1000} mAh"
                         return true
                     }
