@@ -311,6 +311,7 @@ object Other {
                     xposedModule.hook(method).intercept { chain ->
                         val result = chain.proceed()
                         try {
+                            (chain.args.getOrNull(1) as? View)?.let { clearWidgetSubtreeBackgrounds(it) }
                             hookWidgetBackgroundDecorator(chain.args.getOrNull(0))
                         } catch (t: Throwable) {
                             xlog(t)
@@ -332,17 +333,22 @@ object Other {
     private fun hookWidgetBackgroundDecorator(pluginImpl: Any?) {
         if (widgetDecoratorHooked) return
         try {
-            val pluginLoader = pluginImpl?.javaClass?.classLoader ?: return
+            val pluginLoader = pluginImpl?.javaClass?.classLoader
+            xlog("facewidget decorator: initPlugin fired, loader=$pluginLoader")
+            if (pluginLoader == null) return
             val decorClass = runCatching {
                 pluginLoader.loadClass(
                     "com.samsung.android.app.facewidget.complication.ComplicationWidgetBackgroundDecorator"
                 )
-            }.getOrNull() ?: return
+            }.getOrNull()
+            xlog("facewidget decorator: class " + if (decorClass != null) "resolved" else "MISSING")
+            if (decorClass == null) return
             widgetDecoratorHooked = true
             decorClass.declaredMethods
                 .filter {
                     (it.name == "applyBackground" && it.parameterCount == 3) ||
-                        (it.name == "updateBackground" && it.parameterCount == 2)
+                        ((it.name == "updateBackground" || it.name == "updateBlurBackground" ||
+                            it.name == "updateDimBackground") && it.parameterCount == 2)
                 }
                 .forEach { method ->
                     xposedModule.hook(method).intercept { chain ->
@@ -352,14 +358,15 @@ object Other {
                             val component = info?.reflect?.call("getComponentName") as? String
                                 ?: info?.reflect?.call("getId") as? String
                                 ?: "unknown"
-                            if (loggedWidgetComponents.add(component)) {
-                                xlog("facewidget background stripped for $component")
-                            }
                             val container =
                                 if (method.name == "applyBackground") result as? ViewGroup
                                 else chain.args.getOrNull(0) as? ViewGroup
+                            val blurView = container?.reflect?.get("blurView") as? View
+                            if (loggedWidgetComponents.add(component)) {
+                                xlog("facewidget $component: containerBg=${container?.background != null} blurBg=${blurView?.background != null}")
+                            }
                             container?.background = null
-                            (container?.reflect?.get("blurView") as? View)?.background = null
+                            blurView?.background = null
                         } catch (t: Throwable) {
                             xlog(t)
                         }
@@ -369,6 +376,17 @@ object Other {
         } catch (t: Throwable) {
             xlog(t)
         }
+    }
+
+    private fun clearWidgetSubtreeBackgrounds(root: View) {
+        try {
+            root.background = null
+            (root as? ViewGroup)?.let { group ->
+                for (i in 0 until group.childCount) {
+                    group.getChildAt(i)?.let { clearWidgetSubtreeBackgrounds(it) }
+                }
+            }
+        } catch (_: Throwable) { }
     }
 
     context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
