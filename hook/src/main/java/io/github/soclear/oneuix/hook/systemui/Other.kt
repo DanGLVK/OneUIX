@@ -344,6 +344,29 @@ object Other {
             xlog("facewidget decorator: class " + if (decorClass != null) "resolved" else "MISSING")
             if (decorClass == null) return
             widgetDecoratorHooked = true
+            // Leaf background applicators: skipping these stops every card
+            // fill at the source while colors, attach, flags and dim views
+            // all proceed normally.
+            runCatching {
+                val containerClass = pluginLoader.loadClass(
+                    "com.samsung.android.app.facewidget.complication.ComplicationWidgetHostViewContainer"
+                )
+                containerClass.declaredMethods
+                    .filter {
+                        (it.name == "addBgViews" || it.name == "addDimBackground") &&
+                            it.parameterCount == 4 || it.name == "addDimBackground" && it.parameterCount == 2
+                    }
+                    .forEach { method ->
+                        xposedModule.hook(method).intercept { null }
+                    }
+            }
+            runCatching {
+                decorClass.declaredMethods
+                    .filter { it.name == "updateWidgetPreviewBgColor" && it.parameterCount == 2 }
+                    .forEach { method ->
+                        xposedModule.hook(method).intercept { null }
+                    }
+            }
             decorClass.declaredMethods
                 .filter {
                     (it.name == "applyBackground" && it.parameterCount == 3) ||
