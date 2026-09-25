@@ -347,21 +347,30 @@ object StatusBar {
     }
 
     // Appends live charging current under the lockscreen charging percentage
-    // by extending the indication text after KeyguardIndicationController sets it.
+    // by extending the indication text after the indication controller sets it.
+    // Note: KeyguardIndicationTextView (statusbar.phone) declares no setText of
+    // its own, so TextView.setText(CharSequence, BufferType) is hooked and
+    // scoped to indication updates via the caller chain + view type.
     context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
     fun showChargingCurrent() {
         if (param.packageName != Package.SYSTEMUI) return
         try {
-            val viewClass = param.classLoader.loadClass(
-                "com.android.systemui.statusbar.KeyguardIndicationTextView"
+            val viewClass = runCatching {
+                param.classLoader.loadClass(
+                    "com.android.systemui.statusbar.phone.KeyguardIndicationTextView"
+                )
+            }.getOrNull() ?: return
+            val method = android.widget.TextView::class.java.getDeclaredMethod(
+                "setText", CharSequence::class.java, android.widget.TextView.BufferType::class.java
             )
-            val method = viewClass.getDeclaredMethod("setText", CharSequence::class.java)
             xposedModule.hook(method).intercept { chain ->
                 val result = chain.proceed()
                 try {
                     val view = chain.thisObject as? TextView ?: return@intercept result
+                    if (!viewClass.isInstance(view)) return@intercept result
                     if (!Thread.currentThread().stackTrace.any {
-                            it.className.contains("KeyguardIndicationController")
+                            it.className.contains("KeyguardIndicationController") ||
+                                it.className.contains("KeyguardSecIndicationController")
                         }
                     ) {
                         return@intercept result
