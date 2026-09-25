@@ -144,7 +144,7 @@ object Android {
     // 移除充电器时禁止亮屏
     // PowerManagerService.updateIsPoweredLocked 在插拔充电器时会调用 wakePowerGroupLocked 点亮屏幕，
     // 唤醒理由字符串为 "android.server.power:PLUGGED:" + mIsPowered。
-    // 拔出充电器时 mIsPowered 为 false，拦截该次唤醒即可（插入仍正常亮屏）。
+    // 拔出充电器时 mIsPowered 为 false，插入时为 true；两者都不唤醒。
     context(xposedModule: XposedModule, param: XposedModuleInterface.SystemServerStartingParam)
     fun disableScreenWakeOnPowerUnplugged() {
         try {
@@ -154,7 +154,10 @@ object Android {
                 .filter { it.name == "wakePowerGroupLocked" }
                 .forEach {
                     xposedModule.hook(it).intercept { chain ->
-                        if (chain.args.getOrNull(3) == "android.server.power:PLUGGED:false") {
+                        val reason = chain.args.getOrNull(3)
+                        if (reason == "android.server.power:PLUGGED:false" ||
+                            reason == "android.server.power:PLUGGED:true"
+                        ) {
                             null
                         } else {
                             chain.proceed()

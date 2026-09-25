@@ -62,7 +62,7 @@
     <string name="allowAllRotation_summary">在手机上启用 180° 旋转（通常仅平板可用）</string>
     <string name="liftFcmNetworkLimit_title">解除 FCM 网络限制</string>
     <string name="liftFcmNetworkLimit_summary">解除国行（包含港版）固件对 GMS/FCM 推送的网络限制</string>
-    <string name="disableScreenWakeOnPowerUnplugged_title">拔出充电器时不亮屏</string>
+    <string name="disableScreenWakeOnPowerUnplugged_title">插拔充电器时不亮屏</string>
     <string name="disableMARsAdjustRestrictionMatch_title">禁用 MARS 限制匹配</string>
     <string name="disableMARsAdjustRestrictionMatch_summary">中和拦截后台活动的 MARS (Modernized App Resource Saver) 限制检查</string>
     <string name="whitelistGmsFromMARsAdjustRestrictionMatch_title">将 GMS 移出 MARS 限制名单</string>

@@ -62,7 +62,7 @@
     <string name="allowAllRotation_summary">Ativa a rotação de 180° em telefones (normalmente disponível apenas em tablets)</string>
     <string name="liftFcmNetworkLimit_title">Remover limite de rede FCM</string>
     <string name="liftFcmNetworkLimit_summary">Remove a restrição de firmware da China (incluindo Hong Kong) que limita o acesso à rede do GMS/FCM push</string>
-    <string name="disableScreenWakeOnPowerUnplugged_title">Manter tela desligada ao desconectar carregador</string>
+    <string name="disableScreenWakeOnPowerUnplugged_title">Manter tela desligada ao conectar/desconectar</string>
     <string name="disableMARsAdjustRestrictionMatch_title">Desativar correspondência de restrição MARS</string>
     <string name="disableMARsAdjustRestrictionMatch_summary">Neutraliza a verificação de restrição do MARS (Modernized App Resource Saver) que bloqueia atividades em segundo plano</string>
     <string name="whitelistGmsFromMARsAdjustRestrictionMatch_title">Lista branca GMS no MARS</string>

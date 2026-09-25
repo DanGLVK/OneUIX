@@ -526,6 +526,13 @@ object StatusBar {
                                         try {
                                             val v = c2.thisObject as? TextView ?: return@intercept r2
                                             if (v.javaClass.classLoader != pluginLoader) return@intercept r2
+                                            val t2 = v.text?.toString().orEmpty()
+                                            if (t2.contains("slow", true) || t2.contains("lent", true) ||
+                                                t2.contains("lenta", true) || t2.contains("lento", true) ||
+                                                t2.contains("慢") || t2.contains("緩")
+                                            ) {
+                                                xlog("slow text on AOD view ${v.javaClass.name}: '${t2.take(80)}'")
+                                            }
                                             appendCurrent(v)
                                         } catch (t: Throwable) {
                                             xlog(t)
@@ -542,6 +549,8 @@ object StatusBar {
                     }
             }
 
+            // AOD battery text lives in plugin-loaded views: catch any
+            // % text set on them regardless of view class or caller.
             // Samsung sets indication text via switchIndication, not setText.
             runCatching {
                 val indicationClass = param.classLoader.loadClass(
