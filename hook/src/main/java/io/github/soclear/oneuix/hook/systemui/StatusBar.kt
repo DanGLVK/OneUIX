@@ -346,34 +346,11 @@ object StatusBar {
         }
     }
 
-    // Instantaneous readings lie on Samsung charging ICs, so average the
-    // charge-counter deltas over time (framework APIs only, no sysfs).
-    private val chargeSamples = ArrayDeque<Pair<Long, Long>>()
+    // Instantaneous readings lie on Samsung charging ICs and counter
+    // deltas quantize badly, so use the averaged API reading directly.
+    private var lastCurrentLogBase: String? = null
 
     private fun readChargingUa(bm: BatteryManager): Long? {
-        val counter = runCatching {
-            bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER)
-        }.getOrNull()?.takeIf { it != Long.MIN_VALUE }
-        if (counter != null) {
-            val now = android.os.SystemClock.elapsedRealtime()
-            synchronized(chargeSamples) {
-                if (chargeSamples.isNotEmpty() && now <= chargeSamples.last().first) {
-                    chargeSamples.clear()
-                }
-                chargeSamples.addLast(now to counter)
-                while (chargeSamples.size > 2 && now - chargeSamples.first().first > 30_000) {
-                    chargeSamples.removeFirst()
-                }
-                val first = chargeSamples.first()
-                val dt = now - first.first
-                if (dt >= 3000) {
-                    val duAh = counter - first.second
-                    if (duAh > 0) {
-                        return duAh * 3600_000L / dt
-                    }
-                }
-            }
-        }
         return runCatching { bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_AVERAGE).toLong() }
             .getOrNull()?.takeIf { it != Long.MIN_VALUE && kotlin.math.abs(it) in 10_000..20_000_000 }
     }
@@ -390,48 +367,41 @@ object StatusBar {
         if (param.packageName != Package.SYSTEMUI) return
         try {
             fun appendCurrent(view: TextView, retriesLeft: Int = 8) {
-                fun retryLater() {
-                    if (retriesLeft <= 0) return
+                fun reschedule(retries: Int) {
+                    if (retries <= 0) return
                     view.postDelayed({
                         try {
-                            appendCurrent(view, retriesLeft - 1)
+                            appendCurrent(view, retries - 1)
                         } catch (t: Throwable) {
                             xlog(t)
                         }
                     }, 4000)
                 }
                 try {
-                    val text = view.text?.toString() ?: return
-                    if (!text.contains("%") || text.trimEnd().endsWith("mAh")) return
+                    if (!view.isAttachedToWindow) return
                     val bm = view.context.getSystemService(BatteryManager::class.java) ?: return
                     if (!bm.isCharging) return
-                    val ua = readChargingUa(bm)
-                    if (ua == null) {
-                        retryLater()
+                    val cur = view.text?.toString() ?: return
+                    // Strip our own stale suffix so system text updates are picked up.
+                    val stripped = cur.replace(Regex("\\n\\d+ mAh$"), "")
+                    if (!stripped.contains("%")) {
+                        reschedule(retriesLeft - 1)
                         return
                     }
-                    val base = text
-                    fun refresh(): Boolean {
-                        if (!view.isAttachedToWindow) return false
-                        val cur = view.text?.toString() ?: return false
-                        if (!cur.startsWith(base)) return false
-                        val now = view.context.getSystemService(BatteryManager::class.java)
-                            ?.takeIf { it.isCharging }
-                            ?.let(::readChargingUa) ?: return false
-                        view.text = "$base\n${kotlin.math.abs(now) / 1000} mAh"
-                        return true
+                    val ua = readChargingUa(bm)
+                    if (ua == null) {
+                        reschedule(retriesLeft - 1)
+                        return
                     }
-                    xlog("charging current: ${kotlin.math.abs(ua) / 1000} mAh on '${text.take(40)}'")
-                    view.text = "$base\n${kotlin.math.abs(ua) / 1000} mAh"
-                    view.postDelayed(object : Runnable {
-                        override fun run() {
-                            try {
-                                if (refresh()) view.postDelayed(this, 4000)
-                            } catch (t: Throwable) {
-                                xlog(t)
-                            }
+                    val want = "$stripped\n${kotlin.math.abs(ua) / 1000} mAh"
+                    if (cur != want) {
+                        if (lastCurrentLogBase != stripped) {
+                            lastCurrentLogBase = stripped
+                            xlog("charging current: ${kotlin.math.abs(ua) / 1000} mAh on '${stripped.take(40)}'")
                         }
-                    }, 4000)
+                        view.text = want
+                    }
+                    reschedule(8)
                 } catch (t: Throwable) {
                     xlog(t)
                 }
@@ -443,27 +413,59 @@ object StatusBar {
                 )
             }.getOrNull() ?: return
 
-            runCatching {
-                val ruleClass = param.classLoader.loadClass(
-                    "com.samsung.android.sdk.clockface.rule.ViewTextBatteryRule"
-                )
-                val onApply = ruleClass.getDeclaredMethod(
-                    "onApply", android.widget.TextView::class.java
-                )
-                xposedModule.hook(onApply).intercept { chain ->
-                    val result = chain.proceed()
-                    try {
-                        if (result == true) {
-                            (chain.args[0] as? TextView)?.let(::appendCurrent)
+            var clockRulePluginHooked = false
+
+            fun hookClockRule(loader: ClassLoader, tag: String) {
+                runCatching {
+                    val ruleClass = loader.loadClass(
+                        "com.samsung.android.sdk.clockface.rule.ViewTextBatteryRule"
+                    )
+                    val onApply = ruleClass.getDeclaredMethod(
+                        "onApply", android.widget.TextView::class.java
+                    )
+                    xposedModule.hook(onApply).intercept { chain ->
+                        val result = chain.proceed()
+                        try {
+                            if (result == true) {
+                                (chain.args[0] as? TextView)?.let(::appendCurrent)
+                            }
+                        } catch (t: Throwable) {
+                            xlog(t)
                         }
-                    } catch (t: Throwable) {
-                        xlog(t)
+                        result
                     }
-                    result
+                    xlog("charging current: clock rule hooked ($tag)")
+                }.onFailure {
+                    xlog("charging current: clock rule MISSING ($tag): $it")
                 }
-                xlog("charging current: clock rule hooked")
-            }.onFailure {
-                xlog("charging current: clock rule MISSING: $it")
+            }
+
+            hookClockRule(param.classLoader, "systemui")
+
+            // The clockpack/AOD renderers arrive with the facewidget plugin,
+            // long after process start. Hook the rule then too.
+            runCatching {
+                val wrapperClass = param.classLoader.loadClass(
+                    "com.android.systemui.facewidget.plugin.FaceWidgetContainerWrapper"
+                )
+                wrapperClass.declaredMethods
+                    .filter { it.name == "initPlugin" && it.parameterCount == 3 }
+                    .forEach { method ->
+                        xposedModule.hook(method).intercept { chain ->
+                            val result = chain.proceed()
+                            try {
+                                if (!clockRulePluginHooked) {
+                                    clockRulePluginHooked = true
+                                    (chain.args.getOrNull(0)?.javaClass?.classLoader)?.let {
+                                        hookClockRule(it, "plugin")
+                                    }
+                                }
+                            } catch (t: Throwable) {
+                                xlog(t)
+                            }
+                            result
+                        }
+                    }
             }
 
             // Samsung sets indication text via switchIndication, not setText.
