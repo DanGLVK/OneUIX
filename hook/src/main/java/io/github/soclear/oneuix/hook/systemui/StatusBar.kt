@@ -347,17 +347,11 @@ object StatusBar {
     }
 
     // CURRENT_NOW alone often reports 0/stale values on Samsung charging
-    // ICs, so fall back through average + sysfs and sanity-check the result.
+    // ICs, so fall back to CURRENT_AVERAGE and sanity-check the result.
     private fun readChargingUa(bm: BatteryManager): Long? {
         val candidates = listOf(
             runCatching { bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW) }.getOrNull(),
             runCatching { bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_AVERAGE) }.getOrNull(),
-            runCatching {
-                java.io.File("/sys/class/power_supply/battery/current_now").readText().trim().toLong()
-            }.getOrNull(),
-            runCatching {
-                java.io.File("/sys/class/power_supply/battery/current_avg").readText().trim().toLong()
-            }.getOrNull(),
         )
         return candidates.firstOrNull { it != null && it != Long.MIN_VALUE && kotlin.math.abs(it) in 10_000..20_000_000 }
     }
