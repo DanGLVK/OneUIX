@@ -631,7 +631,14 @@ object StatusBar {
                         val pm = v.context.getSystemService(PowerManager::class.java)
                             ?: return@intercept result
                         if (pm.isInteractive) return@intercept result
-                        appendCurrent(v)
+                        // Put the value under the estimated time view when there
+                        // is one; the % view itself only as fallback.
+                        val timeView = findAodTimeView(v)
+                        if (timeView != null) {
+                            appendCurrent(timeView, 30, true)
+                        } else {
+                            appendCurrent(v)
+                        }
                     } catch (t: Throwable) {
                         xlog(t)
                     }
