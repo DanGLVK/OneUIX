@@ -864,6 +864,16 @@ fun DetailPaneSystemUI(
                     )
                 })
 
+                items.add(stringResource(id = R.string.showFullNotificationsOnLockscreen_title) to {
+                    SwitchItem(
+                        icon = ImageVector.vectorResource(id = R.drawable.notifications),
+                        title = stringResource(id = R.string.showFullNotificationsOnLockscreen_title),
+                        summary = stringResource(id = R.string.showFullNotificationsOnLockscreen_summary),
+                        checked = uiState.notification.showFullNotificationsOnLockscreen,
+                        onCheckedChange = { onEvent(SystemUIEvent.Notification.ShowFullNotificationsOnLockscreen(it)) }
+                    )
+                })
+
                 items.add(stringResource(id = R.string.disableNotificationGrouping_title) to {
                     SwitchItem(
                         icon = ImageVector.vectorResource(id = R.drawable.notifications),
@@ -1269,6 +1279,7 @@ sealed interface SystemUIEvent {
         @JvmInline value class HideOngoingActivityMediaPackages(val value: String) : Notification
         @JvmInline value class DisableNotificationGrouping(val value: Boolean) : Notification
         @JvmInline value class AutoExpandNotifications(val value: Boolean) : Notification
+        @JvmInline value class ShowFullNotificationsOnLockscreen(val value: Boolean) : Notification
     }
 
     sealed interface Other : SystemUIEvent {
@@ -1359,6 +1370,7 @@ fun SettingViewModel.onSystemUIEvent(event: SystemUIEvent) {
             is SystemUIEvent.Notification -> preference.copy(systemUI = systemUI.copy(notification = when (event) {
                 is SystemUIEvent.Notification.DisableNotificationGrouping -> systemUI.notification.copy(disableNotificationGrouping = event.value)
                 is SystemUIEvent.Notification.AutoExpandNotifications -> systemUI.notification.copy(autoExpandNotifications = event.value)
+                is SystemUIEvent.Notification.ShowFullNotificationsOnLockscreen -> systemUI.notification.copy(showFullNotificationsOnLockscreen = event.value)
                 is SystemUIEvent.Notification.HideOngoingActivityMedia -> systemUI.notification.copy(hideOngoingActivityMedia = event.value)
                 is SystemUIEvent.Notification.HideOngoingActivityMediaPackages -> systemUI.notification.copy(hideOngoingActivityMediaPackages = event.value)
             }))

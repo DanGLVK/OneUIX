@@ -229,6 +229,10 @@ class Main : XposedModule() {
                     Notification.autoExpandNotifications()
                 }
 
+                if (preference.systemUI.notification.showFullNotificationsOnLockscreen) {
+                    Notification.showFullNotificationsOnLockscreen()
+                }
+
                 run {
                     val leftPaddingDp =
                         if (preference.systemUI.statusBar.modifyStatusBarLeftPadding) {

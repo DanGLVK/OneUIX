@@ -122,7 +122,8 @@ data class Preference(
             val hideOngoingActivityMedia: Boolean = false,
             val hideOngoingActivityMediaPackages: String = "",
             val disableNotificationGrouping: Boolean = false,
-            val autoExpandNotifications: Boolean = false
+            val autoExpandNotifications: Boolean = false,
+            val showFullNotificationsOnLockscreen: Boolean = true
         )
 
         @Serializable
