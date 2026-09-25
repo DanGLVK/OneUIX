@@ -566,6 +566,35 @@ object StatusBar {
         }
     }
 
+    // Kills every slow-charging classification at the source: with the
+    // slowly-threshold forced to zero, no wattage qualifies as slow, so the
+    // lockscreen text, toasts, dialogs and icons never trigger — including
+    // plugin-rendered AOD paths that read the same resource.
+    context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
+    fun suppressSlowChargingText() {
+        if (param.packageName != Package.SYSTEMUI) return
+        afterAttach {
+            try {
+                val id = resources.getIdentifier(
+                    "config_chargingSlowlyThreshold", "integer", Package.SYSTEMUI
+                )
+                if (id == 0) {
+                    xlog("slow charging: threshold id not found")
+                    return@afterAttach
+                }
+                val method = android.content.res.Resources::class.java.getDeclaredMethod(
+                    "getInteger", Int::class.javaPrimitiveType
+                )
+                xposedModule.hook(method).intercept { chain ->
+                    if (chain.args[0] == id) 0 else chain.proceed()
+                }
+                xlog("slow charging warnings suppressed")
+            } catch (t: Throwable) {
+                xlog(t)
+            }
+        }
+    }
+
     context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
     fun doubleTapStatusBarToSleep() = afterAttach {
         var lastTapTime = 0L

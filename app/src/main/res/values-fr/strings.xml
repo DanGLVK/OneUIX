@@ -89,6 +89,8 @@
     <string name="chargingCurrentOffset_title">Calibrage du courant</string>
     <string name="chargingCurrentOffset_summary">Décalage ajouté au courant affiché</string>
     <string name="reset">Réinitialiser</string>
+    <string name="suppressSlowCharging_title">Masquer les alertes de charge lente</string>
+    <string name="suppressSlowCharging_summary">Ne jamais afficher textes, toasts ou icônes de charge lente</string>
     <string name="showChargingCurrent_title">Afficher le courant de charge</string>
     <string name="showChargingCurrent_summary">Affiche les mA en direct sous le pourcentage de charge</string>
     <string name="showBluetoothConnectedIcon_title">Afficher l\'icône Bluetooth connecté dans la barre d\'état</string>

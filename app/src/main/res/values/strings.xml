@@ -89,6 +89,8 @@
     <string name="chargingCurrentOffset_title">Charging current calibration</string>
     <string name="chargingCurrentOffset_summary">Offset added to the displayed current</string>
     <string name="reset">Reset</string>
+    <string name="suppressSlowCharging_title">Suppress slow charging warnings</string>
+    <string name="suppressSlowCharging_summary">Never show slow-charging text, toasts or icons</string>
     <string name="showChargingCurrent_title">Show charging current</string>
     <string name="showChargingCurrent_summary">Display live mA draw underneath the lockscreen charging percentage</string>
     <string name="showBluetoothConnectedIcon_title">Show Bluetooth connected icon in status bar</string>

@@ -326,6 +326,10 @@ class Main : XposedModule() {
                     StatusBar.showChargingCurrent(preference.systemUI.statusBar.chargingCurrentOffsetMa)
                 }
 
+                if (preference.systemUI.statusBar.suppressSlowCharging) {
+                    StatusBar.suppressSlowChargingText()
+                }
+
                 if (preference.systemUI.statusBar.hideLockscreenStatusBar) {
                     StatusBar.hideLockscreenStatusBar()
                 }

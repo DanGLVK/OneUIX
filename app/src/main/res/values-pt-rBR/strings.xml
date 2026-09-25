@@ -89,6 +89,8 @@
     <string name="chargingCurrentOffset_title">Calibração da corrente</string>
     <string name="chargingCurrentOffset_summary">Deslocamento somado à corrente exibida</string>
     <string name="reset">Redefinir</string>
+    <string name="suppressSlowCharging_title">Ocultar avisos de carga lenta</string>
+    <string name="suppressSlowCharging_summary">Nunca mostrar textos, toasts ou ícones de carga lenta</string>
     <string name="showChargingCurrent_title">Mostrar corrente de carga</string>
     <string name="showChargingCurrent_summary">Exibe os mA ao vivo abaixo da porcentagem na tela de bloqueio</string>
     <string name="showBluetoothConnectedIcon_title">Ícone de Bluetooth conectado na barra de status</string>

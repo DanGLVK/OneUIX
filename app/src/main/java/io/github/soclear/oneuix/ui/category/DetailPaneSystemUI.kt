@@ -506,6 +506,16 @@ fun DetailPaneSystemUI(
                     }
                 })
 
+                items.add(stringResource(id = R.string.suppressSlowCharging_title) to {
+                    SwitchItem(
+                        icon = ImageVector.vectorResource(id = R.drawable.battery),
+                        title = stringResource(id = R.string.suppressSlowCharging_title),
+                        summary = stringResource(id = R.string.suppressSlowCharging_summary),
+                        checked = uiState.statusBar.suppressSlowCharging,
+                        onCheckedChange = { onEvent(SystemUIEvent.StatusBar.SuppressSlowCharging(it)) }
+                    )
+                })
+
                 items.add(stringResource(id = R.string.showSeparateUpDownNetworkSpeeds_title) to {
                     SwitchItem(
                         icon = ImageVector.vectorResource(id = R.drawable.net_speed),
@@ -1273,6 +1283,7 @@ sealed interface SystemUIEvent {
         @JvmInline value class SetStatusBarClockTextScale(val value: Boolean) : StatusBar
         @JvmInline value class ShowBluetoothConnectedIcon(val value: Boolean) : StatusBar
         @JvmInline value class ShowChargingCurrent(val value: Boolean) : StatusBar
+        @JvmInline value class SuppressSlowCharging(val value: Boolean) : StatusBar
         @JvmInline value class ChargingCurrentOffset(val value: Int) : StatusBar
         @JvmInline value class ShowSeparateUpDownNetworkSpeeds(val value: Boolean) : StatusBar
         @JvmInline value class NetworkSpeedThreshold(val value: Int) : StatusBar
@@ -1372,6 +1383,7 @@ fun SettingViewModel.onSystemUIEvent(event: SystemUIEvent) {
                 is SystemUIEvent.StatusBar.SetStatusBarClockTextScale -> systemUI.statusBar.copy(setStatusBarClockTextScale = event.value)
                 is SystemUIEvent.StatusBar.ShowBluetoothConnectedIcon -> systemUI.statusBar.copy(showBluetoothConnectedIcon = event.value)
                 is SystemUIEvent.StatusBar.ShowChargingCurrent -> systemUI.statusBar.copy(showChargingCurrent = event.value)
+                is SystemUIEvent.StatusBar.SuppressSlowCharging -> systemUI.statusBar.copy(suppressSlowCharging = event.value)
                 is SystemUIEvent.StatusBar.ChargingCurrentOffset -> systemUI.statusBar.copy(chargingCurrentOffsetMa = event.value)
                 is SystemUIEvent.StatusBar.ShowSeparateUpDownNetworkSpeeds -> systemUI.statusBar.copy(showSeparateUpDownNetworkSpeeds = event.value)
                 is SystemUIEvent.StatusBar.NetworkSpeedThreshold -> systemUI.statusBar.copy(networkSpeedThresholdKb = event.value)
