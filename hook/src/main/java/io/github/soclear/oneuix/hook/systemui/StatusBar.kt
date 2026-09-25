@@ -498,7 +498,12 @@ object StatusBar {
                         val result = chain.proceed()
                         try {
                             if (result == true) {
-                                (chain.args[0] as? TextView)?.let(::appendCurrent)
+                                val tv = chain.args[0] as? TextView
+                                val off = tv?.context?.getSystemService(PowerManager::class.java)
+                                    ?.let { !it.isInteractive } ?: false
+                                if (!off) {
+                                    tv?.let(::appendCurrent)
+                                }
                             }
                         } catch (t: Throwable) {
                             xlog(t)
@@ -551,6 +556,11 @@ object StatusBar {
                                                             }
                                                     }.getOrNull() ?: return@intercept r2
                                                     val timeView = findAodTimeView(batteryView)
+                                                    batteryView.text?.toString()?.let { bt ->
+                                                        if (CURRENT_SUFFIX.containsMatchIn(bt)) {
+                                                            batteryView.text = bt.replace(CURRENT_SUFFIX, "")
+                                                        }
+                                                    }
                                                     if (timeView != null) {
                                                         appendCurrent(timeView, 30, true)
                                                     } else {
@@ -632,8 +642,14 @@ object StatusBar {
                             ?: return@intercept result
                         if (pm.isInteractive) return@intercept result
                         // Put the value under the estimated time view when there
-                        // is one; the % view itself only as fallback.
+                        // is one; the % view itself only as fallback. Strip any
+                        // stale value on the battery view first.
                         val timeView = findAodTimeView(v)
+                        v.text?.toString()?.let { bt ->
+                            if (CURRENT_SUFFIX.containsMatchIn(bt)) {
+                                v.text = bt.replace(CURRENT_SUFFIX, "")
+                            }
+                        }
                         if (timeView != null) {
                             appendCurrent(timeView, 30, true)
                         } else {
