@@ -407,7 +407,7 @@ object StatusBar {
         if (param.packageName != Package.SYSTEMUI) return
         try {
             fun appendCurrent(view: TextView, retriesLeft: Int = 8) {
-                fun reschedule(retries: Int) {
+                fun reschedule(retries: Int, delayMs: Long = 4000) {
                     if (retries <= 0) return
                     view.postDelayed({
                         try {
@@ -415,13 +415,13 @@ object StatusBar {
                         } catch (t: Throwable) {
                             xlog(t)
                         }
-                    }, 4000)
+                    }, delayMs)
                 }
                 try {
                     // Detach is transient on AOD (burn-in shifts, doze transitions):
                     // keep polling for reattach instead of dying here.
                     if (!view.isAttachedToWindow) {
-                        reschedule(retriesLeft - 1)
+                        reschedule(retriesLeft - 1, 1500)
                         return
                     }
                     val bm = view.context.getSystemService(BatteryManager::class.java) ?: return
@@ -430,7 +430,7 @@ object StatusBar {
                     // Strip our own stale suffix so system text updates are picked up.
                     val stripped = cur.replace(CURRENT_SUFFIX, "")
                     if (!stripped.contains("%")) {
-                        reschedule(retriesLeft - 1)
+                        reschedule(retriesLeft - 1, 1500)
                         return
                     }
                     val ua = readChargingUa(bm) { reason ->
@@ -440,7 +440,7 @@ object StatusBar {
                         }
                     }
                     if (ua == null) {
-                        reschedule(retriesLeft - 1)
+                        reschedule(retriesLeft - 1, 1500)
                         return
                     }
                     val ma = maxOf(0, (ua / 1000.0).roundToInt() + offsetMa)
