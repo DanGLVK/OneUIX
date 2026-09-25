@@ -410,12 +410,31 @@ object StatusBar {
     fun showChargingCurrent(offsetMa: Int = 0) {
         if (param.packageName != Package.SYSTEMUI) return
         try {
+            // Remaining-time view by resource id (stable across AOD updates,
+            // unlike sibling order).
+            fun findAodTimeView(anchor: View): TextView? {
+                val id = runCatching {
+                    anchor.resources.getIdentifier(
+                        "common_charging_info_remaining_time_text_view",
+                        "id",
+                        "com.samsung.android.app.aodservice"
+                    )
+                }.getOrNull()?.takeIf { it != 0 } ?: return null
+                var p = anchor.parent as? View
+                repeat(6) {
+                    val group = p as? ViewGroup ?: return null
+                    group.findViewById<TextView>(id)?.let { return it }
+                    p = group.parent as? View
+                }
+                return null
+            }
+
             fun appendCurrent(view: TextView, retriesLeft: Int = 30, force: Boolean = false) {
                 fun reschedule(retries: Int, delayMs: Long = 4000) {
                     if (retries <= 0) return
                     view.postDelayed({
                         try {
-                            appendCurrent(view, retries - 1)
+                            appendCurrent(view, retries - 1, force)
                         } catch (t: Throwable) {
                             xlog(t)
                         }
@@ -425,7 +444,7 @@ object StatusBar {
                     // Detach is transient on AOD (burn-in shifts, doze transitions):
                     // keep polling for reattach instead of dying here.
                     if (!view.isAttachedToWindow) {
-                        reschedule(retriesLeft - 1, 1500)
+                        reschedule(retriesLeft - 1, 500)
                         return
                     }
                     val bm = view.context.getSystemService(BatteryManager::class.java) ?: return
@@ -434,7 +453,7 @@ object StatusBar {
                     // Strip our own stale suffix so system text updates are picked up.
                     val stripped = cur.replace(CURRENT_SUFFIX, "")
                     if (!force && !stripped.contains("%")) {
-                        reschedule(retriesLeft - 1, 1500)
+                        reschedule(retriesLeft - 1, 500)
                         return
                     }
                     val ua = readChargingUa(bm) { reason ->
@@ -444,7 +463,7 @@ object StatusBar {
                         }
                     }
                     if (ua == null) {
-                        reschedule(retriesLeft - 1, 1500)
+                        reschedule(retriesLeft - 1, 500)
                         return
                     }
                     val ma = maxOf(0, (ua / 1000.0).roundToInt() + offsetMa)
@@ -539,16 +558,23 @@ object StatusBar {
                                             }
                                             if (t2.contains("%")) {
                                                 // Battery view: put the value under the estimated
-                                                // time sibling, like the lockscreen layout.
-                                                val parent = v.parent as? ViewGroup
-                                                val sibling = (0 until (parent?.childCount ?: 0))
-                                                    .mapNotNull { parent?.getChildAt(it) as? TextView }
-                                                    .firstOrNull { it != v }
-                                                if (sibling != null) {
-                                                    aodTimeViews.add(sibling)
-                                                    appendCurrent(sibling, 30, true)
+                                                // time view (resolved by id, like the lockscreen
+                                                // layout), falling back to siblings then itself.
+                                                val timeView = findAodTimeView(v)
+                                                if (timeView != null) {
+                                                    aodTimeViews.add(timeView)
+                                                    appendCurrent(timeView, 30, true)
                                                 } else {
-                                                    appendCurrent(v, 30)
+                                                    val parent = v.parent as? ViewGroup
+                                                    val sibling = (0 until (parent?.childCount ?: 0))
+                                                        .mapNotNull { parent?.getChildAt(it) as? TextView }
+                                                        .firstOrNull { it != v }
+                                                    if (sibling != null) {
+                                                        aodTimeViews.add(sibling)
+                                                        appendCurrent(sibling, 30, true)
+                                                    } else {
+                                                        appendCurrent(v, 30)
+                                                    }
                                                 }
                                             } else if (aodTimeViews.contains(v)) {
                                                 appendCurrent(v, 30, true)
