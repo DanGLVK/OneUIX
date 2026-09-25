@@ -369,6 +369,10 @@ object StatusBar {
     private var lastCurrentLogBase: String? = null
     private var lastRejectLog: String? = null
 
+    // AOD time views confirmed by redirection (weak: containers reinflate).
+    private val aodTimeViews =
+        java.util.Collections.synchronizedSet(java.util.WeakHashMap<View, Boolean>().keys)
+
     /**
      * Magnitude of the battery current in microamperes, or null if no plausible
      * reading is available. [onReject] receives a description of what was read and
@@ -406,7 +410,7 @@ object StatusBar {
     fun showChargingCurrent(offsetMa: Int = 0) {
         if (param.packageName != Package.SYSTEMUI) return
         try {
-            fun appendCurrent(view: TextView, retriesLeft: Int = 8) {
+            fun appendCurrent(view: TextView, retriesLeft: Int = 30, force: Boolean = false) {
                 fun reschedule(retries: Int, delayMs: Long = 4000) {
                     if (retries <= 0) return
                     view.postDelayed({
@@ -429,7 +433,7 @@ object StatusBar {
                     val cur = view.text?.toString() ?: return
                     // Strip our own stale suffix so system text updates are picked up.
                     val stripped = cur.replace(CURRENT_SUFFIX, "")
-                    if (!stripped.contains("%")) {
+                    if (!force && !stripped.contains("%")) {
                         reschedule(retriesLeft - 1, 1500)
                         return
                     }
@@ -533,7 +537,22 @@ object StatusBar {
                                             ) {
                                                 xlog("slow text on AOD view ${v.javaClass.name}: '${t2.take(80)}'")
                                             }
-                                            appendCurrent(v)
+                                            if (t2.contains("%")) {
+                                                // Battery view: put the value under the estimated
+                                                // time sibling, like the lockscreen layout.
+                                                val parent = v.parent as? ViewGroup
+                                                val sibling = (0 until (parent?.childCount ?: 0))
+                                                    .mapNotNull { parent?.getChildAt(it) as? TextView }
+                                                    .firstOrNull { it != v }
+                                                if (sibling != null) {
+                                                    aodTimeViews.add(sibling)
+                                                    appendCurrent(sibling, 30, true)
+                                                } else {
+                                                    appendCurrent(v, 30)
+                                                }
+                                            } else if (aodTimeViews.contains(v)) {
+                                                appendCurrent(v, 30, true)
+                                            }
                                         } catch (t: Throwable) {
                                             xlog(t)
                                         }
