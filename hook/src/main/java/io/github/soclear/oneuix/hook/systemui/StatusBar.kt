@@ -346,11 +346,36 @@ object StatusBar {
         }
     }
 
-    // CURRENT_NOW reports stale values on Samsung charging ICs; use the
-    // average reading and sanity-check the result.
+    // Instantaneous readings lie on Samsung charging ICs, so average the
+    // charge-counter deltas over time (framework APIs only, no sysfs).
+    private val chargeSamples = ArrayDeque<Pair<Long, Long>>()
+
     private fun readChargingUa(bm: BatteryManager): Long? {
-        val ua = runCatching { bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_AVERAGE).toLong() }.getOrNull()
-        return ua?.takeIf { it != Long.MIN_VALUE && kotlin.math.abs(it) in 10_000..20_000_000 }
+        val counter = runCatching {
+            bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER)
+        }.getOrNull()?.takeIf { it != Long.MIN_VALUE }
+        if (counter != null) {
+            val now = android.os.SystemClock.elapsedRealtime()
+            synchronized(chargeSamples) {
+                if (chargeSamples.isNotEmpty() && now <= chargeSamples.last().first) {
+                    chargeSamples.clear()
+                }
+                chargeSamples.addLast(now to counter)
+                while (chargeSamples.size > 2 && now - chargeSamples.first().first > 30_000) {
+                    chargeSamples.removeFirst()
+                }
+                val first = chargeSamples.first()
+                val dt = now - first.first
+                if (dt >= 3000) {
+                    val duAh = counter - first.second
+                    if (duAh > 0) {
+                        return duAh * 3600_000L / dt
+                    }
+                }
+            }
+        }
+        return runCatching { bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_AVERAGE).toLong() }
+            .getOrNull()?.takeIf { it != Long.MIN_VALUE && kotlin.math.abs(it) in 10_000..20_000_000 }
     }
 
     // Appends live charging current under the lockscreen charging percentage
@@ -364,13 +389,27 @@ object StatusBar {
     fun showChargingCurrent() {
         if (param.packageName != Package.SYSTEMUI) return
         try {
-            fun appendCurrent(view: TextView) {
+            fun appendCurrent(view: TextView, retriesLeft: Int = 8) {
+                fun retryLater() {
+                    if (retriesLeft <= 0) return
+                    view.postDelayed({
+                        try {
+                            appendCurrent(view, retriesLeft - 1)
+                        } catch (t: Throwable) {
+                            xlog(t)
+                        }
+                    }, 4000)
+                }
                 try {
                     val text = view.text?.toString() ?: return
                     if (!text.contains("%") || text.trimEnd().endsWith("mAh")) return
                     val bm = view.context.getSystemService(BatteryManager::class.java) ?: return
                     if (!bm.isCharging) return
-                    val ua = readChargingUa(bm) ?: return
+                    val ua = readChargingUa(bm)
+                    if (ua == null) {
+                        retryLater()
+                        return
+                    }
                     val base = text
                     fun refresh(): Boolean {
                         if (!view.isAttachedToWindow) return false
