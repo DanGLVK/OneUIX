@@ -106,6 +106,7 @@ data class Preference(
             val aodLockSupportLunar: Boolean = false,
             // Custom
             val disableLockscreenWidgetBlur: Boolean = false,
+            val removeWidgetBackgrounds: Boolean = false,
         )
 
         @Serializable

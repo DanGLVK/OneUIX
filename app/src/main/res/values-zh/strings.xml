@@ -141,6 +141,8 @@
     <!-- AOD & Lock Screen -->
     <string name="aodLockSupportLunar_title">息屏提醒显示中国农历</string>
     <string name="hideAODStatusBar_title">隐藏息屏提醒的状态栏</string>
+    <string name="removeWidgetBackgrounds_title">移除小组件背景</string>
+    <string name="removeWidgetBackgrounds_summary">让锁屏和息屏小组件悬浮显示，无卡片背景</string>
     <string name="disableLockscreenWidgetBlur_title">禁用锁屏小组件模糊</string>
     <string name="disableLockscreenWidgetBlur_summary">移除锁屏小组件的背景模糊效果，使界面更清爽</string>
 

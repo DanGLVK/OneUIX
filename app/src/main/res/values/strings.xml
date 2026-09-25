@@ -140,6 +140,8 @@
 
     <!-- AOD & Lock Screen -->
     <string name="aodLockSupportLunar_title">Show Chinese Lunar calendar on AOD/Lock screen</string>
+    <string name="removeWidgetBackgrounds_title">Remove widget backgrounds</string>
+    <string name="removeWidgetBackgrounds_summary">Let lockscreen and AOD widgets float with no card behind them</string>
     <string name="disableLockscreenWidgetBlur_title">Disable lockscreen widget blur</string>
     <string name="disableLockscreenWidgetBlur_summary">Removes the background blur effect from lockscreen widgets for a cleaner look</string>
     <string name="hideAODStatusBar_title">Hide AOD status bar</string>

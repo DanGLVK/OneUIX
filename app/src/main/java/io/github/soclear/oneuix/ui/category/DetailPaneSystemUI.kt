@@ -822,6 +822,16 @@ fun DetailPaneSystemUI(
                     )
                 })
 
+                items.add(stringResource(id = R.string.removeWidgetBackgrounds_title) to {
+                    SwitchItem(
+                        icon = ImageVector.vectorResource(id = R.drawable.mobile_screensaver),
+                        title = stringResource(id = R.string.removeWidgetBackgrounds_title),
+                        summary = stringResource(id = R.string.removeWidgetBackgrounds_summary),
+                        checked = uiState.aod.removeWidgetBackgrounds,
+                        onCheckedChange = { onEvent(SystemUIEvent.AOD.RemoveWidgetBackgrounds(it)) }
+                    )
+                })
+
                 items.add(stringResource(id = R.string.hideAODStatusBar_title) to {
                     SwitchItem(
                         icon = ImageVector.vectorResource(id = R.drawable.battery),
@@ -1253,6 +1263,7 @@ sealed interface SystemUIEvent {
     sealed interface AOD : SystemUIEvent {
         @JvmInline value class AODLockSupportLunar(val value: Boolean) : AOD
         @JvmInline value class DisableLockscreenWidgetBlur(val value: Boolean) : AOD
+        @JvmInline value class RemoveWidgetBackgrounds(val value: Boolean) : AOD
         @JvmInline value class HideAODStatusBar(val value: Boolean) : AOD
     }
 
@@ -1347,6 +1358,7 @@ fun SettingViewModel.onSystemUIEvent(event: SystemUIEvent) {
             is SystemUIEvent.AOD -> preference.copy(systemUI = systemUI.copy(aod = when (event) {
                 is SystemUIEvent.AOD.AODLockSupportLunar -> systemUI.aod.copy(aodLockSupportLunar = event.value)
                 is SystemUIEvent.AOD.DisableLockscreenWidgetBlur -> systemUI.aod.copy(disableLockscreenWidgetBlur = event.value)
+                is SystemUIEvent.AOD.RemoveWidgetBackgrounds -> systemUI.aod.copy(removeWidgetBackgrounds = event.value)
                 is SystemUIEvent.AOD.HideAODStatusBar -> systemUI.aod.copy(hideAODStatusBar = event.value)
             }))
             is SystemUIEvent.MusicWaves -> preference.copy(systemUI = systemUI.copy(musicWaves = when (event) {

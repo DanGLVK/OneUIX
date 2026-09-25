@@ -137,6 +137,8 @@
     <!-- AOD & Lock Screen -->
     <string name="aodLockSupportLunar_title">Calendário lunar chinês no AOD/Tela de bloqueio</string>
     <string name="hideAODStatusBar_title">Ocultar barra de status no AOD</string>
+    <string name="removeWidgetBackgrounds_title">Remover fundos dos widgets</string>
+    <string name="removeWidgetBackgrounds_summary">Deixar widgets flutuando sem cartão atrás</string>
     <string name="disableLockscreenWidgetBlur_title">Desativar desfoque nos widgets da tela de bloqueio</string>
     <string name="disableLockscreenWidgetBlur_summary">Remove o efeito de desfoque de fundo dos widgets na tela de bloqueio para um visual mais limpo</string>
 

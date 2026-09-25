@@ -141,6 +141,8 @@
     <!-- AOD & Lock Screen -->
     <string name="aodLockSupportLunar_title">Afficher le calendrier lunaire chinois sur l\'AOD</string>
     <string name="hideAODStatusBar_title">Masquer la barre d\'état sur l\'AOD</string>
+    <string name="removeWidgetBackgrounds_title">Supprimer les fonds des widgets</string>
+    <string name="removeWidgetBackgrounds_summary">Laisser les widgets flotter sans carte derrière eux</string>
     <string name="disableLockscreenWidgetBlur_title">Désactiver le flou des widgets de l\'écran de verrouillage</string>
     <string name="disableLockscreenWidgetBlur_summary">Supprime l\'effet de flou d\'arrière-plan des widgets sur l\'écran de verrouillage pour un aspect plus épuré</string>
 

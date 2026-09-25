@@ -411,6 +411,10 @@ class Main : XposedModule() {
                     Other.disableLockscreenWidgetBlur()
                 }
 
+                if (preference.systemUI.aod.removeWidgetBackgrounds) {
+                    Other.removeWidgetBackgrounds()
+                }
+
                 if (preference.systemUI.aod.aodLockSupportLunar) {
                     AOD.aodLockSupportLunar()
                 }

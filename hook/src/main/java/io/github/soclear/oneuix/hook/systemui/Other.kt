@@ -5,6 +5,7 @@ import android.database.ContentObserver
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Rect
+import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -12,6 +13,7 @@ import android.os.Handler
 import android.os.Looper
 import android.view.Display
 import android.view.View
+import android.view.ViewGroup
 import io.github.libxposed.api.XposedModule
 import io.github.libxposed.api.XposedModuleInterface
 import io.github.soclear.oneuix.common.Package
@@ -286,6 +288,74 @@ object Other {
     private fun isCallerLockscreenRelated(): Boolean {
         return Thread.currentThread().stackTrace.any {
             it.className.contains("facewidget") || it.className.contains("keyguard")
+        }
+    }
+
+    private val widgetContainers =
+        java.util.Collections.synchronizedMap(java.util.WeakHashMap<View, Boolean>())
+
+    private fun clearWidgetBackgrounds(root: View) {
+        try {
+            root.background = null
+            (root as? ViewGroup)?.let { group ->
+                for (i in 0 until group.childCount) {
+                    group.getChildAt(i)?.let { clearWidgetBackgrounds(it) }
+                }
+            }
+        } catch (_: Throwable) { }
+    }
+
+    private fun isInWidgetContainer(view: View?): Boolean {
+        var v: View? = view
+        var depth = 0
+        while (v != null && depth < 16) {
+            if (widgetContainers.containsKey(v)) return true
+            v = v.parent as? View
+            depth++
+        }
+        return false
+    }
+
+    // The plugin draws card backgrounds behind lockscreen/AOD widgets. Track
+    // its container and drop every background set inside it (present and
+    // future) so widgets float with no card behind them.
+    context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
+    fun removeWidgetBackgrounds() {
+        if (param.packageName != Package.SYSTEMUI) return
+        try {
+            val wrapperClass = param.classLoader.loadClass(
+                "com.android.systemui.facewidget.plugin.FaceWidgetContainerWrapper"
+            )
+            wrapperClass.declaredMethods
+                .filter { it.name == "initPlugin" && it.parameterCount == 3 }
+                .forEach { method ->
+                    xposedModule.hook(method).intercept { chain ->
+                        val result = chain.proceed()
+                        try {
+                            (chain.args.getOrNull(1) as? View)?.let { container ->
+                                widgetContainers[container] = true
+                                clearWidgetBackgrounds(container)
+                            }
+                        } catch (t: Throwable) {
+                            xlog(t)
+                        }
+                        result
+                    }
+                }
+            for (m in android.view.View::class.java.declaredMethods) {
+                val p = m.parameterTypes
+                if (((m.name == "setBackgroundDrawable" || m.name == "setBackground") &&
+                            p.size == 1 && p[0] == Drawable::class.java) ||
+                    ((m.name == "setBackgroundColor" || m.name == "setBackgroundResource") &&
+                            p.size == 1 && p[0] == Int::class.javaPrimitiveType)
+                ) {
+                    xposedModule.hook(m).intercept { chain ->
+                        if (isInWidgetContainer(chain.thisObject as? View)) null else chain.proceed()
+                    }
+                }
+            }
+        } catch (t: Throwable) {
+            xlog(t)
         }
     }
 
