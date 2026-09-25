@@ -533,11 +533,44 @@ object StatusBar {
                                 }
                                 if (!aodBatteryHooked) {
                                     aodBatteryHooked = true
-                                    // AOD battery view: hook its update entry directly.
-                                    // Hardcoded obfuscated target first (verified against
-                                    // the decompiled AOD build), DexKit fallback after.
+                                    // AOD battery view: the % TextView is framework-owned
+                                    // (loader gates can never match it), so resolve the
+                                    // owning class via DexKit (owns getBatteryTextView)
+                                    // and hook its stable setBatteryLevel entry, plus
+                                    // the BatteryData updater when present.
                                     val pluginLoader = chain.args.getOrNull(0)?.javaClass?.classLoader
                                     if (pluginLoader != null) {
+                                        runCatching {
+                                            org.luckypray.dexkit.DexKitBridge.create(pluginLoader, true).use { bridge ->
+                                                val viewClass = bridge.findClass {
+                                                    excludePackages(
+                                                        listOf(
+                                                            "android",
+                                                            "androidx",
+                                                            "com",
+                                                            "kotlin",
+                                                            "kotlinx"
+                                                        )
+                                                    )
+                                                    matcher {
+                                                        methods {
+                                                            add { name = "getBatteryTextView" }
+                                                        }
+                                                    }
+                                                }.singleOrNull()?.let { pluginLoader.loadClass(it.name) }
+                                                    ?: return@use
+                                                viewClass.declaredMethods
+                                                    .filter { m ->
+                                                        (m.name == "setBatteryLevel" &&
+                                                            m.parameterCount == 1 &&
+                                                            m.parameterTypes[0] == Int::class.javaPrimitiveType) ||
+                                                            (m.parameterCount == 1 &&
+                                                                (m.parameterTypes[0].name?.contains("BatteryData") == true))
+                                                    }
+                                                    .forEach(::hookBatteryUpdate)
+                                                xlog("charging current: AOD battery updater hooked")
+                                            }
+                                        }
                                         fun hookBatteryUpdate(method: java.lang.reflect.Method) {
                                             xposedModule.hook(method).intercept { c2 ->
                                                 val r2 = c2.proceed()
@@ -559,20 +592,6 @@ object StatusBar {
                                                 }
                                                 r2
                                             }
-                                        }
-                                        val direct = runCatching {
-                                            val viewClass = pluginLoader.loadClass(
-                                                "com.samsung.android.uniform.widget.battery.a"
-                                            )
-                                            val dataClass = pluginLoader.loadClass(
-                                                "com.samsung.android.uniform.widget.battery.BatteryData"
-                                            )
-                                            hookBatteryUpdate(viewClass.getDeclaredMethod("b", dataClass))
-                                            xlog("charging current: AOD updater hooked (direct)")
-                                            true
-                                        }.getOrDefault(false)
-                                        if (!direct) {
-                                            xlog("charging current: AOD updater MISSING")
                                         }
                                 }
                                 }
