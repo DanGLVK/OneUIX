@@ -324,8 +324,10 @@ object Other {
     }
 
     // Precise path: the facewidget plugin decorates backgrounds per widget via
-    // ComplicationWidgetBackgroundDecorator (plugin classloader). Skip decoration
-    // and log each widget's component name once for future allowlisting.
+    // ComplicationWidgetBackgroundDecorator (plugin classloader). Let decoration
+    // run (it also applies accent/clock colors and container structure), then
+    // strip only the background layers so widgets float. Logs each widget's
+    // component name once for future allowlisting.
     context(xposedModule: XposedModule)
     private fun hookWidgetBackgroundDecorator(pluginImpl: Any?) {
         if (widgetDecoratorHooked) return
@@ -344,17 +346,24 @@ object Other {
                 }
                 .forEach { method ->
                     xposedModule.hook(method).intercept { chain ->
+                        val result = chain.proceed()
                         try {
                             val info = chain.args.getOrNull(1) ?: chain.args.getOrNull(2)
                             val component = info?.reflect?.call("getComponentName") as? String
                                 ?: info?.reflect?.call("getId") as? String
                                 ?: "unknown"
                             if (loggedWidgetComponents.add(component)) {
-                                xlog("facewidget background skipped for $component")
+                                xlog("facewidget background stripped for $component")
                             }
-                        } catch (_: Throwable) { }
-                        // applyBackground returns the (un)decorated view; updateBackground is Unit.
-                        if (method.name == "applyBackground") chain.args[0] else null
+                            val container =
+                                if (method.name == "applyBackground") result as? ViewGroup
+                                else chain.args.getOrNull(0) as? ViewGroup
+                            container?.background = null
+                            (container?.reflect?.get("blurView") as? View)?.background = null
+                        } catch (t: Throwable) {
+                            xlog(t)
+                        }
+                        result
                     }
                 }
         } catch (t: Throwable) {
