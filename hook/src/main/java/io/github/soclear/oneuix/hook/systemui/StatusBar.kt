@@ -369,10 +369,6 @@ object StatusBar {
     private var lastCurrentLogBase: String? = null
     private var lastRejectLog: String? = null
 
-    // AOD time views confirmed by redirection (weak: containers reinflate).
-    private val aodTimeViews =
-        java.util.Collections.synchronizedSet(java.util.WeakHashMap<View, Boolean>().keys)
-
     /**
      * Magnitude of the battery current in microamperes, or null if no plausible
      * reading is available. [onReject] receives a description of what was read and
@@ -488,7 +484,7 @@ object StatusBar {
             }.getOrNull() ?: return
 
             var clockRulePluginHooked = false
-            var aodTextHooked = false
+            var aodBatteryHooked = false
 
             fun hookClockRule(loader: ClassLoader, tag: String) {
                 runCatching {
@@ -535,56 +531,62 @@ object StatusBar {
                                         hookClockRule(it, "plugin")
                                     }
                                 }
-                                if (!aodTextHooked) {
-                                    aodTextHooked = true
-                                    // AOD battery text lives in plugin-loaded views: catch any
-                                    // % text set on them regardless of view class or caller.
+                                if (!aodBatteryHooked) {
+                                    aodBatteryHooked = true
+                                    // AOD battery view: resolve the updater precisely via
+                                    // DexKit (owns getBatteryTextView + a BatteryData
+                                    // update entry) instead of gating framework setText.
                                     val pluginLoader = chain.args.getOrNull(0)?.javaClass?.classLoader
-                                    val setText = android.widget.TextView::class.java.getDeclaredMethod(
-                                        "setText", CharSequence::class.java,
-                                        android.widget.TextView.BufferType::class.java
-                                    )
-                                    xposedModule.hook(setText).intercept { c2 ->
-                                        val r2 = c2.proceed()
-                                        try {
-                                            val v = c2.thisObject as? TextView ?: return@intercept r2
-                                            if (v.javaClass.classLoader != pluginLoader) return@intercept r2
-                                            val t2 = v.text?.toString().orEmpty()
-                                            if (t2.contains("slow", true) || t2.contains("lent", true) ||
-                                                t2.contains("lenta", true) || t2.contains("lento", true) ||
-                                                t2.contains("慢") || t2.contains("緩")
-                                            ) {
-                                                xlog("slow text on AOD view ${v.javaClass.name}: '${t2.take(80)}'")
-                                            }
-                                            if (t2.contains("%")) {
-                                                // Battery view: put the value under the estimated
-                                                // time view (resolved by id, like the lockscreen
-                                                // layout), falling back to siblings then itself.
-                                                val timeView = findAodTimeView(v)
-                                                if (timeView != null) {
-                                                    aodTimeViews.add(timeView)
-                                                    appendCurrent(timeView, 30, true)
-                                                } else {
-                                                    val parent = v.parent as? ViewGroup
-                                                    val sibling = (0 until (parent?.childCount ?: 0))
-                                                        .mapNotNull { parent?.getChildAt(it) as? TextView }
-                                                        .firstOrNull { it != v }
-                                                    if (sibling != null) {
-                                                        aodTimeViews.add(sibling)
-                                                        appendCurrent(sibling, 30, true)
-                                                    } else {
-                                                        appendCurrent(v, 30)
+                                    if (pluginLoader != null) {
+                                        runCatching {
+                                            org.luckypray.dexkit.DexKitBridge.create(pluginLoader, true).use { bridge ->
+                                                val viewClass = bridge.findClass {
+                                                    excludePackages(
+                                                        listOf(
+                                                            "android",
+                                                            "androidx",
+                                                            "com",
+                                                            "kotlin",
+                                                            "kotlinx"
+                                                        )
+                                                    )
+                                                    matcher {
+                                                        methods {
+                                                            add { name = "getBatteryTextView" }
+                                                        }
                                                     }
-                                                }
-                                            } else if (aodTimeViews.contains(v)) {
-                                                appendCurrent(v, 30, true)
+                                                }.singleOrNull()?.let { pluginLoader.loadClass(it.name) }
+                                                    ?: return@use
+                                                viewClass.declaredMethods
+                                                    .filter { m ->
+                                                        m.parameterCount == 1 &&
+                                                            (m.parameterTypes[0].name?.contains("BatteryData") == true)
+                                                    }
+                                                    .forEach { method ->
+                                                        xposedModule.hook(method).intercept { c2 ->
+                                                            val r2 = c2.proceed()
+                                                            try {
+                                                                val batteryView = viewClass.cast(chain.thisObject)
+                                                                    ?.let {
+                                                                        it.reflect.call("getBatteryTextView") as? TextView
+                                                                    } ?: return@intercept r2
+                                                                val timeView = findAodTimeView(batteryView)
+                                                                if (timeView != null) {
+                                                                    appendCurrent(timeView, 30, true)
+                                                                } else {
+                                                                    appendCurrent(batteryView, 30)
+                                                                }
+                                                            } catch (t: Throwable) {
+                                                                xlog(t)
+                                                            }
+                                                            r2
+                                                        }
+                                                    }
+                                                xlog("charging current: AOD battery updater hooked")
                                             }
-                                        } catch (t: Throwable) {
-                                            xlog(t)
                                         }
-                                        r2
                                     }
-                                    xlog("charging current: AOD text hook registered")
+                                    xlog("charging current: AOD hook registered")
                                 }
                             } catch (t: Throwable) {
                                 xlog(t)
