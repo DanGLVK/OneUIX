@@ -360,13 +360,34 @@ object StatusBar {
             fun appendCurrent(view: TextView) {
                 try {
                     val text = view.text?.toString() ?: return
-                    if (!text.contains("%") || text.trimEnd().endsWith("mA")) return
+                    if (!text.contains("%") || text.trimEnd().endsWith("mAh")) return
                     val bm = view.context.getSystemService(BatteryManager::class.java) ?: return
                     if (!bm.isCharging) return
                     val ua = bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW)
                     if (ua == Long.MIN_VALUE) return
-                    xlog("charging current: ${kotlin.math.abs(ua) / 1000} mA on '${text.take(40)}'")
-                    view.text = "$text\n${kotlin.math.abs(ua) / 1000} mA"
+                    val base = text
+                    fun refresh(): Boolean {
+                        if (!view.isAttachedToWindow) return false
+                        val cur = view.text?.toString() ?: return false
+                        if (!cur.startsWith(base)) return false
+                        val now = view.context.getSystemService(BatteryManager::class.java)
+                            ?.takeIf { it.isCharging }
+                            ?.getLongProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW)
+                            ?.takeIf { it != Long.MIN_VALUE } ?: return false
+                        view.text = "$base\n${kotlin.math.abs(now) / 1000} mAh"
+                        return true
+                    }
+                    xlog("charging current: ${kotlin.math.abs(ua) / 1000} mAh on '${text.take(40)}'")
+                    view.text = "$base\n${kotlin.math.abs(ua) / 1000} mAh"
+                    view.postDelayed(object : Runnable {
+                        override fun run() {
+                            try {
+                                if (refresh()) view.postDelayed(this, 4000)
+                            } catch (t: Throwable) {
+                                xlog(t)
+                            }
+                        }
+                    }, 4000)
                 } catch (t: Throwable) {
                     xlog(t)
                 }
@@ -377,27 +398,6 @@ object StatusBar {
                     "com.android.systemui.statusbar.phone.KeyguardIndicationTextView"
                 )
             }.getOrNull() ?: return
-            val method = android.widget.TextView::class.java.getDeclaredMethod(
-                "setText", CharSequence::class.java, android.widget.TextView.BufferType::class.java
-            )
-            xposedModule.hook(method).intercept { chain ->
-                val result = chain.proceed()
-                try {
-                    val view = chain.thisObject as? TextView ?: return@intercept result
-                    if (!viewClass.isInstance(view)) return@intercept result
-                    if (!Thread.currentThread().stackTrace.any {
-                            it.className.contains("KeyguardIndicationController") ||
-                                it.className.contains("KeyguardSecIndicationController")
-                        }
-                    ) {
-                        return@intercept result
-                    }
-                    appendCurrent(view)
-                } catch (t: Throwable) {
-                    xlog(t)
-                }
-                result
-            }
 
             runCatching {
                 val ruleClass = param.classLoader.loadClass(
@@ -417,6 +417,9 @@ object StatusBar {
                     }
                     result
                 }
+                xlog("charging current: clock rule hooked")
+            }.onFailure {
+                xlog("charging current: clock rule MISSING: $it")
             }
 
             // Samsung sets indication text via switchIndication, not setText.
