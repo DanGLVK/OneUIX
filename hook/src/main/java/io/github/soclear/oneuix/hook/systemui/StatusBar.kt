@@ -350,11 +350,28 @@ object StatusBar {
     // by extending the indication text after the indication controller sets it.
     // Note: KeyguardIndicationTextView (statusbar.phone) declares no setText of
     // its own, so TextView.setText(CharSequence, BufferType) is hooked and
-    // scoped to indication updates via the caller chain + view type.
+    // scoped to indication updates via the caller chain + view type. The clock
+    // plugin battery rule is covered too, since some styles render the
+    // percentage there instead.
     context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
     fun showChargingCurrent() {
         if (param.packageName != Package.SYSTEMUI) return
         try {
+            fun appendCurrent(view: TextView) {
+                try {
+                    val text = view.text?.toString() ?: return
+                    if (!text.contains("%") || text.trimEnd().endsWith("mA")) return
+                    val bm = view.context.getSystemService(BatteryManager::class.java) ?: return
+                    if (!bm.isCharging) return
+                    val ua = bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW)
+                    if (ua == Long.MIN_VALUE) return
+                    xlog("charging current: ${kotlin.math.abs(ua) / 1000} mA on '${text.take(40)}'")
+                    view.text = "$text\n${kotlin.math.abs(ua) / 1000} mA"
+                } catch (t: Throwable) {
+                    xlog(t)
+                }
+            }
+
             val viewClass = runCatching {
                 param.classLoader.loadClass(
                     "com.android.systemui.statusbar.phone.KeyguardIndicationTextView"
@@ -375,19 +392,33 @@ object StatusBar {
                     ) {
                         return@intercept result
                     }
-                    val text = view.text?.toString() ?: return@intercept result
-                    if (!text.contains("%") || text.trimEnd().endsWith("mA")) return@intercept result
-                    val bm = view.context.getSystemService(BatteryManager::class.java)
-                        ?: return@intercept result
-                    if (!bm.isCharging) return@intercept result
-                    val ua = bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW)
-                    if (ua == Long.MIN_VALUE) return@intercept result
-                    view.text = "$text\n${kotlin.math.abs(ua) / 1000} mA"
+                    appendCurrent(view)
                 } catch (t: Throwable) {
                     xlog(t)
                 }
                 result
             }
+
+            runCatching {
+                val ruleClass = param.classLoader.loadClass(
+                    "com.samsung.android.sdk.clockface.rule.ViewTextBatteryRule"
+                )
+                val onApply = ruleClass.getDeclaredMethod(
+                    "onApply", android.widget.TextView::class.java
+                )
+                xposedModule.hook(onApply).intercept { chain ->
+                    val result = chain.proceed()
+                    try {
+                        if (result == true) {
+                            (chain.args[0] as? TextView)?.let(::appendCurrent)
+                        }
+                    } catch (t: Throwable) {
+                        xlog(t)
+                    }
+                    result
+                }
+            }
+            xlog("charging current hooks registered")
         } catch (t: Throwable) {
             xlog(t)
         }
