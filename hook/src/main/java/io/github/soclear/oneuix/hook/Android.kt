@@ -145,23 +145,59 @@ object Android {
     // PowerManagerService.updateIsPoweredLocked 在插拔充电器时会调用 wakePowerGroupLocked 点亮屏幕，
     // 唤醒理由字符串为 "android.server.power:PLUGGED:" + mIsPowered。
     // 拔出充电器时 mIsPowered 为 false，插入时为 true；两者都不唤醒。
+    // Restores all three layers of the pre-102 implementation (the port had
+    // kept only the reason filter, which is why plug-in started waking again):
+    // reason filter + Samsung static flag + AOSP config flag.
     context(xposedModule: XposedModule, param: XposedModuleInterface.SystemServerStartingParam)
     fun disableScreenWakeOnPowerUnplugged() {
         try {
-            param.classLoader
-                .loadClass("com.android.server.power.PowerManagerService")
-                .declaredMethods
+            val pmsClass = param.classLoader.loadClass("com.android.server.power.PowerManagerService")
+            pmsClass.declaredMethods
                 .filter { it.name == "wakePowerGroupLocked" }
                 .forEach {
                     xposedModule.hook(it).intercept { chain ->
-                        val reason = chain.args.getOrNull(3)
-                        if (reason == "android.server.power:PLUGGED:false" ||
-                            reason == "android.server.power:PLUGGED:true"
+                        val details = chain.args.getOrNull(3) as? String
+                        if (details != null && details.contains("PLUGGED")) {
+                            null
+                        } else if (details == "android.server.power:POWER" &&
+                            Thread.currentThread().stackTrace.any { frame ->
+                                frame.className.contains("WirelessChargerMotionDetector")
+                            }
                         ) {
                             null
                         } else {
                             chain.proceed()
                         }
+                    }
+                }
+        } catch (t: Throwable) {
+            xlog(t)
+        }
+        try {
+            val utilClass = param.classLoader.loadClass("com.android.server.power.PowerManagerUtil")
+            utilClass.reflect["SEC_FEATURE_WAKEUP_WHEN_PLUG_CHANGED"] = false
+        } catch (t: Throwable) {
+            xlog(t)
+        }
+        try {
+            val pmsClass = param.classLoader.loadClass("com.android.server.power.PowerManagerService")
+            pmsClass.declaredMethods
+                .filter { it.name == "readConfigurationLocked" }
+                .forEach {
+                    xposedModule.hook(it).intercept { chain ->
+                        val result = chain.proceed()
+                        try {
+                            chain.thisObject.reflect["mWakeUpWhenPluggedOrUnpluggedConfig"] = false
+                        } catch (t: Throwable) {
+                            xlog(t)
+                        }
+                        result
+                    }
+                }
+        } catch (t: Throwable) {
+            xlog(t)
+        }
+    }
                     }
                 }
         } catch (t: Throwable) {
