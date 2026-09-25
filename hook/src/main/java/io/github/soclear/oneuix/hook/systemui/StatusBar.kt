@@ -616,6 +616,28 @@ object StatusBar {
                     result
                 }
             }
+            // Doze/AOD fallback: whatever view shows a % text while the screen
+            // is off and charging gets the value. Screen-on paths above stay
+            // precise; this only fires when nothing else could own the text.
+            runCatching {
+                val setText = android.widget.TextView::class.java.getDeclaredMethod(
+                    "setText", CharSequence::class.java,
+                    android.widget.TextView.BufferType::class.java
+                )
+                xposedModule.hook(setText).intercept { chain ->
+                    val result = chain.proceed()
+                    try {
+                        val v = chain.thisObject as? TextView ?: return@intercept result
+                        val pm = v.context.getSystemService(PowerManager::class.java)
+                            ?: return@intercept result
+                        if (pm.isInteractive) return@intercept result
+                        appendCurrent(v)
+                    } catch (t: Throwable) {
+                        xlog(t)
+                    }
+                    result
+                }
+            }
             xlog("charging current hooks registered")
         } catch (t: Throwable) {
             xlog(t)
