@@ -444,10 +444,21 @@ object StatusBar {
                         return
                     }
                     if (!bm.isCharging) {
+                        // A full battery reports isCharging=false while still
+                        // plugged; keep showing (trickle) instead of silence.
+                        val status = runCatching {
+                            bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_STATUS)
+                        }.getOrNull()
+                        if (status != BatteryManager.BATTERY_STATUS_FULL) {
+                            currentLoops.remove(view)
+                            return
+                        }
+                    }
+                    val cur = view.text?.toString()
+                    if (cur == null) {
                         currentLoops.remove(view)
                         return
                     }
-                    val cur = view.text?.toString() ?: return
                     // Strip our own stale suffix so system text updates are picked up.
                     val stripped = cur.replace(CURRENT_SUFFIX, "")
                     if (!force && !stripped.contains("%")) {
@@ -475,6 +486,7 @@ object StatusBar {
                     }
                     reschedule(8)
                 } catch (t: Throwable) {
+                    currentLoops.remove(view)
                     xlog(t)
                 }
             }
