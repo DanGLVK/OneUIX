@@ -369,6 +369,11 @@ object StatusBar {
     private var lastCurrentLogBase: String? = null
     private var lastRejectLog: String? = null
 
+    // At most one refresh loop per view: every append used to spawn a loop
+    // that never died, and their 4s storms froze the lockscreen.
+    private val currentLoops =
+        java.util.Collections.synchronizedMap(java.util.WeakHashMap<View, Boolean>())
+
     /**
      * Magnitude of the battery current in microamperes, or null if no plausible
      * reading is available. [onReject] receives a description of what was read and
@@ -427,8 +432,13 @@ object StatusBar {
 
             fun appendCurrent(view: TextView, retriesLeft: Int = 30, force: Boolean = false) {
                 fun reschedule(retries: Int, delayMs: Long = 4000) {
-                    if (retries <= 0) return
+                    if (retries <= 0) {
+                        currentLoops.remove(view)
+                        return
+                    }
+                    if (currentLoops.putIfAbsent(view, true) != null) return
                     view.postDelayed({
+                        currentLoops.remove(view)
                         try {
                             appendCurrent(view, retries - 1, force)
                         } catch (t: Throwable) {
@@ -440,11 +450,18 @@ object StatusBar {
                     // Detach is transient on AOD (burn-in shifts, doze transitions):
                     // keep polling for reattach instead of dying here.
                     if (!view.isAttachedToWindow) {
-                        reschedule(retriesLeft - 1, 500)
+                        reschedule(retriesLeft - 1, 1500)
                         return
                     }
-                    val bm = view.context.getSystemService(BatteryManager::class.java) ?: return
-                    if (!bm.isCharging) return
+                    val bm = view.context.getSystemService(BatteryManager::class.java)
+                    if (bm == null) {
+                        currentLoops.remove(view)
+                        return
+                    }
+                    if (!bm.isCharging) {
+                        currentLoops.remove(view)
+                        return
+                    }
                     val cur = view.text?.toString() ?: return
                     // Strip our own stale suffix so system text updates are picked up.
                     val stripped = cur.replace(CURRENT_SUFFIX, "")
