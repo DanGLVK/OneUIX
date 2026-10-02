@@ -1108,6 +1108,28 @@ object Launcher {
         } catch (t: Throwable) {
             xlog(t)
         }
+        try {
+            listOf(
+                "android.provider.Settings\$Global",
+                "android.provider.Settings\$Secure",
+                "android.provider.Settings\$System"
+            ).forEach { holder ->
+                val holderClass = param.classLoader.loadClass(holder)
+                holderClass.declaredMethods
+                    .filter { it.name == "getString" && it.parameterCount == 2 }
+                    .forEach { method ->
+                        xposedModule.hook(method).intercept { chain ->
+                            if (chain.args.getOrNull(1) == "sehome_portrait_mode_only") {
+                                "0"
+                            } else {
+                                chain.proceed()
+                            }
+                        }
+                    }
+            }
+        } catch (t: Throwable) {
+            xlog(t)
+        }
     }
 
     context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)

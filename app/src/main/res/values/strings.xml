@@ -536,5 +536,5 @@
     <string name="hook_desc_watchPairingConnectionMode">Forces the watch pairing connection mode (Wear OS China or Global).</string>
     <string name="hook_tech_watchPairingConnectionMode">Action: spoofs China edition state per the selected connection mode.</string>
     <string name="hook_desc_allowLandscapeInDiyMode">Keeps the rotate-to-landscape toggle enabled even when the DIY grid is on.</string>
-    <string name="hook_tech_allowLandscapeInDiyMode">Hooks: androidx.preference.Preference.setEnabled/setVisible (forced true for pref_support_landscape_mode).</string>
+    <string name="hook_tech_allowLandscapeInDiyMode">Hooks: Preference.setEnabled/setVisible (forced true for pref_support_landscape_mode); reports sehome_portrait_mode_only as off.</string>
 </resources>
