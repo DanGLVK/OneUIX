@@ -517,6 +517,8 @@
     <string name="hook_tech_supportAppJumpBlock_summary">Paramètres -&gt; Sécurité et confidentialité -&gt; Plus de paramètres de sécurité -&gt; Blocage des sauts d\'applis</string>
     <string name="hook_tech_supportSharedAlbumsInHide">Hooks : préférences Galerie (albums partagés masqués).</string>
     <string name="hook_tech_watchPairingConnectionMode">Action : usurpe l\'édition Chine selon le mode de connexion choisi.</string>
+    <string name="widgetTopOffset_title">Remontée des widgets</string>
+    <string name="widgetTopOffset_summary">Remonte les widgets vers le haut, sans le mode DIY</string>
     <string name="memoryUsageHeight_title">Décalage vertical de la mémoire</string>
     <string name="memoryUsageLandscapeHeight_title">Décalage vertical en mode paysage</string>
     <string name="memoryUsagePosition_bottom">Bas</string>

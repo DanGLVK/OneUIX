@@ -1029,6 +1029,45 @@ object Launcher {
         }
     }
 
+    // Lifts home-screen widgets toward the top edge without DIY mode (which
+    // would lock rotation): translation follows touch, persists across layouts,
+    // and applies in any orientation.
+    context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
+    fun liftHomeWidgets(offsetDp: Int = 0) {
+        if (param.packageName != Package.LAUNCHER || offsetDp <= 0) return
+        try {
+            val cellLayoutClass = param.classLoader.loadClass("com.honeyspace.ui.common.CellLayout")
+            val onLayout = cellLayoutClass.getDeclaredMethod(
+                "onLayout",
+                Boolean::class.javaPrimitiveType,
+                Int::class.javaPrimitiveType,
+                Int::class.javaPrimitiveType,
+                Int::class.javaPrimitiveType,
+                Int::class.javaPrimitiveType
+            )
+            xposedModule.hook(onLayout).intercept { chain ->
+                val result = chain.proceed()
+                try {
+                    val layout = chain.thisObject as? ViewGroup ?: return@intercept result
+                    val px = (offsetDp * layout.resources.displayMetrics.density).roundToInt()
+                    for (i in 0 until layout.childCount) {
+                        val child = layout.getChildAt(i)
+                        if (child is android.appwidget.AppWidgetHostView &&
+                            child.translationY != -px.toFloat()
+                        ) {
+                            child.translationY = -px.toFloat()
+                        }
+                    }
+                } catch (t: Throwable) {
+                    xlog(t)
+                }
+                result
+            }
+        } catch (t: Throwable) {
+            xlog(t)
+        }
+    }
+
     context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
     fun enableThreeRowsRecentsGrid() {
         if (param.packageName != Package.LAUNCHER) return

@@ -252,6 +252,8 @@
     <string name="useBreezyWeather_title">Breezy Weather provider</string>
     <string name="useBreezyWeather_summary">Replace Samsung Weather with Breezy Weather data for the lock screen and AOD. Requires Breezy Weather app with \'Weather Provider\' enabled.</string>
     <string name="showMemoryUsageInRecents_title">Show memory usage in Recents page</string>
+    <string name="widgetTopOffset_title">Widget top offset</string>
+    <string name="widgetTopOffset_summary">Lift home widgets toward the top edge, no DIY mode needed</string>
     <string name="memoryUsageHeight_title">Memory usage vertical offset</string>
     <string name="memoryUsageLandscapeHeight_title">Memory usage vertical offset in landscape</string>
     <string name="memoryUsagePosition_title">Memory usage position</string>
@@ -303,7 +305,13 @@
     <string name="hooks_technical_tip">Tap any feature to see exactly how it\'s implemented in the code.</string>
 
     <!-- Hook Categories -->
+    <string name="bluetooth">Bluetooth</string>
     <string name="hook_title_android_system">Android System</string>
+    <string name="hook_title_bluetooth">Bluetooth</string>
+    <string name="dismissBatteryNotificationOnDisconnect_title">Dismiss battery notification on disconnect</string>
+    <string name="dismissBatteryNotificationOnDisconnect_summary">Remove the "battery power low" notification once the Bluetooth device is disconnected</string>
+    <string name="hook_desc_dismissBatteryNotificationOnDisconnect">Keeps the "battery power low" notification from sticking around for a device that is no longer connected.</string>
+    <string name="hook_tech_dismissBatteryNotificationOnDisconnect">Hooks: com.android.bluetooth.hfp.HeadsetService.onConnectionStateChangedFromStateMachine. On a real disconnect it cancels the notification posted as notify(HeadsetService.TAG, device.hashCode()). The stock app never cancels it, because a disconnect resets the level to -1 and addBatteryNotification() returns early for unknown levels.</string>
     <string name="hook_title_system_ui">System UI</string>
     <string name="hook_title_settings_app">Settings App</string>
     <string name="hook_title_samsung_apps">Samsung Applications</string>

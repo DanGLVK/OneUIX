@@ -296,7 +296,13 @@
     <string name="hooks_technical_tip">点击任何功能即可查看其在代码中的具体实现方式。</string>
 
     <!-- Hook Categories -->
+    <string name="bluetooth">蓝牙</string>
     <string name="hook_title_android_system">系统框架</string>
+    <string name="hook_title_bluetooth">蓝牙</string>
+    <string name="dismissBatteryNotificationOnDisconnect_title">设备断开后消除低电量通知</string>
+    <string name="dismissBatteryNotificationOnDisconnect_summary">蓝牙设备断开连接后，自动消除"电量不足"通知</string>
+    <string name="hook_desc_dismissBatteryNotificationOnDisconnect">避免"电量不足"通知在设备已断开连接后仍残留在通知栏。</string>
+    <string name="hook_tech_dismissBatteryNotificationOnDisconnect">挂钩：com.android.bluetooth.hfp.HeadsetService.onConnectionStateChangedFromStateMachine。在真正断开时消除以 notify(HeadsetService.TAG, device.hashCode()) 发布的通知。原版不会消除它，因为断开会将电量重置为 -1，而 addBatteryNotification() 对未知电量会直接返回。</string>
     <string name="hook_title_system_ui">用户界面</string>
     <string name="hook_title_settings_app">系统设置</string>
     <string name="hook_title_samsung_apps">三星应用</string>
@@ -517,6 +523,8 @@
     <string name="hook_tech_supportAppJumpBlock_summary">设置 -&gt; 安全和隐私 -&gt; 更多安全设置 -&gt; 应用跳转拦截</string>
     <string name="hook_tech_supportSharedAlbumsInHide">挂钩：相册设置偏好（隐藏中的共享相册）。</string>
     <string name="hook_tech_watchPairingConnectionMode">动作：按所选连接模式伪装国行版本状态。</string>
+    <string name="widgetTopOffset_title">小组件上移</string>
+    <string name="widgetTopOffset_summary">将主屏幕小组件向上抬，无需 DIY 模式</string>
     <string name="memoryUsageHeight_title">内存占用垂直偏移</string>
     <string name="memoryUsageLandscapeHeight_title">横屏内存占用垂直偏移</string>
     <string name="memoryUsagePosition_bottom">底部</string>

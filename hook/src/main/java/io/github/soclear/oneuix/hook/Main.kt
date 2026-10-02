@@ -10,6 +10,8 @@ import io.github.soclear.oneuix.hook.systemui.Notification
 import io.github.soclear.oneuix.hook.systemui.Other
 import io.github.soclear.oneuix.hook.systemui.QS
 import io.github.soclear.oneuix.hook.systemui.StatusBar
+import io.github.soclear.oneuix.hook.systemui.SystemLeaks
+import io.github.soclear.oneuix.hook.systemui.VolumeFix
 import io.github.soclear.oneuix.hook.systemui.powermenu.PowerMenu
 import io.github.soclear.oneuix.hook.util.PreferenceProvider
 import io.github.soclear.oneuix.hook.util.addAssetPath
@@ -25,6 +27,12 @@ class Main : XposedModule() {
         val preference = PreferenceProvider.loadPreference() ?: return@with
 
         when (packageName) {
+            Package.BLUETOOTH -> {
+                if (preference.bluetooth.dismissBatteryNotificationOnDisconnect) {
+                    Bluetooth.dismissBatteryNotificationOnDisconnect()
+                }
+            }
+
             Package.BROWSER -> {
                 if (preference.other.showMorePlaybackSpeeds) {
                     Browser.showMorePlaybackSpeeds()
@@ -130,6 +138,10 @@ class Main : XposedModule() {
                 if (preference.other.removeShortcutBadge) {
                     Launcher.removeShortcutBadge()
                 }
+
+                if (preference.other.widgetTopOffsetDp > 0) {
+                    Launcher.liftHomeWidgets(preference.other.widgetTopOffsetDp)
+                }
             }
 
             Package.MDEC_SERVICE -> {
@@ -221,6 +233,12 @@ class Main : XposedModule() {
             }
 
             Package.SYSTEMUI if (processName == Package.SYSTEMUI) -> {
+                // Always-on fix: BT volume UI lag (binder storm + spring fighting
+                // finger). No toggle on purpose.
+                VolumeFix.apply()
+                // Always-on SystemUI leak fixes (separate hook, no toggle).
+                SystemLeaks.apply()
+
                 if (preference.android.setBlockableNotificationChannel) {
                     Android.setBlockableNotificationChannel()
                 }

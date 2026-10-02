@@ -6,6 +6,7 @@ import kotlinx.serialization.json.Json
 @Serializable
 data class Preference(
     val android: Android = Android(),
+    val bluetooth: Bluetooth = Bluetooth(),
     val systemUI: SystemUI = SystemUI(),
     val settings: Settings = Settings(),
     val call: Call = Call(),
@@ -28,6 +29,12 @@ data class Preference(
         val whitelistGmsFromMARsAdjustRestrictionMatch: Boolean = false,
         val grantGmsExactAlarm: Boolean = false,
         val enableMARsAlarmLogging: Boolean = false,
+    )
+
+    @Serializable
+    data class Bluetooth(
+        // Custom: dismiss the low-battery notification once the device is gone
+        val dismissBatteryNotificationOnDisconnect: Boolean = false,
     )
 
     @Serializable
@@ -181,6 +188,7 @@ data class Preference(
         val memoryUsageHeight: Int = 150,
         val memoryUsagePosition: Int = 0,
         val memoryUsageLandscapeHeight: Int = 150,
+        val widgetTopOffsetDp: Int = 0,
         val recentsGridThreeRows: Boolean = false,
         val recentsGridVerticalScroll: Boolean = false,
         val hideRecentsCloseAllButton: Boolean = false,
