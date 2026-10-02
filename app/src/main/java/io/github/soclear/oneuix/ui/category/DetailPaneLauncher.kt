@@ -158,6 +158,18 @@ fun DetailPaneLauncher(
                     thickness = 0.5.dp,
                     color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
                 )
+                SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.tile_medium),
+                    title = stringResource(id = R.string.allowLandscapeInDiyMode_title),
+                    summary = stringResource(id = R.string.allowLandscapeInDiyMode_summary),
+                    checked = uiState.allowLandscapeInDiyMode,
+                    onCheckedChange = { onEvent(LauncherEvent.AllowLandscapeInDiyMode(it)) }
+                )
+                HorizontalDivider(
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                    thickness = 0.5.dp,
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                )
                 var widgetOffset by remember { mutableFloatStateOf(uiState.widgetTopOffsetDp.toFloat()) }
                 Column(modifier = Modifier.animateContentSize()) {
                     Text(
@@ -238,6 +250,9 @@ sealed interface LauncherEvent {
     value class WidgetTopOffset(val value: Int) : LauncherEvent
 
     @JvmInline
+    value class AllowLandscapeInDiyMode(val value: Boolean) : LauncherEvent
+
+    @JvmInline
     value class RecentsGridThreeRows(val value: Boolean) : LauncherEvent
 
     @JvmInline
@@ -283,6 +298,12 @@ fun SettingViewModel.onLauncherEvent(event: LauncherEvent) {
             is LauncherEvent.WidgetTopOffset -> preference.copy(
                 other = preference.other.copy(
                     widgetTopOffsetDp = event.value
+                )
+            )
+
+            is LauncherEvent.AllowLandscapeInDiyMode -> preference.copy(
+                other = preference.other.copy(
+                    allowLandscapeInDiyMode = event.value
                 )
             )
 

@@ -1068,6 +1068,48 @@ object Launcher {
         }
     }
 
+    // DIY mode greys out the landscape toggle (pref_support_landscape_mode)
+    // from a free-grid state observer. Force it back on; stable AndroidX APIs.
+    context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
+    fun allowLandscapeInDiyMode() {
+        if (param.packageName != Package.LAUNCHER) return
+        try {
+            val prefClass = param.classLoader.loadClass("androidx.preference.Preference")
+            val setEnabled = prefClass.getDeclaredMethod(
+                "setEnabled", Boolean::class.javaPrimitiveType
+            )
+            xposedModule.hook(setEnabled).intercept { chain ->
+                val key = runCatching {
+                    chain.thisObject.reflect.call("getKey") as? String
+                }.getOrNull()
+                if (key == "pref_support_landscape_mode") {
+                    val newArgs = chain.args.toTypedArray()
+                    newArgs[0] = true
+                    chain.proceed(newArgs)
+                } else {
+                    chain.proceed()
+                }
+            }
+            val setVisible = prefClass.getDeclaredMethod(
+                "setVisible", Boolean::class.javaPrimitiveType
+            )
+            xposedModule.hook(setVisible).intercept { chain ->
+                val key = runCatching {
+                    chain.thisObject.reflect.call("getKey") as? String
+                }.getOrNull()
+                if (key == "pref_support_landscape_mode") {
+                    val newArgs = chain.args.toTypedArray()
+                    newArgs[0] = true
+                    chain.proceed(newArgs)
+                } else {
+                    chain.proceed()
+                }
+            }
+        } catch (t: Throwable) {
+            xlog(t)
+        }
+    }
+
     context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
     fun enableThreeRowsRecentsGrid() {
         if (param.packageName != Package.LAUNCHER) return

@@ -523,6 +523,8 @@
     <string name="hook_tech_supportAppJumpBlock_summary">设置 -&gt; 安全和隐私 -&gt; 更多安全设置 -&gt; 应用跳转拦截</string>
     <string name="hook_tech_supportSharedAlbumsInHide">挂钩：相册设置偏好（隐藏中的共享相册）。</string>
     <string name="hook_tech_watchPairingConnectionMode">动作：按所选连接模式伪装国行版本状态。</string>
+    <string name="allowLandscapeInDiyMode_title">DIY 模式允许横屏</string>
+    <string name="allowLandscapeInDiyMode_summary">开启 DIY 网格时保持横屏旋转可用</string>
     <string name="widgetTopOffset_title">小组件上移</string>
     <string name="widgetTopOffset_summary">将主屏幕小组件向上抬，无需 DIY 模式</string>
     <string name="memoryUsageHeight_title">内存占用垂直偏移</string>

@@ -53,6 +53,10 @@ fun DetailPaneHooks(modifier: Modifier = Modifier) {
         FeatureHookInfo(R.string.disableWritingToolkitGlobally_title, R.string.hook_desc_disableWritingToolkitGlobally, R.string.hook_tech_disableWritingToolkitGlobally),
     )
 
+    val bluetoothFeatures = listOf(
+        FeatureHookInfo(R.string.dismissBatteryNotificationOnDisconnect_title, R.string.hook_desc_dismissBatteryNotificationOnDisconnect, R.string.hook_tech_dismissBatteryNotificationOnDisconnect),
+    )
+
     val systemUiFeatures = listOf(
         FeatureHookInfo(R.string.alwaysExpandQsTileChunk_title, R.string.hook_desc_alwaysExpandQsTileChunk, R.string.hook_tech_alwaysExpandQsTileChunk),
         FeatureHookInfo(R.string.alwaysShowTimeDateOnQs_title, R.string.hook_desc_alwaysShowTimeDateOnQs, R.string.hook_tech_alwaysShowTimeDateOnQs),
@@ -153,6 +157,7 @@ fun DetailPaneHooks(modifier: Modifier = Modifier) {
         FeatureHookInfo(R.string.recentsGridThreeRows_title, R.string.hook_desc_recentsGridThreeRows, R.string.hook_tech_recentsGridThreeRows),
         FeatureHookInfo(R.string.recentsGridVerticalScroll_title, R.string.hook_desc_recentsGridVerticalScroll, R.string.hook_tech_recentsGridVerticalScroll),
         FeatureHookInfo(R.string.removeShortcutBadge_title, R.string.hook_desc_removeShortcutBadge, R.string.hook_tech_removeShortcutBadge),
+        FeatureHookInfo(R.string.allowLandscapeInDiyMode_title, R.string.hook_desc_allowLandscapeInDiyMode, R.string.hook_tech_allowLandscapeInDiyMode),
     )
 
     val galleryFeatures = listOf(
@@ -213,6 +218,7 @@ fun DetailPaneHooks(modifier: Modifier = Modifier) {
 
         val hookSections = listOf(
             stringResource(R.string.hook_title_android_system) to androidFeatures,
+            stringResource(R.string.hook_title_bluetooth) to bluetoothFeatures,
             stringResource(R.string.calendar) to calendarFeatures,
             stringResource(R.string.call_settings) to callFeatures,
             stringResource(R.string.camera_settings) to cameraFeatures,

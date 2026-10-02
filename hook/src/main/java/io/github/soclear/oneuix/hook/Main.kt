@@ -142,6 +142,10 @@ class Main : XposedModule() {
                 if (preference.other.widgetTopOffsetDp > 0) {
                     Launcher.liftHomeWidgets(preference.other.widgetTopOffsetDp)
                 }
+
+                if (preference.other.allowLandscapeInDiyMode) {
+                    Launcher.allowLandscapeInDiyMode()
+                }
             }
 
             Package.MDEC_SERVICE -> {
