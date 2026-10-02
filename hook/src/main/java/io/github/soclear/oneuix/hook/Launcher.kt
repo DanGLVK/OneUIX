@@ -1030,14 +1030,17 @@ object Launcher {
     }
 
     // Lifts home-screen widgets toward the top edge without DIY mode (which
-    // would lock rotation): translation follows touch, persists across layouts,
-    // and applies in any orientation.
+    // would lock rotation). On One UI 8 widgets are not CellLayout children:
+    // each one lives in a WidgetHostViewContainer, so that container is the
+    // thing to move. Ancestors get clipChildren=false, otherwise the lifted
+    // widget is simply clipped back to the grid bounds.
     context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
     fun liftHomeWidgets(offsetDp: Int = 0) {
         if (param.packageName != Package.LAUNCHER || offsetDp <= 0) return
         try {
-            val cellLayoutClass = param.classLoader.loadClass("com.honeyspace.ui.common.CellLayout")
-            val onLayout = cellLayoutClass.getDeclaredMethod(
+            val containerClass =
+                param.classLoader.loadClass("com.honeyspace.ui.common.widget.WidgetHostViewContainer")
+            val onLayout = containerClass.getDeclaredMethod(
                 "onLayout",
                 Boolean::class.javaPrimitiveType,
                 Int::class.javaPrimitiveType,
@@ -1045,18 +1048,25 @@ object Launcher {
                 Int::class.javaPrimitiveType,
                 Int::class.javaPrimitiveType
             )
+            val unclipped = WeakHashMap<ViewGroup, Boolean>()
             xposedModule.hook(onLayout).intercept { chain ->
                 val result = chain.proceed()
                 try {
-                    val layout = chain.thisObject as? ViewGroup ?: return@intercept result
-                    val px = (offsetDp * layout.resources.displayMetrics.density).roundToInt()
-                    for (i in 0 until layout.childCount) {
-                        val child = layout.getChildAt(i)
-                        if (child is android.appwidget.AppWidgetHostView &&
-                            child.translationY != -px.toFloat()
-                        ) {
-                            child.translationY = -px.toFloat()
+                    val container = chain.thisObject as? View ?: return@intercept result
+                    val px =
+                        (offsetDp * container.resources.displayMetrics.density).roundToInt()
+                    if (container.translationY != -px.toFloat()) {
+                        container.translationY = -px.toFloat()
+                    }
+                    var parent = container.parent as? ViewGroup
+                    var depth = 0
+                    while (parent != null && depth < 6) {
+                        val was = unclipped.getOrPut(parent) { parent.clipChildren }
+                        if (was) {
+                            parent.clipChildren = false
                         }
+                        parent = parent.parent as? ViewGroup
+                        depth++
                     }
                 } catch (t: Throwable) {
                     xlog(t)
@@ -1068,17 +1078,18 @@ object Launcher {
         }
     }
 
-    // Pulls home grid cells closer to the cutout/status area. Two mechanisms:
-    // 1) child translation inside CellLayout (proven to work, stays inside its
-    //    bounds so nothing is clipped), which leaves a gap at the grid bottom;
-    // 2) top padding/margin shaved off the whole ancestor chain so the grid
-    //    reflows upward, for the case where the gap lives higher up.
-    // Stock values are remembered per view; logs the chain once for tuning.
+    // Pulls home grid cells toward the cutout/status area by translating the
+    // icon children of CellLayout upward. Translation only: shaving padding on
+    // the ancestor chain moves the whole screen (page indicator, hotseat and
+    // all), which is not what this option is for. Widget containers are left
+    // alone so the widget top offset stays independent.
     context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
     fun reduceCellTopInset(insetDp: Int = 0) {
         if (param.packageName != Package.LAUNCHER || insetDp <= 0) return
         try {
             val cellLayoutClass = param.classLoader.loadClass("com.honeyspace.ui.common.CellLayout")
+            val widgetContainerClass =
+                param.classLoader.loadClass("com.honeyspace.ui.common.widget.WidgetHostViewContainer")
             val onLayout = cellLayoutClass.getDeclaredMethod(
                 "onLayout",
                 Boolean::class.javaPrimitiveType,
@@ -1087,9 +1098,6 @@ object Launcher {
                 Int::class.javaPrimitiveType,
                 Int::class.javaPrimitiveType
             )
-            val stockPadding = WeakHashMap<View, Int>()
-            val stockMargin = WeakHashMap<View, Int>()
-            val logged = HashSet<String>()
             xposedModule.hook(onLayout).intercept { chain ->
                 val result = chain.proceed()
                 try {
@@ -1098,32 +1106,10 @@ object Launcher {
                         (insetDp * layout.resources.displayMetrics.density).roundToInt()
                     for (i in 0 until layout.childCount) {
                         val child = layout.getChildAt(i)
+                        if (widgetContainerClass.isInstance(child)) continue
                         if (child.translationY != -px.toFloat()) {
                             child.translationY = -px.toFloat()
                         }
-                    }
-                    var view: View? = layout
-                    var depth = 0
-                    while (view != null && depth < 8) {
-                        val name = view.javaClass.name
-                        val pad = stockPadding.getOrPut(view) { view.paddingTop }
-                        val lp = view.layoutParams as? ViewGroup.MarginLayoutParams
-                        val margin = stockMargin.getOrPut(view) { lp?.topMargin ?: 0 }
-                        if (logged.add("$name@$depth")) {
-                            xlog("cellTopInset $name#$depth pad=$pad margin=$margin h=${view.height}")
-                        }
-                        val padTarget = (pad - px).coerceAtLeast(0)
-                        if (view.paddingTop != padTarget) {
-                            view.setPadding(
-                                view.paddingLeft, padTarget, view.paddingRight, view.paddingBottom
-                            )
-                        }
-                        if (lp != null && lp.topMargin != (margin - px).coerceAtLeast(0)) {
-                            lp.topMargin = (margin - px).coerceAtLeast(0)
-                            view.layoutParams = lp
-                        }
-                        view = view.parent as? View
-                        depth++
                     }
                 } catch (t: Throwable) {
                     xlog(t)

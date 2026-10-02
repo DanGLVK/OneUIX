@@ -257,7 +257,7 @@
     <string name="widgetTopOffset_title">Widget top offset</string>
     <string name="widgetTopOffset_summary">Lift home widgets toward the top edge, no DIY mode needed</string>
     <string name="cellTopInset_title">Grid top inset</string>
-    <string name="cellTopInset_summary">Pull home grid cells closer to the cutout area</string>
+    <string name="cellTopInset_summary">Pull home grid icons closer to the cutout area</string>
     <string name="memoryUsageHeight_title">Memory usage vertical offset</string>
     <string name="memoryUsageLandscapeHeight_title">Memory usage vertical offset in landscape</string>
     <string name="memoryUsagePosition_title">Memory usage position</string>
@@ -538,5 +538,5 @@
     <string name="hook_desc_watchPairingConnectionMode">Forces the watch pairing connection mode (Wear OS China or Global).</string>
     <string name="hook_tech_watchPairingConnectionMode">Action: spoofs China edition state per the selected connection mode.</string>
     <string name="hook_desc_allowLandscapeInDiyMode">Keeps the rotate-to-landscape toggle enabled even when the DIY grid is on.</string>
-    <string name="hook_tech_allowLandscapeInDiyMode">Hooks: Preference.setEnabled/setVisible (forced true for pref_support_landscape_mode); reports sehome_portrait_mode_only as off.</string>
+    <string name="hook_tech_allowLandscapeInDiyMode">Hooks: WidgetHostViewContainer.onLayout (container translationY, ancestors unclipped); CellLayout.onLayout (icon children translationY).</string>
 </resources>
