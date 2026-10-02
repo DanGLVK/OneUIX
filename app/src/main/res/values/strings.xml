@@ -256,6 +256,8 @@
     <string name="allowLandscapeInDiyMode_summary">Keep the landscape toggle enabled when the DIY grid is on</string>
     <string name="widgetTopOffset_title">Widget top offset</string>
     <string name="widgetTopOffset_summary">Lift home widgets toward the top edge, no DIY mode needed</string>
+    <string name="cellTopInset_title">Grid top inset</string>
+    <string name="cellTopInset_summary">Pull home grid cells closer to the cutout area</string>
     <string name="memoryUsageHeight_title">Memory usage vertical offset</string>
     <string name="memoryUsageLandscapeHeight_title">Memory usage vertical offset in landscape</string>
     <string name="memoryUsagePosition_title">Memory usage position</string>

@@ -199,6 +199,35 @@ fun DetailPaneLauncher(
                     thickness = 0.5.dp,
                     color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
                 )
+                var cellInset by remember { mutableFloatStateOf(uiState.cellTopInsetDp.toFloat()) }
+                Column(modifier = Modifier.animateContentSize()) {
+                    Text(
+                        text = stringResource(id = R.string.cellTopInset_title) + ": ${cellInset.roundToInt()}dp",
+                        modifier = Modifier.padding(start = 72.dp, top = 8.dp, end = 24.dp),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        text = stringResource(id = R.string.cellTopInset_summary),
+                        modifier = Modifier.padding(start = 72.dp, end = 24.dp),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                    )
+                    Slider(
+                        value = cellInset,
+                        onValueChange = { cellInset = it },
+                        modifier = Modifier.padding(start = 72.dp, end = 24.dp, bottom = 16.dp),
+                        valueRange = 0f..150f,
+                        onValueChangeFinished = {
+                            onEvent(LauncherEvent.CellTopInset(cellInset.roundToInt()))
+                        }
+                    )
+                }
+                HorizontalDivider(
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                    thickness = 0.5.dp,
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                )
                 SwitchItem(
                     icon = ImageVector.vectorResource(id = R.drawable.block),
                     title = stringResource(id = R.string.hideRecentsCloseAllButton_title),
@@ -250,6 +279,9 @@ sealed interface LauncherEvent {
     value class WidgetTopOffset(val value: Int) : LauncherEvent
 
     @JvmInline
+    value class CellTopInset(val value: Int) : LauncherEvent
+
+    @JvmInline
     value class AllowLandscapeInDiyMode(val value: Boolean) : LauncherEvent
 
     @JvmInline
@@ -298,6 +330,12 @@ fun SettingViewModel.onLauncherEvent(event: LauncherEvent) {
             is LauncherEvent.WidgetTopOffset -> preference.copy(
                 other = preference.other.copy(
                     widgetTopOffsetDp = event.value
+                )
+            )
+
+            is LauncherEvent.CellTopInset -> preference.copy(
+                other = preference.other.copy(
+                    cellTopInsetDp = event.value
                 )
             )
 

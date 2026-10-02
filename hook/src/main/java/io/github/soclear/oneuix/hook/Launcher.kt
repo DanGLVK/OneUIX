@@ -1068,6 +1068,58 @@ object Launcher {
         }
     }
 
+    // Pulls home grid cells closer to the cutout/status area: reduces the top
+    // padding the launcher reserves for window insets on the grid container
+    // and its ancestors, remembering stock values so stock layout returns
+    // when the option is off. First layout logs the padding chain for tuning.
+    context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
+    fun reduceCellTopInset(insetDp: Int = 0) {
+        if (param.packageName != Package.LAUNCHER || insetDp <= 0) return
+        try {
+            val cellLayoutClass = param.classLoader.loadClass("com.honeyspace.ui.common.CellLayout")
+            val onLayout = cellLayoutClass.getDeclaredMethod(
+                "onLayout",
+                Boolean::class.javaPrimitiveType,
+                Int::class.javaPrimitiveType,
+                Int::class.javaPrimitiveType,
+                Int::class.javaPrimitiveType,
+                Int::class.javaPrimitiveType
+            )
+            val original = WeakHashMap<View, Int>()
+            var logged = false
+            xposedModule.hook(onLayout).intercept { chain ->
+                val result = chain.proceed()
+                try {
+                    val layout = chain.thisObject as? ViewGroup ?: return@intercept result
+                    val reducePx =
+                        (insetDp * layout.resources.displayMetrics.density).roundToInt()
+                    var view: View? = layout
+                    var depth = 0
+                    while (view != null && depth < 3) {
+                        val stock = original.getOrPut(view) { view.paddingTop }
+                        if (!logged) {
+                            xlog("cellTopInset ${view.javaClass.name} paddingTop=$stock")
+                        }
+                        val target = (stock - reducePx).coerceAtLeast(0)
+                        if (view.paddingTop != target) {
+                            view.setPadding(
+                                view.paddingLeft, target, view.paddingRight, view.paddingBottom
+                            )
+                        }
+                        view = view.parent as? View
+                        depth++
+                    }
+                    logged = true
+                } catch (t: Throwable) {
+                    xlog(t)
+                }
+                result
+            }
+        } catch (t: Throwable) {
+            xlog(t)
+        }
+    }
+
     // DIY mode greys out the landscape toggle (pref_support_landscape_mode)
     // from a free-grid state observer. Force it back on; stable AndroidX APIs.
     context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)

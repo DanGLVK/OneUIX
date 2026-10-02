@@ -143,6 +143,10 @@ class Main : XposedModule() {
                     Launcher.liftHomeWidgets(preference.other.widgetTopOffsetDp)
                 }
 
+                if (preference.other.cellTopInsetDp > 0) {
+                    Launcher.reduceCellTopInset(preference.other.cellTopInsetDp)
+                }
+
                 if (preference.other.allowLandscapeInDiyMode) {
                     Launcher.allowLandscapeInDiyMode()
                 }

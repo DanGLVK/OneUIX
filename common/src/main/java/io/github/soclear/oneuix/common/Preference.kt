@@ -189,6 +189,7 @@ data class Preference(
         val memoryUsagePosition: Int = 0,
         val memoryUsageLandscapeHeight: Int = 150,
         val widgetTopOffsetDp: Int = 0,
+        val cellTopInsetDp: Int = 0,
         val allowLandscapeInDiyMode: Boolean = false,
         val recentsGridThreeRows: Boolean = false,
         val recentsGridVerticalScroll: Boolean = false,
