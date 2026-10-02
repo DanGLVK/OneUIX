@@ -1107,7 +1107,7 @@ object Launcher {
                     while (view != null && depth < 8) {
                         val name = view.javaClass.name
                         val pad = stockPadding.getOrPut(view) { view.paddingTop }
-                        val lp = view.layoutParams
+                        val lp = view.layoutParams as? ViewGroup.MarginLayoutParams
                         val margin = stockMargin.getOrPut(view) { lp?.topMargin ?: 0 }
                         if (logged.add("$name@$depth")) {
                             xlog("cellTopInset $name#$depth pad=$pad margin=$margin h=${view.height}")
