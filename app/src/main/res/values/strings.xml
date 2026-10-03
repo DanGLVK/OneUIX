@@ -539,4 +539,27 @@
     <string name="hook_tech_watchPairingConnectionMode">Action: spoofs China edition state per the selected connection mode.</string>
     <string name="hook_desc_allowLandscapeInDiyMode">Keeps the rotate-to-landscape toggle enabled even when the DIY grid is on.</string>
     <string name="hook_tech_allowLandscapeInDiyMode">Hooks: WidgetHostViewContainer.onLayout (container translationY, ancestors unclipped); CellLayout.onLayout (icon children translationY).</string>
+    <string name="weatherWidgetTextSize_title">Widget text size</string>
+    <string name="weatherWidgetTextSize_summary">Scale each text element of the Big Clock weather widget</string>
+    <string name="weatherText_clockTimeLarge">Clock time (large)</string>
+    <string name="weatherText_clockTimeMedium">Clock time (medium)</string>
+    <string name="weatherText_clockTimeWideSmall">Clock time (wide small)</string>
+    <string name="weatherText_clockDateLarge">Clock date (large)</string>
+    <string name="weatherText_clockDateMedium">Clock date (medium)</string>
+    <string name="weatherText_clockDateWideSmall">Clock date (wide small)</string>
+    <string name="weatherText_largeClockTemp">Large clock temperature</string>
+    <string name="weatherText_largeForecastDesc">Large forecast description</string>
+    <string name="weatherText_largeForecastDescEasy">Large forecast description (easy)</string>
+    <string name="weatherText_largeForecastDescTemp">Large forecast description + temperature</string>
+    <string name="weatherText_largeForecastDescTempEasy">Large forecast description + temperature (easy)</string>
+    <string name="weatherText_mediumClockTemp">Medium clock temperature</string>
+    <string name="weatherText_mediumDesc">Medium description</string>
+    <string name="weatherText_mediumDescTemp">Medium description + temperature</string>
+    <string name="weatherText_mediumHighLow">Medium high/low temperature</string>
+    <string name="weatherText_mediumForecastTemp">Medium forecast temperature</string>
+    <string name="weatherText_proactiveTemp">Proactive temperature</string>
+    <string name="weatherText_proactiveTime">Proactive time text</string>
+    <string name="weatherText_smallText">Small text</string>
+    <string name="weatherText_smallTextTemp">Small text + temperature</string>
+    <string name="weatherText_wideSmallDesc">Wide small description</string>
 </resources>

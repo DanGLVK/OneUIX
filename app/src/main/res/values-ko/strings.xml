@@ -176,4 +176,27 @@
     <string name="networkSpeedThreshold_label">임계값 (KB/s)</string>
     <string name="recentsGridThreeRows_title">최근 앱 그리드 3행 표시</string>
     <string name="recentsGridThreeRows_summary">최근 앱 그리드 스타일을 3행으로 표시</string>
+    <string name="weatherWidgetTextSize_title">위젯 텍스트 크기</string>
+    <string name="weatherWidgetTextSize_summary">Big Clock 위젯의 각 텍스트 크기 조절</string>
+    <string name="weatherText_clockTimeLarge">시간 (대)</string>
+    <string name="weatherText_clockTimeMedium">시간 (중)</string>
+    <string name="weatherText_clockTimeWideSmall">시간 (와이드스몰)</string>
+    <string name="weatherText_clockDateLarge">날짜 (대)</string>
+    <string name="weatherText_clockDateMedium">날짜 (중)</string>
+    <string name="weatherText_clockDateWideSmall">날짜 (와이드스몰)</string>
+    <string name="weatherText_largeClockTemp">대형 시계 온도</string>
+    <string name="weatherText_largeForecastDesc">대형 예보 설명</string>
+    <string name="weatherText_largeForecastDescEasy">대형 예보 설명 (간단)</string>
+    <string name="weatherText_largeForecastDescTemp">대형 예보 설명 및 온도</string>
+    <string name="weatherText_largeForecastDescTempEasy">대형 예보 설명 및 온도 (간단)</string>
+    <string name="weatherText_mediumClockTemp">중형 시계 온도</string>
+    <string name="weatherText_mediumDesc">중형 설명</string>
+    <string name="weatherText_mediumDescTemp">중형 설명 및 온도</string>
+    <string name="weatherText_mediumHighLow">중형 최고/최저 온도</string>
+    <string name="weatherText_mediumForecastTemp">중형 예보 온도</string>
+    <string name="weatherText_proactiveTemp">사전 표시 온도</string>
+    <string name="weatherText_proactiveTime">사전 표시 시간</string>
+    <string name="weatherText_smallText">작은 텍스트</string>
+    <string name="weatherText_smallTextTemp">작은 텍스트 및 온도</string>
+    <string name="weatherText_wideSmallDesc">와이드스몰 설명</string>
 </resources>

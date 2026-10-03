@@ -19,6 +19,7 @@ import io.github.soclear.oneuix.R
 import kotlinx.coroutines.launch
 import io.github.soclear.oneuix.ui.category.Category
 import io.github.soclear.oneuix.ui.category.DetailPaneAndroid
+import io.github.soclear.oneuix.ui.category.DetailPaneBluetooth
 import io.github.soclear.oneuix.ui.category.DetailPaneBrowser
 import io.github.soclear.oneuix.ui.category.DetailPaneCalendar
 import io.github.soclear.oneuix.ui.category.DetailPaneCall
@@ -42,6 +43,7 @@ import io.github.soclear.oneuix.ui.category.DetailPaneWatchManager
 import io.github.soclear.oneuix.ui.category.DetailPaneWeather
 import io.github.soclear.oneuix.ui.category.ListPaneCategory
 import io.github.soclear.oneuix.ui.category.onAndroidEvent
+import io.github.soclear.oneuix.ui.category.onBluetoothEvent
 import io.github.soclear.oneuix.ui.category.onBrowserEvent
 import io.github.soclear.oneuix.ui.category.onCalendarEvent
 import io.github.soclear.oneuix.ui.category.onCallEvent
@@ -132,6 +134,11 @@ fun SettingScreen(viewModel: SettingViewModel, modifier: Modifier = Modifier) {
                         Category.Android -> DetailPaneAndroid(
                             uiState = preference.android,
                             onEvent = viewModel::onAndroidEvent
+                        )
+
+                        Category.Bluetooth -> DetailPaneBluetooth(
+                            uiState = preference.bluetooth,
+                            onEvent = viewModel::onBluetoothEvent
                         )
 
                         Category.SystemUI -> DetailPaneSystemUI(

@@ -528,4 +528,27 @@
     <string name="memoryUsagePosition_top">Haut</string>
     <string name="recentsGridVerticalScroll_summary">Faire défiler la grille verticalement avec dépassement</string>
     <string name="recentsGridVerticalScroll_title">Défilement vertical de la grille</string>
+    <string name="weatherWidgetTextSize_title">Taille du texte du widget</string>
+    <string name="weatherWidgetTextSize_summary">Redimensionnez chaque texte du widget Big Clock</string>
+    <string name="weatherText_clockTimeLarge">Heure (grand)</string>
+    <string name="weatherText_clockTimeMedium">Heure (moyen)</string>
+    <string name="weatherText_clockTimeWideSmall">Heure (large et petit)</string>
+    <string name="weatherText_clockDateLarge">Date (grand)</string>
+    <string name="weatherText_clockDateMedium">Date (moyen)</string>
+    <string name="weatherText_clockDateWideSmall">Date (large et petit)</string>
+    <string name="weatherText_largeClockTemp">Température de l\'horloge (grande)</string>
+    <string name="weatherText_largeForecastDesc">Description prévisions (grande)</string>
+    <string name="weatherText_largeForecastDescEasy">Description prévisions (grande, facile)</string>
+    <string name="weatherText_largeForecastDescTemp">Description + température (grande)</string>
+    <string name="weatherText_largeForecastDescTempEasy">Description + température (grande, facile)</string>
+    <string name="weatherText_mediumClockTemp">Température de l\'horloge (moyenne)</string>
+    <string name="weatherText_mediumDesc">Description (moyenne)</string>
+    <string name="weatherText_mediumDescTemp">Description + température (moyenne)</string>
+    <string name="weatherText_mediumHighLow">Température haute/basse (moyenne)</string>
+    <string name="weatherText_mediumForecastTemp">Température prévisions (moyenne)</string>
+    <string name="weatherText_proactiveTemp">Température proactive</string>
+    <string name="weatherText_proactiveTime">Heure proactive</string>
+    <string name="weatherText_smallText">Petit texte</string>
+    <string name="weatherText_smallTextTemp">Petit texte + température</string>
+    <string name="weatherText_wideSmallDesc">Description (large et petit)</string>
 </resources>

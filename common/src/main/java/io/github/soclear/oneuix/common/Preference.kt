@@ -190,6 +190,7 @@ data class Preference(
         val memoryUsageLandscapeHeight: Int = 150,
         val widgetTopOffsetDp: Int = 0,
         val cellTopInsetDp: Int = 0,
+        val weatherWidgetTextScale: Map<String, Int> = emptyMap(),
         val allowLandscapeInDiyMode: Boolean = false,
         val recentsGridThreeRows: Boolean = false,
         val recentsGridVerticalScroll: Boolean = false,

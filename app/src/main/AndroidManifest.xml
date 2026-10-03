@@ -17,6 +17,7 @@
         tools:ignore="ProtectedPermissions" />
 
     <queries>
+        <package android:name="com.android.bluetooth" />
         <package android:name="com.android.settings" />
         <package android:name="com.android.systemui" />
         <package android:name="com.samsung.android.app.notes" />

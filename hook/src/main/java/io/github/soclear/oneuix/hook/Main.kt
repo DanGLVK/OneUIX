@@ -535,6 +535,8 @@ class Main : XposedModule() {
                 if (preference.other.setWeatherProviderCN) {
                     Weather.setProviderCN()
                 }
+
+                Weather.setWidgetTextScale(preference.other.weatherWidgetTextScale)
             }
 
             Package.VIDEO -> {

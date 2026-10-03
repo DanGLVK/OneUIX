@@ -5,9 +5,89 @@ import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
 import io.github.libxposed.api.XposedModuleInterface
 import io.github.soclear.oneuix.common.Package
+import io.github.soclear.oneuix.common.WeatherWidgetText
 import io.github.soclear.oneuix.hook.util.xlog
+import kotlin.math.roundToInt
 
 object Weather {
+    /**
+     * Scales every text element of the Glance Big Clock / weather widget.
+     *
+     * The widget resolves each string size through two final Kotlin methods that
+     * only branch on `this`:
+     *  - `ClockSize.TimeText` / `ClockSize.DateText` return sp for the clock;
+     *  - `WeatherTextType.min` returns the sp floor for temperature, description,
+     *    high/low, refresh time and the rest; `textSize()` and the auto-shrink
+     *    helper `getMinTextSize()` are computed from it, so they follow along.
+     *
+     * The receiver's class name is the element key, so no id table is needed.
+     */
+    context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
+    fun setWidgetTextScale(scales: Map<String, Int>) {
+        if (param.packageName != Package.WEATHER) return
+        if (!WeatherWidgetText.hasCustomScale(scales)) return
+        try {
+            val classLoader = param.classLoader
+
+            fun keyOf(receiver: Any?, prefix: String): String {
+                val name = receiver?.javaClass?.simpleName?.lowercase() ?: return ""
+                return prefix + name
+            }
+
+            // Clock time and date: int sp, branched on Large/Medium/WideSmall.
+            runCatching {
+                val clockSizeClass =
+                    classLoader.loadClass("com.sec.android.daemonapp.widget.glance.module.ClockSize")
+                listOf(
+                    "TimeText" to WeatherWidgetText.CLOCK_TIME_PREFIX,
+                    "DateText" to WeatherWidgetText.CLOCK_DATE_PREFIX
+                ).forEach { (methodName, prefix) ->
+                    clockSizeClass.declaredMethods
+                        .filter { it.name == methodName && it.parameterCount == 2 }
+                        .forEach { method ->
+                            xposedModule.hook(method).intercept { chain ->
+                                val key = keyOf(chain.thisObject, prefix)
+                                val scale = WeatherWidgetText.scaleOf(key, scales)
+                                val result = chain.proceed()
+                                if (scale == 1f || result !is Int) {
+                                    result
+                                } else {
+                                    (result * scale).roundToInt().coerceAtLeast(1)
+                                }
+                            }
+                        }
+                }
+            }.onFailure { xlog(it) }
+
+            // Everything else: sp floor per WeatherTextType element.
+            runCatching {
+                val textTypeClass = classLoader.loadClass(
+                    "com.sec.android.daemonapp.widget.glance.component.WeatherTextType"
+                )
+                textTypeClass.declaredMethods
+                    .filter {
+                        it.parameterCount == 2 &&
+                            it.returnType == Float::class.javaPrimitiveType &&
+                            (it.name.startsWith("min") || it.name.startsWith("max"))
+                    }
+                    .forEach { method ->
+                        xposedModule.hook(method).intercept { chain ->
+                            val key = chain.thisObject?.javaClass?.simpleName ?: ""
+                            val scale = WeatherWidgetText.scaleOf(key, scales)
+                            val result = chain.proceed()
+                            if (scale == 1f || result !is Float) {
+                                result
+                            } else {
+                                (result * scale).coerceAtLeast(1f)
+                            }
+                        }
+                    }
+            }.onFailure { xlog(it) }
+        } catch (t: Throwable) {
+            xlog(t)
+        }
+    }
+
     context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
     fun setProviderCN() {
         if (param.packageName != Package.WEATHER) return

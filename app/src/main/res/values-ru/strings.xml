@@ -176,4 +176,27 @@
     <string name="networkSpeedThreshold_label">Порог (КБ/с)</string>
     <string name="recentsGridThreeRows_title">Три ряда в сетке недавних приложений</string>
     <string name="recentsGridThreeRows_summary">Отображать стиль «Сетка» в меню недавних приложений в 3 ряда</string>
+    <string name="weatherWidgetTextSize_title">Размер текста виджета</string>
+    <string name="weatherWidgetTextSize_summary">Изменение размера каждого текста виджета Big Clock</string>
+    <string name="weatherText_clockTimeLarge">Время (большой)</string>
+    <string name="weatherText_clockTimeMedium">Время (средний)</string>
+    <string name="weatherText_clockTimeWideSmall">Время (широкий малый)</string>
+    <string name="weatherText_clockDateLarge">Дата (большой)</string>
+    <string name="weatherText_clockDateMedium">Дата (средний)</string>
+    <string name="weatherText_clockDateWideSmall">Дата (широкий малый)</string>
+    <string name="weatherText_largeClockTemp">Температура у часов (большой)</string>
+    <string name="weatherText_largeForecastDesc">Описание прогноза (большой)</string>
+    <string name="weatherText_largeForecastDescEasy">Описание прогноза (большой, простое)</string>
+    <string name="weatherText_largeForecastDescTemp">Описание прогноза и температура (большой)</string>
+    <string name="weatherText_largeForecastDescTempEasy">Описание прогноза и температура (большой, простое)</string>
+    <string name="weatherText_mediumClockTemp">Температура у часов (средний)</string>
+    <string name="weatherText_mediumDesc">Описание (средний)</string>
+    <string name="weatherText_mediumDescTemp">Описание и температура (средний)</string>
+    <string name="weatherText_mediumHighLow">Макс./мин. температура (средний)</string>
+    <string name="weatherText_mediumForecastTemp">Температура прогноза (средний)</string>
+    <string name="weatherText_proactiveTemp">Температура в уведомлении</string>
+    <string name="weatherText_proactiveTime">Время в уведомлении</string>
+    <string name="weatherText_smallText">Мелкий текст</string>
+    <string name="weatherText_smallTextTemp">Мелкий текст и температура</string>
+    <string name="weatherText_wideSmallDesc">Описание (широкий малый)</string>
 </resources>

@@ -37,6 +37,10 @@
 - 拔出充电器时不亮屏
 - 全局禁用三星写作工具包
 
+#### 蓝牙
+
+- 设备断开连接后消除低电量通知
+
 #### 系统 UI
 
 ##### 状态栏
@@ -180,6 +184,10 @@
 - Lift FCM network limit
 - Keep screen off when unplugged
 - Disable Samsung Writing Toolkit globally
+
+#### Bluetooth
+
+- Dismiss the low battery notification once the device disconnects
 
 #### System UI
 

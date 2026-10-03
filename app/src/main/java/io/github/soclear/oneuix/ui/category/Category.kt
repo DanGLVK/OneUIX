@@ -12,6 +12,7 @@ enum class CategoryType(val labelRes: Int) {
 
 enum class Category(val packageName: String, val type: CategoryType) {
     Android(Package.ANDROID, CategoryType.System),
+    Bluetooth(Package.BLUETOOTH, CategoryType.System),
     SystemUI(Package.SYSTEMUI, CategoryType.System),
     Settings(Package.SETTINGS, CategoryType.System),
     Call(Package.DIALER, CategoryType.App),

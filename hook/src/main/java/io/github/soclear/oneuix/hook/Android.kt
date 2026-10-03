@@ -198,12 +198,6 @@ object Android {
             xlog(t)
         }
     }
-                    }
-                }
-        } catch (t: Throwable) {
-            xlog(t)
-        }
-    }
 
     context(xposedModule: XposedModule, param: XposedModuleInterface.SystemServerStartingParam)
     fun setMARsAdjustRestrictionMatch(

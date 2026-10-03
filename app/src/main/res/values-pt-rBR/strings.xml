@@ -528,4 +528,27 @@
     <string name="watchPairing_mode_none">Sem modificação (Padrão)</string>
     <string name="watchPairing_mode_wearos_cn">WearOS CN (GMS da China)</string>
     <string name="watchPairing_mode_wearos_global">WearOS Global (GMS global)</string>
+    <string name="weatherWidgetTextSize_title">Tamanho do texto do widget</string>
+    <string name="weatherWidgetTextSize_summary">Redimensione cada texto do widget Big Clock</string>
+    <string name="weatherText_clockTimeLarge">Hora (grande)</string>
+    <string name="weatherText_clockTimeMedium">Hora (médio)</string>
+    <string name="weatherText_clockTimeWideSmall">Hora (largo e pequeno)</string>
+    <string name="weatherText_clockDateLarge">Data (grande)</string>
+    <string name="weatherText_clockDateMedium">Data (médio)</string>
+    <string name="weatherText_clockDateWideSmall">Data (largo e pequeno)</string>
+    <string name="weatherText_largeClockTemp">Temperatura do relógio (grande)</string>
+    <string name="weatherText_largeForecastDesc">Previsão (grande)</string>
+    <string name="weatherText_largeForecastDescEasy">Previsão (grande, fácil)</string>
+    <string name="weatherText_largeForecastDescTemp">Previsão + temperatura (grande)</string>
+    <string name="weatherText_largeForecastDescTempEasy">Previsão + temperatura (grande, fácil)</string>
+    <string name="weatherText_mediumClockTemp">Temperatura do relógio (médio)</string>
+    <string name="weatherText_mediumDesc">Descrição (médio)</string>
+    <string name="weatherText_mediumDescTemp">Descrição + temperatura (médio)</string>
+    <string name="weatherText_mediumHighLow">Temperatura máx/mín (médio)</string>
+    <string name="weatherText_mediumForecastTemp">Temperatura da previsão (médio)</string>
+    <string name="weatherText_proactiveTemp">Temperatura proativa</string>
+    <string name="weatherText_proactiveTime">Hora proativa</string>
+    <string name="weatherText_smallText">Texto pequeno</string>
+    <string name="weatherText_smallTextTemp">Texto pequeno + temperatura</string>
+    <string name="weatherText_wideSmallDesc">Descrição (largo e pequeno)</string>
 </resources>

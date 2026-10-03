@@ -534,4 +534,27 @@
     <string name="memoryUsagePosition_top">顶部</string>
     <string name="recentsGridVerticalScroll_summary">垂直滚动最近任务网格（带越界回弹）</string>
     <string name="recentsGridVerticalScroll_title">垂直滚动最近任务网格</string>
+    <string name="weatherWidgetTextSize_title">小组件文字大小</string>
+    <string name="weatherWidgetTextSize_summary">调整大时钟天气小组件中每种文字的大小</string>
+    <string name="weatherText_clockTimeLarge">时间（大）</string>
+    <string name="weatherText_clockTimeMedium">时间（中）</string>
+    <string name="weatherText_clockTimeWideSmall">时间（宽小）</string>
+    <string name="weatherText_clockDateLarge">日期（大）</string>
+    <string name="weatherText_clockDateMedium">日期（中）</string>
+    <string name="weatherText_clockDateWideSmall">日期（宽小）</string>
+    <string name="weatherText_largeClockTemp">大号时钟温度</string>
+    <string name="weatherText_largeForecastDesc">大号预报描述</string>
+    <string name="weatherText_largeForecastDescEasy">大号预报描述（简易）</string>
+    <string name="weatherText_largeForecastDescTemp">大号预报描述与温度</string>
+    <string name="weatherText_largeForecastDescTempEasy">大号预报描述与温度（简易）</string>
+    <string name="weatherText_mediumClockTemp">中号时钟温度</string>
+    <string name="weatherText_mediumDesc">中号描述</string>
+    <string name="weatherText_mediumDescTemp">中号描述与温度</string>
+    <string name="weatherText_mediumHighLow">中号最高/最低温</string>
+    <string name="weatherText_mediumForecastTemp">中号预报温度</string>
+    <string name="weatherText_proactiveTemp">主动显示温度</string>
+    <string name="weatherText_proactiveTime">主动显示时间</string>
+    <string name="weatherText_smallText">小号文字</string>
+    <string name="weatherText_smallTextTemp">小号文字与温度</string>
+    <string name="weatherText_wideSmallDesc">宽小号描述</string>
 </resources>
