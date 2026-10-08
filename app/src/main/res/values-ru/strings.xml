@@ -199,4 +199,7 @@
     <string name="weatherText_smallText">Мелкий текст</string>
     <string name="weatherText_smallTextTemp">Мелкий текст и температура</string>
     <string name="weatherText_wideSmallDesc">Описание (широкий малый)</string>
+    <string name="seekbarFps_title">Ограничить частоту кадров полосы</string>
+    <string name="seekbarFps_summary">Ограничивает анимацию медиаполосы, снижая подтормаживания панели при воспроизведении</string>
+    <string name="seekbarFps_rate">Частота кадров</string>
 </resources>

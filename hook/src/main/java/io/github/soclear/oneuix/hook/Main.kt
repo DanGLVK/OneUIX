@@ -479,6 +479,10 @@ class Main : XposedModule() {
                     Other.setMusicWaves(w.numWaves, w.cycleCount, w.phaseShift, w.stepX)
                 }
 
+                if (preference.systemUI.musicWaves.seekbarFpsCap > 0) {
+                    Other.setMediaSeekbarFps(preference.systemUI.musicWaves.seekbarFpsCap)
+                }
+
                 if (preference.systemUI.notification.disableNotificationGrouping) {
                     Notification.disableNotificationGrouping()
                 }

@@ -562,4 +562,7 @@
     <string name="weatherText_smallText">Small text</string>
     <string name="weatherText_smallTextTemp">Small text + temperature</string>
     <string name="weatherText_wideSmallDesc">Wide small description</string>
+    <string name="seekbarFps_title">Cap seekbar frame rate</string>
+    <string name="seekbarFps_summary">Limit the media player seekbar animation to reduce QS lag while music plays</string>
+    <string name="seekbarFps_rate">Frame rate</string>
 </resources>

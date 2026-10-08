@@ -125,7 +125,13 @@ data class Preference(
             val numWaves: Int = 2,
             val cycleCount: Int = 3,
             val phaseShift: Float = -0.025f,
-            val stepX: Int = 2,
+            // Stock Samsung sampling step is 10; lower means more points per
+            // frame (previously defaulted to 2, 5x heavier than stock).
+            val stepX: Int = 10,
+            // Cap for the seekbar's self-invalidate animation loop (0 = off).
+            // The drawable re-invalidates every vsync while music plays, which
+            // keeps QS from ever getting an idle frame.
+            val seekbarFpsCap: Int = 0,
         )
 
         @Serializable

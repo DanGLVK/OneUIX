@@ -551,4 +551,7 @@
     <string name="weatherText_smallText">Petit texte</string>
     <string name="weatherText_smallTextTemp">Petit texte + température</string>
     <string name="weatherText_wideSmallDesc">Description (large et petit)</string>
+    <string name="seekbarFps_title">Limiter la fréquence d\'images de la barre</string>
+    <string name="seekbarFps_summary">Limite l\'animation de la barre de lecture média pour réduire le lag du panneau QS pendant la lecture</string>
+    <string name="seekbarFps_rate">Fréquence d\'images</string>
 </resources>

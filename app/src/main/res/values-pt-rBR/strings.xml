@@ -551,4 +551,7 @@
     <string name="weatherText_smallText">Texto pequeno</string>
     <string name="weatherText_smallTextTemp">Texto pequeno + temperatura</string>
     <string name="weatherText_wideSmallDesc">Descrição (largo e pequeno)</string>
+    <string name="seekbarFps_title">Limitar taxa de quadros da barra</string>
+    <string name="seekbarFps_summary">Limita a animação da barra de mídia para reduzir travamentos no QS durante a reprodução</string>
+    <string name="seekbarFps_rate">Taxa de quadros</string>
 </resources>

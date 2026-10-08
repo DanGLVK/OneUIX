@@ -1,6 +1,7 @@
 package io.github.soclear.oneuix.hook.systemui
 
 import android.content.Context
+import android.graphics.Canvas
 import android.database.ContentObserver
 import android.graphics.Color
 import android.graphics.Paint
@@ -10,6 +11,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.view.Display
 import android.view.View
 import android.view.ViewGroup
@@ -210,6 +212,86 @@ object Other {
                     xlog(t)
                 }
                 result
+            }
+        } catch (t: Throwable) {
+            xlog(t)
+        }
+    }
+
+    /** Per-draw bookkeeping for [setMediaSeekbarFps]; thread-confined to the UI thread. */
+    private class SeekbarDrawState(val drawable: Any, val entryTime: Long) {
+        var scheduled = false
+    }
+
+    /**
+     * Caps the media seekbar's self-animation frame rate.
+     *
+     * `AudioVisSeekBarProgressDrawable.draw()` ends with
+     * `phase += phaseShift; if (motionActivity != 0f) view.invalidate()` — an
+     * unconditional self-requeue, so while music plays the QS media card
+     * redraws every vsync forever and QS never gets an idle frame. Simply
+     * skipping draw() is not an option: HWUI re-records the display list per
+     * invalidation, so a skipped body would make the wave disappear for that
+     * frame. Instead the tail `View.invalidate()` is intercepted (thread-local
+     * flag set only while this drawable draws, and only for its own view) and
+     * re-scheduled at the capped cadence. Between scheduled frames nothing is
+     * dirty, so HWUI just replays the last recorded frame.
+     *
+     * Samsung's `phase` animation is frame-based (advanced once per draw), so
+     * each swallowed invalidate also advances `phase` by what stock would have
+     * added during the skipped frames, keeping the wave's scroll speed
+     * identical to the uncapped rate.
+     */
+    context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
+    fun setMediaSeekbarFps(fps: Int) {
+        if (param.packageName != Package.SYSTEMUI) return
+        if (fps <= 0) return
+        try {
+            val intervalMs = (1000L / fps).coerceAtLeast(1L)
+            val drawableClass = param.classLoader.loadClass(
+                "com.android.systemui.media.audiovisseekbar.AudioVisSeekBarProgressDrawable"
+            )
+            val state = ThreadLocal<SeekbarDrawState>()
+
+            xposedModule.hook(
+                drawableClass.getDeclaredMethod("draw", Canvas::class.java)
+            ).intercept { chain ->
+                state.set(SeekbarDrawState(chain.thisObject, SystemClock.uptimeMillis()))
+                try {
+                    chain.proceed()
+                } finally {
+                    state.remove()
+                }
+            }
+
+            xposedModule.hook(View::class.java.getDeclaredMethod("invalidate")).intercept { chain ->
+                val s = state.get() ?: return@intercept chain.proceed()
+                val view = runCatching { s.drawable.reflect["view"] as? View }.getOrNull()
+                if (view == null || chain.thisObject !== view) return@intercept chain.proceed()
+
+                val now = SystemClock.uptimeMillis()
+                val refreshRate = runCatching { view.display?.refreshRate }.getOrNull() ?: 0f
+                val vsyncMs = if (refreshRate > 0f) 1000f / refreshRate else intervalMs.toFloat()
+                val effectiveMs = maxOf(intervalMs, vsyncMs.toLong())
+
+                // Reschedule the animation loop at the capped cadence (once per draw).
+                if (!s.scheduled) {
+                    s.scheduled = true
+                    val remaining = (effectiveMs - (now - s.entryTime)).coerceAtLeast(0L)
+                    view.postInvalidateDelayed(remaining)
+                }
+
+                // Re-time the frame-based phase animation for swallowed frames.
+                val factor = effectiveMs / vsyncMs - 1f
+                if (factor > 0f) {
+                    runCatching {
+                        val renderer = s.drawable.reflect["trackRenderer"] ?: return@runCatching
+                        val shift = renderer.reflect["phaseShift"] as? Float ?: return@runCatching
+                        val phase = renderer.reflect["phase"] as? Float ?: return@runCatching
+                        renderer.reflect["phase"] = phase + shift * factor
+                    }.onFailure { xlog(it) }
+                }
+                // Swallow the immediate re-invalidate.
             }
         } catch (t: Throwable) {
             xlog(t)

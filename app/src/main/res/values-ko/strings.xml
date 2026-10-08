@@ -199,4 +199,7 @@
     <string name="weatherText_smallText">작은 텍스트</string>
     <string name="weatherText_smallTextTemp">작은 텍스트 및 온도</string>
     <string name="weatherText_wideSmallDesc">와이드스몰 설명</string>
+    <string name="seekbarFps_title">시크바 프레임 속도 제한</string>
+    <string name="seekbarFps_summary">음악 재생 중 QS 지연을 줄이기 위해 미디어 시크바 애니메이션 제한</string>
+    <string name="seekbarFps_rate">프레임 속도</string>
 </resources>

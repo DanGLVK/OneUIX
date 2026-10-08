@@ -557,4 +557,7 @@
     <string name="weatherText_smallText">小号文字</string>
     <string name="weatherText_smallTextTemp">小号文字与温度</string>
     <string name="weatherText_wideSmallDesc">宽小号描述</string>
+    <string name="seekbarFps_title">限制进度条帧率</string>
+    <string name="seekbarFps_summary">限制媒体播放器进度条动画，减少播放时快速设置面板卡顿</string>
+    <string name="seekbarFps_rate">帧率</string>
 </resources>

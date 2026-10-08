@@ -1059,6 +1059,34 @@ fun DetailPaneSystemUI(
                         }
                     }
                 }
+                HorizontalDivider(
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                    thickness = 0.5.dp,
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                )
+                SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.music_note),
+                    title = stringResource(id = R.string.seekbarFps_title),
+                    summary = stringResource(id = R.string.seekbarFps_summary),
+                    checked = uiState.musicWaves.seekbarFpsCap > 0,
+                    onCheckedChange = { onEvent(SystemUIEvent.SeekbarFps.EnableSeekbarFps(it)) }
+                )
+                AnimatedVisibility(visible = uiState.musicWaves.seekbarFpsCap > 0) {
+                    val cap = uiState.musicWaves.seekbarFpsCap
+                    ListItem(
+                        headlineContent = { Text(stringResource(id = R.string.seekbarFps_rate)) },
+                        supportingContent = {
+                            Slider(
+                                value = cap.toFloat(),
+                                onValueChange = { onEvent(SystemUIEvent.SeekbarFps.SetSeekbarFps(it.toInt())) },
+                                valueRange = 15f..120f,
+                                steps = 6
+                            )
+                        },
+                        trailingContent = { Text("$cap fps") },
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+                    )
+                }
             }
         }
 
@@ -1333,6 +1361,11 @@ sealed interface SystemUIEvent {
         @JvmInline value class StepX(val value: Int) : MusicWaves
     }
 
+    sealed interface SeekbarFps : SystemUIEvent {
+        @JvmInline value class EnableSeekbarFps(val value: Boolean) : SeekbarFps
+        @JvmInline value class SetSeekbarFps(val value: Int) : SeekbarFps
+    }
+
     sealed interface Notification : SystemUIEvent {
         @JvmInline value class HideOngoingActivityMedia(val value: Boolean) : Notification
         @JvmInline value class HideOngoingActivityMediaPackages(val value: String) : Notification
@@ -1428,6 +1461,14 @@ fun SettingViewModel.onSystemUIEvent(event: SystemUIEvent) {
                 is SystemUIEvent.MusicWaves.CycleCount -> systemUI.musicWaves.copy(cycleCount = event.value)
                 is SystemUIEvent.MusicWaves.PhaseShift -> systemUI.musicWaves.copy(phaseShift = event.value)
                 is SystemUIEvent.MusicWaves.StepX -> systemUI.musicWaves.copy(stepX = event.value)
+            }))
+            is SystemUIEvent.SeekbarFps -> preference.copy(systemUI = systemUI.copy(musicWaves = when (event) {
+                is SystemUIEvent.SeekbarFps.EnableSeekbarFps -> systemUI.musicWaves.copy(
+                    seekbarFpsCap = if (event.value) (systemUI.musicWaves.seekbarFpsCap.takeIf { it > 0 } ?: 60) else 0
+                )
+                is SystemUIEvent.SeekbarFps.SetSeekbarFps -> systemUI.musicWaves.copy(
+                    seekbarFpsCap = event.value.coerceIn(15, 120)
+                )
             }))
             is SystemUIEvent.Notification -> preference.copy(systemUI = systemUI.copy(notification = when (event) {
                 is SystemUIEvent.Notification.DisableNotificationGrouping -> systemUI.notification.copy(disableNotificationGrouping = event.value)
