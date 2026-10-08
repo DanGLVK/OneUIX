@@ -250,7 +250,7 @@
     <string name="setThemeTrialNeverExpired_title">Never expire theme and icon trials</string>
     <string name="setWeatherProviderCN_title">Set weather provider to China Weather</string>
     <string name="useBreezyWeather_title">Breezy Weather provider</string>
-    <string name="useBreezyWeather_summary">Replace Samsung Weather with Breezy Weather data for the lock screen and AOD. Requires Breezy Weather app with \'Weather Provider\' enabled.</string>
+    <string name="useBreezyWeather_summary">Replace Samsung Weather with Breezy Weather data for the lock screen and AOD. Requires Breezy Weather app with \'Weather Provider\' enabled and org.breezyweather added to the module scope in LSPosed.</string>
     <string name="showMemoryUsageInRecents_title">Show memory usage in Recents page</string>
     <string name="allowLandscapeInDiyMode_title">Allow landscape in DIY mode</string>
     <string name="allowLandscapeInDiyMode_summary">Keep the landscape toggle enabled when the DIY grid is on</string>
@@ -459,7 +459,7 @@
     <string name="hook_tech_setStatusBarMaxNotificationIcons">Hooks: com.android.systemui.statusbar.phone.NotificationIconContainer.shouldForceOverflow.</string>
     <string name="hook_tech_setThemeTrialNeverExpired">Hooks: com.samsung.android.themecenter.ThemeUtils.isTrialTheme (returns false).</string>
     <string name="hook_tech_setWeatherProviderCN">Hooks: com.samsung.android.weather.domain.entity.forecast.ForecastProvider.dispatchByCountryCode.</string>
-    <string name="hook_tech_useBreezyWeather">Hooks: com.android.systemui.statusbar.policy.KeyguardUpdateMonitor.handleWeatherUpdate. Injects gzipped JSON data from Breezy Weather ContentProvider.</string>
+    <string name="hook_tech_useBreezyWeather">Hooks JobService.jobFinished in org.breezyweather to push weather after each update, and KeyguardUpdateMonitor callbacks in SystemUI to feed the lockscreen clock.</string>
     <string name="hook_tech_showBluetoothConnectedIcon">Action: Modifies config_status_bar_system_icon_allowlist array.</string>
     <string name="hook_tech_showForcePeakRefreshRatePreference">Hooks: ForcePeakRefreshRatePreferenceController.isAvailable (returns true).</string>
     <string name="hook_tech_showGeocodedLocationInRecentCall">Logic: Uses DexKit to find setSubTextMethod and geoCodedLocationField in Dialer.</string>

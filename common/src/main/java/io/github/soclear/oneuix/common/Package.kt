@@ -4,6 +4,7 @@ object Package {
     const val ANDROID = "android"
     const val BLUETOOTH = "com.android.bluetooth"
     const val BROWSER = "com.sec.android.app.sbrowser"
+    const val BREEZY_WEATHER = "org.breezyweather"
     const val CALENDAR = "com.samsung.android.calendar"
     const val CAMERA = "com.sec.android.app.camera"
     const val DIALER = "com.samsung.android.dialer"

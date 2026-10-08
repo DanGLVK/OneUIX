@@ -47,6 +47,14 @@ class Main : XposedModule() {
                 }
             }
 
+            Package.BREEZY_WEATHER -> {
+                // Same toggle as the SystemUI side: Breezy pushes the weather data,
+                // SystemUI feeds it into the lockscreen clock (needs both scopes).
+                if (preference.systemUI.other.useBreezyWeather) {
+                    Breezy.pushWeatherOnUpdate()
+                }
+            }
+
             Package.CALENDAR -> {
                 if (preference.other.enableChineseHolidayDisplay) {
                     Calendar.enableChineseHolidayDisplay()

@@ -1,12 +1,13 @@
 package io.github.soclear.oneuix.hook.systemui
 
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.graphics.Canvas
-import android.database.ContentObserver
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Rect
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -18,15 +19,13 @@ import android.view.ViewGroup
 import io.github.libxposed.api.XposedModule
 import io.github.libxposed.api.XposedModuleInterface
 import io.github.soclear.oneuix.common.Package
+import io.github.soclear.oneuix.hook.Breezy
 import io.github.soclear.oneuix.hook.util.afterAttach
 import io.github.soclear.oneuix.hook.util.afterAttachTry
 import io.github.soclear.oneuix.hook.util.currentContext
 import io.github.soclear.oneuix.hook.util.reflect
 import io.github.soclear.oneuix.hook.util.xlog
-import org.json.JSONObject
-import java.io.ByteArrayInputStream
-import java.util.zip.GZIPInputStream
-import kotlin.math.roundToInt
+import java.lang.ref.WeakReference
 
 object Other {
     context(xposedModule: XposedModule)
@@ -542,7 +541,8 @@ object Other {
     }
 
     private var mKeyguardUpdateMonitor: Any? = null
-    private var mObserverRegistered = false
+    private var mReceiverRegistered = false
+    private var lastWeatherData: Any? = null
 
     context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
     fun useBreezyWeather() = afterAttach {
@@ -559,86 +559,138 @@ object Other {
                         val context = runCatching {
                             chain.thisObject.reflect["mContext"] as? Context
                         }.getOrNull() ?: currentContext()
-                        registerBreezyObserver(context)
+                        registerBreezyReceiver(context)
                     } catch (t: Throwable) {
                         xlog(t)
                     }
                     result
                 }
             }
+            // ClockEventController registers its callback after KUM construction, so the
+            // initial Breezy push can land on an empty mCallbacks. Replay the last data
+            // to any callback that registers afterwards.
+            runCatching {
+                clazz.declaredMethods
+                    .firstOrNull { it.name == "registerCallback" && it.parameterTypes.size == 1 }
+                    ?.let { method ->
+                        xposedModule.hook(method).intercept { chain ->
+                            val result = chain.proceed()
+                            val data = lastWeatherData
+                            val callback = chain.args.getOrNull(0)
+                            if (data != null && callback != null) {
+                                runCatching {
+                                    val handler = chain.thisObject.reflect["mHandler"] as? Handler
+                                    val push = Runnable {
+                                        runCatching { callback.reflect.call("onWeatherDataChanged", data) }
+                                    }
+                                    if (handler != null) handler.post(push) else push.run()
+                                }.onFailure { xlog(it) }
+                            }
+                            result
+                        }
+                    }
+            }.onFailure { xlog(it) }
         } catch (t: Throwable) {
             xlog(t)
         }
     }
 
+    /**
+     * Receives the weather push from the Breezy-side hook (Breezy.kt).
+     *
+     * SystemUI can never read Breezy's provider itself: the query is denied on
+     * `org.breezyweather.READ_PROVIDER` (acquired in AMS and again in the provider
+     * process), and Breezy never calls notifyChange(), so the previous
+     * ContentObserver approach could not work either. Instead Breezy queries its own
+     * provider after every update job and broadcasts the parsed fields here.
+     */
     context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
-    private fun registerBreezyObserver(context: Context) {
-        if (mObserverRegistered) return
-        val breezyUri = Uri.parse("content://org.breezyweather.provider.weather/weather")
-        val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
-            override fun onChange(selfChange: Boolean) {
-                updateWeatherFromBreezy(context)
+    private fun registerBreezyReceiver(context: Context) {
+        if (mReceiverRegistered) return
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(ctx: Context, intent: Intent) {
+                try {
+                    val description = intent.getStringExtra(Breezy.EXTRA_DESCRIPTION) ?: return
+                    val weatherCode = intent.getStringExtra(Breezy.EXTRA_WEATHER_CODE) ?: "clear"
+                    val temperature = intent.getIntExtra(Breezy.EXTRA_TEMPERATURE, 0)
+                    val useCelsius = intent.getBooleanExtra(Breezy.EXTRA_USE_CELSIUS, true)
+                    val bundle = Bundle().apply {
+                        putString("description", description)
+                        putInt("state", mapWeatherCodeToId(weatherCode))
+                        putString("temperature", temperature.toString())
+                        putBoolean("use_celsius", useCelsius)
+                    }
+                    val weatherDataClass = runCatching {
+                        param.classLoader.loadClass("com.android.systemui.plugins.clocks.WeatherData")
+                    }.getOrNull() ?: return
+                    val companion = runCatching {
+                        weatherDataClass.reflect["Companion"]
+                    }.getOrNull() ?: return
+                    val weatherData = runCatching {
+                        companion.reflect.call("fromBundle", bundle)
+                    }.getOrNull() ?: return
+                    lastWeatherData = weatherData
+                    dispatchWeatherData(weatherData)
+                } catch (t: Throwable) {
+                    xlog(t)
+                }
             }
         }
         try {
-            context.contentResolver.registerContentObserver(breezyUri, true, observer)
-            mObserverRegistered = true
-            updateWeatherFromBreezy(context)
+            context.registerReceiver(
+                receiver,
+                IntentFilter(Breezy.ACTION_WEATHER_UPDATE),
+                Context.RECEIVER_EXPORTED
+            )
+            mReceiverRegistered = true
+            // Ask Breezy for the current weather — covers SystemUI restarts while
+            // the Breezy process stays alive (its dedup would suppress a re-send).
+            // Retries catch the race where Breezy's process is not up yet; in that
+            // case its own startup push delivers the data instead.
+            val request = Intent(Breezy.ACTION_WEATHER_REQUEST).setPackage(Package.BREEZY_WEATHER)
+            listOf(0L, 10_000L, 60_000L).forEach { delay ->
+                Handler(Looper.getMainLooper()).postDelayed({
+                    runCatching { context.sendBroadcast(request) }.onFailure { xlog(it) }
+                }, delay)
+            }
         } catch (t: Throwable) {
-            xlog("Failed to register Breezy observer: ${t.message}")
+            xlog("Failed to register Breezy receiver: ${t.message}")
         }
     }
 
-    context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
-    private fun updateWeatherFromBreezy(context: Context) {
-        val breezyUri = Uri.parse("content://org.breezyweather.provider.weather/weather")
-        try {
-            context.contentResolver.query(breezyUri, null, "id=-1", null, null)?.use { cursor ->
-                if (!cursor.moveToFirst()) return
-                var weatherIndex = cursor.getColumnIndex("weather")
-                if (weatherIndex == -1 && cursor.columnCount > 18) weatherIndex = 18
-                if (weatherIndex == -1) return
-                val blob = cursor.getBlob(weatherIndex) ?: return
-                val json = JSONObject(
-                    GZIPInputStream(ByteArrayInputStream(blob)).bufferedReader(Charsets.UTF_8).use { it.readText() }
-                )
-                val current = json.optJSONObject("current") ?: return
-                val weatherCode = current.optString("weatherCode", "clear")
-                val description = current.optString("weatherText", "")
-                val tempObj = current.optJSONObject("temperature")
-                var tempValue = 0
-                var useCelsius = true
-                if (tempObj != null) {
-                    val valObj = tempObj.optJSONObject("temperature")
-                    if (valObj != null) {
-                        tempValue = valObj.optDouble("value", 0.0).roundToInt()
-                        useCelsius = valObj.optString("unit", "c").equals("c", ignoreCase = true)
-                    }
-                }
-                val bundle = Bundle().apply {
-                    putString("description", description)
-                    putInt("state", mapWeatherCodeToId(weatherCode))
-                    putString("temperature", tempValue.toString())
-                    putBoolean("use_celsius", useCelsius)
-                }
-                val weatherDataClass = runCatching {
-                    param.classLoader.loadClass("com.android.systemui.plugins.clocks.WeatherData")
-                }.getOrNull() ?: return
-                val companion = runCatching {
-                    weatherDataClass.reflect["Companion"]
-                }.getOrNull() ?: return
-                val weatherData = runCatching {
-                    companion.reflect.call("fromBundle", bundle)
-                }.getOrNull()
-                if (mKeyguardUpdateMonitor != null && weatherData != null) {
-                    runCatching {
-                        mKeyguardUpdateMonitor?.reflect?.call("onWeatherDataChanged", weatherData)
+    /**
+     * Pushes [weatherData] into KeyguardUpdateMonitor's callback funnel — the same
+     * path LockscreenSmartspaceController uses to deliver the smartspace weather
+     * target (KeyguardUpdateMonitorCallback.onWeatherDataChanged -> ClockEventController
+     * -> clock face events).
+     *
+     * On Android 16 / One UI 8, R8 inlined `KeyguardUpdateMonitor.onWeatherDataChanged`
+     * away, so the method no longer exists and a direct call throws
+     * NoSuchMethodException (previously swallowed silently). Fallback replicates the
+     * inlined dispatch: post to the monitor's handler, then fan out
+     * `onWeatherDataChanged` to every registered callback — mCallbacks is a plain
+     * `ArrayList<WeakReference<KeyguardUpdateMonitorCallback>>`.
+     */
+    context(xposedModule: XposedModule)
+    private fun dispatchWeatherData(weatherData: Any) {
+        val kum = mKeyguardUpdateMonitor ?: return
+        val viaMethod = runCatching {
+            kum.reflect.call("onWeatherDataChanged", weatherData)
+        }.isSuccess
+        if (viaMethod) return
+        runCatching {
+            val task = Runnable {
+                runCatching {
+                    val callbacks = kum.reflect["mCallbacks"] as? Collection<*> ?: return@runCatching
+                    for (entry in callbacks.toList()) {
+                        val cb = (entry as? WeakReference<*>)?.get() ?: continue
+                        runCatching { cb.reflect.call("onWeatherDataChanged", weatherData) }
                     }
                 }
             }
-        } catch (t: Throwable) {
-            xlog("Error updating Breezy weather: ${t.message}")
-        }
+            val handler = kum.reflect["mHandler"] as? Handler
+            if (handler != null) handler.post(task) else task.run()
+        }.onFailure { xlog(it) }
     }
 
     private fun mapWeatherCodeToId(code: String): Int = when (code.lowercase()) {
