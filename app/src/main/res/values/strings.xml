@@ -99,17 +99,38 @@
     <string name="showSeparateUpDownNetworkSpeeds_summary">Top is upload speed, bottom is download speed</string>
     <string name="statusBarLeftPaddingDp_title">Modify status bar left padding</string>
     <string name="statusBarRightPaddingDp_title">Modify status bar right padding</string>
-    <string name="supportRealTimeNetworkSpeed_title">Support displaying real-time network speed</string>
-    <string name="supportRealTimeNetworkSpeed_summary">Settings -> Notifications -> Advanced settings -> Show real-time network speed</string>
     <string name="updateStatusBarClockEverySecond_title">Update status bar clock every second</string>
     <string name="updateStatusBarClockEverySecond_summary">Also sets numbers to monospaced font</string>
     <string name="addBatteryLevelText_title">Show battery level text</string>
     <string name="addBatteryLevelText_summary">Display battery level as text alongside the icon, e.g. 96%</string>
     <string name="hideBatteryLevelTextPercentageSign_title">Hide percentage sign</string>
     <string name="hideBatteryLevelTextChargingIcon_title">Hide charging icon</string>
+    <string name="supportRealTimeNetworkSpeed_title">Support displaying real-time network speed</string>
+    <string name="supportRealTimeNetworkSpeed_summary">Settings -> Notifications -> Advanced settings -> Show real-time network speed\nClick to enter more settings</string>
+    <string name="networkSpeedLayout_title">Network speed layout</string>
+    <string name="networkSpeedLayout_systemDefault">System default</string>
+    <string name="networkSpeedLayout_splitHorizontal">Split horizontally, side by side</string>
+    <string name="networkSpeedLayout_splitVertical">Split vertically, one per line</string>
+    <string name="networkSpeedLayout_activeDirection">Only the direction in use, one number</string>
+    <string name="showNetworkSpeedArrows_title">Show arrows in the network speed</string>
+    <string name="showNetworkSpeedArrows_summary">An up arrow marks upload, a down arrow download</string>
+    <string name="networkSpeedMarker_title">Network speed marker</string>
+    <string name="networkSpeedUnit_title">Speed units</string>
+    <string name="networkSpeedTextSize_title">Speed text size</string>
+    <string name="networkSpeedMarkerSize_title">Marker size</string>
+    <string name="networkSpeedMarkerGap_title">Marker spacing</string>
+    <string name="networkSpeedLineSpacing_title">Line spacing</string>
+    <string name="networkSpeedSize_system">System default</string>
+    <string name="networkSpeedSize_sameAsText">Same as the text</string>
+    <string name="networkSpeedThreshold_title">Network speed display threshold</string>
+    <string name="networkSpeedThreshold_summary_off">Always show network speed in status bar (no threshold)</string>
+    <string name="turnOn5gQsTile_title">Enable 5G Quick Settings tile</string>
+    <string name="turnOn5gQsTile_summary">Requires checking System UI and Call Settings</string>
+    <string name="root5gQsTile_summary">Please grant root access to this app, then manually add the 5G tile</string>
     <string name="immersiveModeQsTile_label">Immersive mode</string>
     <string name="immersiveModeQsTile_title">Enable Immersive mode Quick Settings tile</string>
     <string name="rootImmersiveModeQsTile_summary">Requires root access. Add the tile manually; tap it to hide or restore the status bar</string>
+    <string name="outdoorModeQsTile_label">Outdoor mode</string>
     <string name="setStatusBarClockTextScale_title">Set status bar clock scale factor</string>
     <string name="physicalEsimAdapterWorkaround_title">Workaround for physical eSIM adapter</string>
     <string name="physicalEsimAdapterWorkaround_summary">Hides the icon for the selected SIM card if there is no service or only emergency calls are available</string>
@@ -141,9 +162,6 @@
     <string name="modifyQSClockTextSize_title">Modify Quick Settings panel clock text size</string>
     <string name="setQsClockMonospaced_title">Set Quick Settings clock to monospaced font</string>
     <string name="showTraditionalChineseDateOnQS_title">Show Lunar calendar in QS panel</string>
-    <string name="turnOn5gQsTile_title">Enable 5G Quick Settings tile</string>
-    <string name="turnOn5gQsTile_summary">Requires checking System UI and Call Settings</string>
-    <string name="root5gQsTile_summary">Please grant root access to this app, then manually add the 5G tile</string>
 
     <!-- AOD & Lock Screen -->
     <string name="aodLockSupportLunar_title">Show Chinese Lunar calendar on AOD/Lock screen</string>
@@ -295,6 +313,8 @@
 
     <string name="disableWritingToolkitGlobally_title">Disable Writing Toolkit globally</string>
     <string name="disableWritingToolkitGlobally_summary">Removes Samsung Writing Toolkit from text selection menus in all apps through the System Framework</string>
+    <string name="disableFlagSecure_title">Disable FLAG_SECURE</string>
+    <string name="disableFlagSecure_summary">Allow screenshots and screen recording in secure windows</string>
 
     <!-- Backup & Restore -->
     <string name="backup_config">Back up config</string>
@@ -497,8 +517,6 @@
     <string name="hook_tech_supportOutdoorMode">Hooks: SecOutDoorModePreferenceController.isAvailable and BrightnessDetailAdapter.createDetailView.</string>
     <string name="hook_tech_spoofPhoneStatusAsOfficial">Hooks: SecDeviceInfoUtils (isPhoneStatusUnlocked, checkRootingCondition) and SmartManagerCN rooting checks.</string>
     <string name="hook_tech_redirectCustomTab">Hooks: com.sec.android.app.sbrowser.customtabs.CustomTabActivity.onCreate.</string>
-    <string name="networkSpeedThreshold_title">Network speed display threshold</string>
-    <string name="networkSpeedThreshold_label">Threshold (KB/s)</string>
     <string name="recentsGridVerticalScroll_title">Vertical recents grid scrolling</string>
     <string name="recentsGridVerticalScroll_summary">Scroll the recents grid vertically with overscroll</string>
     <string name="recentsGridThreeRows_title">Three rows in Recents grid</string>
@@ -510,7 +528,7 @@
     <string name="hook_desc_hideSmartViewQsTile">Prevents the Smart View (Smart Mirroring) tile from being created in Quick Settings.</string>
     <string name="hook_tech_hideSmartViewQsTile">Hooks: com.android.systemui.qs.QSTileHost.createTile.</string>
     <string name="hook_desc_networkSpeedThreshold">Hides the status bar network speed readout below a configurable KB/s threshold.</string>
-    <string name="hook_tech_networkSpeedThreshold">Action: showSeparateUpDownNetworkSpeeds filters speeds under networkSpeedThresholdKb.</string>
+    <string name="hook_tech_networkSpeedThreshold">Action: showCustomNetworkSpeed filters speeds under networkSpeedThreshold.</string>
     <string name="hook_desc_customizeMusicWaves">Restyles the lockscreen music visualizer waves: count, cycles, phase shift and spacing.</string>
     <string name="hook_tech_customizeMusicWaves">Hooks: MultiWaveAreaTrackRenderer constructor (numWaves/cycleCount/phaseShift/stepX fields).</string>
     <string name="hook_desc_removeWidgetBackgrounds">Removes widget card backgrounds so lockscreen and AOD widgets float with no card behind them.</string>

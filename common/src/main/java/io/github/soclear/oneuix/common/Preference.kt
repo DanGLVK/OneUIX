@@ -29,6 +29,7 @@ data class Preference(
         val whitelistGmsFromMARsAdjustRestrictionMatch: Boolean = false,
         val grantGmsExactAlarm: Boolean = false,
         val enableMARsAlarmLogging: Boolean = false,
+        val disableFlagSecure: Boolean = false,
     )
 
     @Serializable
@@ -62,8 +63,15 @@ data class Preference(
             val hideBatteryLevelTextPercentageSign: Boolean = false,
             val hideBatteryLevelTextChargingIcon: Boolean = false,
             val supportRealTimeNetworkSpeed: Boolean = true,
-            val showSeparateUpDownNetworkSpeeds: Boolean = false,
-            val networkSpeedThresholdKb: Int = 0,
+            val networkSpeedLayout: Int = 0,
+            val showNetworkSpeedArrows: Boolean = true,
+            val networkSpeedMarker: Int = 0,
+            val networkSpeedUnit: Int = 0,
+            val networkSpeedTextSizeSp: Float = 0f,
+            val networkSpeedMarkerSizeSp: Float = 0f,
+            val networkSpeedMarkerGap: Float = 1f,
+            val networkSpeedLineSpacingDp: Float = 0f,
+            val networkSpeedThreshold: Int = 0,
             val setStatusBarClockFormat: Boolean = false,
             val statusBarClockFormat: String = "HH:mm",
             val setStatusBarClockTextScale: Boolean = false,

@@ -498,7 +498,7 @@
     <string name="hook_tech_hideSmartViewQsTile">Hooks: com.android.systemui.qs.QSTileHost.createTile.</string>
     <string name="hook_tech_hideVideoEditorStudio">Hooks: flags Features da Galeria; entrada Studio do BottomMenuItem.</string>
     <string name="hook_tech_musicWaves">Hooks: construtor com.android.systemui.media.audiovisseekbar.renderer.track.auto.MultiWaveAreaTrackRenderer.</string>
-    <string name="hook_tech_networkSpeedThreshold">Ação: showSeparateUpDownNetworkSpeeds filtra abaixo de networkSpeedThresholdKb.</string>
+    <string name="hook_tech_networkSpeedThreshold">Ação: showCustomNetworkSpeed filtra abaixo de networkSpeedThreshold.</string>
     <string name="hook_tech_recentsGridThreeRows">Hooks: spans RecentsGridLayoutManager no One UI 8.5 (construtor GridLayoutManager HoneyPot no 8); offsets adaptados.</string>
     <string name="hook_tech_recentsGridVerticalScroll">Ação: força orientação VERTICAL + OVER_SCROLL_ALWAYS na grade.</string>
     <string name="hook_tech_removeShortcutBadge">Hooks: AppShortcutBadgeCreator.create.</string>
@@ -513,7 +513,6 @@
     <string name="hideVideoEditorStudio_title">Ocultar Video Editor Studio</string>
     <string name="immersiveModeQsTile_label">Modo imersivo</string>
     <string name="immersiveModeQsTile_title">Ativar bloco de modo imersivo</string>
-    <string name="networkSpeedThreshold_label">Limite (KB/s)</string>
     <string name="networkSpeedThreshold_title">Limite de exibição da velocidade</string>
     <string name="notification">Notificação</string>
     <string name="recentsGridThreeRows_title">Três linhas na grade de Recentes</string>

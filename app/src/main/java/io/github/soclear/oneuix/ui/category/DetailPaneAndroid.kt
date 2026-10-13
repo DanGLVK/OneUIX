@@ -4,9 +4,15 @@ import android.os.Build
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
@@ -19,6 +25,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -31,6 +38,7 @@ import io.github.soclear.oneuix.ui.component.OneUILayout
 import io.github.soclear.oneuix.ui.component.SwitchItem
 import java.text.Collator
 import kotlin.math.roundToInt
+import io.github.soclear.oneuix.common.R as CommonR
 
 @Composable
 fun DetailPaneAndroid(
@@ -49,6 +57,16 @@ fun DetailPaneAndroid(
             modifier = Modifier.fillMaxWidth()
         ) {
             Column {
+                Spacer(modifier = Modifier.height(30.dp))
+                Button(
+                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                    onClick = {
+                        runCatching { ProcessBuilder("su", "-c", "setprop ctl.restart zygote").start() }
+                    }
+                ) {
+                    Text(text = stringResource(CommonR.string.softReboot))
+                }
+                Spacer(modifier = Modifier.height(16.dp))
                 val items = mutableListOf<Pair<String, @Composable () -> Unit>>()
 
                 items.add(
@@ -227,6 +245,18 @@ fun DetailPaneAndroid(
                     }
                 )
 
+                items.add(
+                    stringResource(id = R.string.disableFlagSecure_title) to {
+                        SwitchItem(
+                            icon = ImageVector.vectorResource(id = R.drawable.screenshot),
+                            title = stringResource(id = R.string.disableFlagSecure_title),
+                            summary = stringResource(id = R.string.disableFlagSecure_summary),
+                            checked = uiState.disableFlagSecure,
+                            onCheckedChange = { onEvent(AndroidEvent.DisableFlagSecure(it)) }
+                        )
+                    }
+                )
+
                 items.sortWith { a, b -> collator.compare(a.first, b.first) }
 
                 items.forEachIndexed { index, item ->
@@ -241,6 +271,7 @@ fun DetailPaneAndroid(
                 }
             }
         }
+
     }
 }
 
@@ -283,6 +314,9 @@ sealed interface AndroidEvent {
 
     @JvmInline
     value class DisableWritingToolkitGlobally(val value: Boolean) : AndroidEvent
+
+    @JvmInline
+    value class DisableFlagSecure(val value: Boolean) : AndroidEvent
 }
 
 fun SettingViewModel.onAndroidEvent(event: AndroidEvent) {
@@ -388,6 +422,14 @@ fun SettingViewModel.onAndroidEvent(event: AndroidEvent) {
                 preference.copy(
                     android = preference.android.copy(
                         disableWritingToolkitGlobally = event.value
+                    )
+                )
+            }
+
+            is AndroidEvent.DisableFlagSecure -> {
+                preference.copy(
+                    android = preference.android.copy(
+                        disableFlagSecure = event.value
                     )
                 )
             }
