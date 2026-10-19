@@ -128,10 +128,14 @@ fun DetailPaneSettings(
                         )
                     }
                 }
+                HorizontalDivider(
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                    thickness = 0.5.dp,
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                )
+                ChargingLimitItem()
             }
         }
-    }
-}
 
 sealed interface SettingsEvent {
     @JvmInline

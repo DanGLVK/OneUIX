@@ -2,6 +2,8 @@ package io.github.soclear.oneuix.common
 
 object Package {
     const val ANDROID = "android"
+    const val BIXBY_AGENT = "com.samsung.android.bixby.agent"
+    const val BIXBY_WAKEUP = "com.samsung.android.bixby.wakeup"
     const val BLUETOOTH = "com.android.bluetooth"
     const val BROWSER = "com.sec.android.app.sbrowser"
     const val BREEZY_WEATHER = "org.breezyweather"

@@ -22,6 +22,7 @@ import io.github.soclear.oneuix.R
 import kotlinx.coroutines.launch
 import io.github.soclear.oneuix.ui.category.Category
 import io.github.soclear.oneuix.ui.category.DetailPaneAndroid
+import io.github.soclear.oneuix.ui.category.DetailPaneBixby
 import io.github.soclear.oneuix.ui.category.DetailPaneBluetooth
 import io.github.soclear.oneuix.ui.category.DetailPaneBrowser
 import io.github.soclear.oneuix.ui.category.DetailPaneCalendar
@@ -47,6 +48,7 @@ import io.github.soclear.oneuix.ui.category.DetailPaneWatchManager
 import io.github.soclear.oneuix.ui.category.DetailPaneWeather
 import io.github.soclear.oneuix.ui.category.ListPaneCategory
 import io.github.soclear.oneuix.ui.category.onAndroidEvent
+import io.github.soclear.oneuix.ui.category.onBixbyEvent
 import io.github.soclear.oneuix.ui.category.onBluetoothEvent
 import io.github.soclear.oneuix.ui.category.onBrowserEvent
 import io.github.soclear.oneuix.ui.category.onCalendarEvent
@@ -178,6 +180,11 @@ fun SettingScreen(viewModel: SettingViewModel, modifier: Modifier = Modifier) {
                         Category.Browser -> DetailPaneBrowser(
                             uiState = preference.other,
                             onEvent = viewModel::onBrowserEvent
+                        )
+
+                        Category.Bixby -> DetailPaneBixby(
+                            uiState = preference.other,
+                            onEvent = viewModel::onBixbyEvent,
                         )
 
                         Category.Calendar -> DetailPaneCalendar(
