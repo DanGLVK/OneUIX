@@ -549,5 +549,4 @@
     <string name="seekbarFps_title">Limitar taxa de quadros da barra</string>
     <string name="seekbarFps_summary">Limita a animação da barra de mídia para reduzir travamentos no QS durante a reprodução</string>
     <string name="seekbarFps_rate">Taxa de quadros</string>
-    <string name="app_picker_all_apps">Todos os aplicativos</string>
 </resources>

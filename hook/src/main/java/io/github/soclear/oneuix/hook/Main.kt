@@ -32,8 +32,7 @@ class Main : XposedModule() {
         val preference = PreferenceProvider.loadPreference() ?: return@with
 
         if (preference.other.disableWritingToolkit &&
-            (preference.other.disableWritingToolkitPackages.isEmpty() ||
-                packageName in preference.other.disableWritingToolkitPackages)
+            packageName in preference.other.disableWritingToolkitPackages
         ) {
             Other.disableWritingToolkit()
         }
