@@ -25,6 +25,7 @@ import io.github.soclear.oneuix.hook.util.reflect
 import io.github.soclear.oneuix.hook.util.xlog
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.roundToInt
 
 @SuppressLint("PrivateApi")
@@ -38,24 +39,49 @@ object StatusBar {
         }
         try {
             afterAttach {
-                val clazz =
-                    classLoader.loadClass("com.android.systemui.statusbar.phone.IndicatorGardenAlgorithmCenterCutout")
-                if (left != null) {
-                    val method = clazz.getDeclaredMethod("calculateLeftPadding")
-                    xposedModule.hook(method).intercept { chain ->
-                        val inputProperties = chain.thisObject.reflect["inputProperties"]
-                        val density = inputProperties?.reflect?.get("density") as? Float ?: 1f
-                        (left * density).roundToInt()
+                // One UI 8.5 picks the IndicatorGardenAlgorithm implementation from the display's
+                // cutout type (IndicatorGardenAlgorithmFactory.makeAlgorithm):
+                //   CenterCutout      -> center hole-punch displays
+                //   NoCutout          -> no cutout (tablets, ...)
+                //   SidelingCenterCutout -> fold inner display / Sideling layout
+                // Each of them overrides the side padding calculation, so all three must be patched.
+                val classNames = listOf(
+                    "com.android.systemui.statusbar.phone.IndicatorGardenAlgorithmCenterCutout",
+                    "com.android.systemui.statusbar.phone.IndicatorGardenAlgorithmNoCutout",
+                    "com.android.systemui.statusbar.phone.IndicatorGardenAlgorithmSidelingCenterCutout",
+                )
+                val targets = buildList {
+                    if (left != null) add("calculateLeftPadding" to left)
+                    if (right != null) add("calculateRightPadding" to right)
+                }
+                val hooked = mutableListOf<String>()
+                val logged = AtomicBoolean(false)
+                classNames.forEach { className ->
+                    val clazz = try {
+                        classLoader.loadClass(className)
+                    } catch (_: Throwable) {
+                        return@forEach
+                    }
+                    val simpleName = className.substringAfterLast('.')
+                    targets.forEach { (methodName, dp) ->
+                        try {
+                            val method = clazz.getDeclaredMethod(methodName)
+                            xposedModule.hook(method).intercept { chain ->
+                                val inputProperties = chain.thisObject.reflect["inputProperties"]
+                                val density = inputProperties?.reflect?.get("density") as? Float ?: 1f
+                                val value = (dp * density).roundToInt()
+                                if (logged.compareAndSet(false, true)) {
+                                    xlog("statusBarPadding: active=$simpleName.$methodName -> ${value}px (density=$density)")
+                                }
+                                value
+                            }
+                            hooked += "$simpleName.$methodName"
+                        } catch (t: Throwable) {
+                            xlog("statusBarPadding: $simpleName.$methodName failed", t)
+                        }
                     }
                 }
-                if (right != null) {
-                    val method = clazz.getDeclaredMethod("calculateRightPadding")
-                    xposedModule.hook(method).intercept { chain ->
-                        val inputProperties = chain.thisObject.reflect["inputProperties"]
-                        val density = inputProperties?.reflect?.get("density") as? Float ?: 1f
-                        (right * density).roundToInt()
-                    }
-                }
+                xlog("statusBarPadding hooked: ${hooked.joinToString()}")
             }
         } catch (t: Throwable) {
             xlog(t)
