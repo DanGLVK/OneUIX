@@ -225,6 +225,7 @@
     <string name="app_picker_title">Sélectionner des applications</string>
     <string name="app_picker_search_hint">Rechercher un nom ou un package</string>
     <string name="app_picker_selected_count">Applications sélectionnées : %1$d</string>
+    <string name="app_picker_all_apps">Toutes les applications</string>
     <string name="app_picker_empty">Aucune application correspondante</string>
     <string name="powerMenuActionVisible_summary">Visible, position %1$d</string>
     <string name="powerMenuActionHidden_summary">Masqué</string>
@@ -303,7 +304,7 @@
     <string name="watchPairing_mode_wearos_cn">WearOS CN (GMS Chine)</string>
     <string name="watchPairing_mode_wearos_global">WearOS Global (GMS global)</string>
     <string name="disableWritingToolkit_title">Désactiver les outils d\'écriture</string>
-    <string name="disableWritingToolkit_summary">Ajoutez les applications sélectionnées à la portée du module et redémarrez-les pour retirer les outils d\'écriture Samsung de leurs menus de sélection de texte</string>
+    <string name="disableWritingToolkit_summary">S\'applique à toutes les applications de la portée du module, ou uniquement à celles sélectionnées. Redémarrez les applications concernées pour retirer les outils d\'écriture Samsung de leurs menus de sélection de texte</string>
     <string name="disableFlagSecure_title">Désactiver FLAG_SECURE</string>
     <string name="hideScreenshotDetection_title">Masquer les captures aux applications</string>
     <string name="hideScreenshotDetection_summary">Ajoutez les applications sélectionnées à la portée du module et redémarrez-les. Bloque les rappels de capture et les changements reconnus comme captures. Les captures restent visibles et les autres notifications de photos sont conservées</string>

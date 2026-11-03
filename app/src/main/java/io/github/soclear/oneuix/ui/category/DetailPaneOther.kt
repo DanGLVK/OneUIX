@@ -22,15 +22,15 @@ fun DetailPaneOther(
         SwitchItem(
             icon = ImageVector.vectorResource(R.drawable.format_letter_spacing),
             title = stringResource(R.string.disableWritingToolkit_title),
-            summary = stringResource(R.string.app_picker_selected_count, uiState.disableWritingToolkitPackages.size) +
+            summary = (if (uiState.disableWritingToolkitPackages.isEmpty())
+                stringResource(R.string.app_picker_all_apps)
+            else
+                stringResource(R.string.app_picker_selected_count, uiState.disableWritingToolkitPackages.size)) +
                 "\n" + stringResource(R.string.disableWritingToolkit_summary),
             clickable = true,
             onClick = onNavigateToWritingToolkitApps,
             checked = uiState.disableWritingToolkit,
-            onCheckedChange = {
-                onEvent(OtherEvent.DisableWritingToolkit(it))
-                if (it && uiState.disableWritingToolkitPackages.isEmpty()) onNavigateToWritingToolkitApps()
-            }
+            onCheckedChange = { onEvent(OtherEvent.DisableWritingToolkit(it)) }
         )
         SwitchItem(
             icon = ImageVector.vectorResource(R.drawable.screenshot),

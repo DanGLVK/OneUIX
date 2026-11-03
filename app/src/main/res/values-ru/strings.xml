@@ -95,6 +95,7 @@
     <string name="app_picker_title">Выбор приложений</string>
     <string name="app_picker_search_hint">Поиск по названию или имени пакета</string>
     <string name="app_picker_selected_count">Выбрано приложений: %1$d</string>
+    <string name="app_picker_all_apps">Все приложения</string>
     <string name="app_picker_empty">Нет подходящих приложений</string>
     <string name="customPowerMenu_title">Настроить действия меню питания</string>
     <string name="powerMenuActionVisible_summary">Показано, позиция %1$d</string>
@@ -192,7 +193,7 @@
     <string name="enableMARsAlarmLogging_summary">Записывать успешные перехваты в Logcat (ограничено одним разом в минуту)</string>
 
     <string name="disableWritingToolkit_title">Отключить инструменты для письма</string>
-    <string name="disableWritingToolkit_summary">Добавьте выбранные приложения в область действия модуля и перезапустите их, чтобы убрать инструменты для письма Samsung из меню выделения текста</string>
+    <string name="disableWritingToolkit_summary">Применяется ко всем приложениям в области действия модуля или только к выбранным. Перезапустите затронутые приложения, чтобы убрать инструменты для письма Samsung из меню выделения текста</string>
     <string name="disableFlagSecure_title">Отключить FLAG_SECURE</string>
     <string name="hideScreenshotDetection_title">Скрывать снимки экрана от приложений</string>
     <string name="hideScreenshotDetection_summary">Добавьте выбранные приложения в область действия модуля и перезапустите их. Блокируются уведомления о захвате экрана и распознанных снимках. Снимки видимы при выборе фото; уведомления об обычных фото сохраняются</string>

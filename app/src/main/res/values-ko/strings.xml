@@ -95,6 +95,7 @@
     <string name="app_picker_title">앱 선택</string>
     <string name="app_picker_search_hint">앱 이름 또는 패키지 이름 검색</string>
     <string name="app_picker_selected_count">선택한 앱: %1$d</string>
+    <string name="app_picker_all_apps">모든 앱</string>
     <string name="app_picker_empty">일치하는 앱이 없습니다</string>
     <string name="customPowerMenu_title">전원 메뉴 버튼 커스텀</string>
     <string name="powerMenuActionVisible_summary">표시됨, 위치 %1$d</string>
@@ -192,7 +193,7 @@
     <string name="enableMARsAlarmLogging_summary">성공적인 인터셉트를 Logcat에 기록합니다(1분마다 한 번으로 제한).</string>
 
     <string name="disableWritingToolkit_title">글쓰기 도구 비활성화</string>
-    <string name="disableWritingToolkit_summary">선택한 앱을 모듈 적용 범위에 추가하고 다시 시작하면 텍스트 선택 메뉴에서 Samsung 글쓰기 도구가 제거됩니다</string>
+    <string name="disableWritingToolkit_summary">모듈 적용 범위의 모든 앱에 적용하거나, 선택한 앱에만 적용합니다. 텍스트 선택 메뉴에서 Samsung 글쓰기 도구를 제거하려면 해당 앱을 다시 시작하세요</string>
     <string name="disableFlagSecure_title">FLAG_SECURE 비활성화</string>
     <string name="hideScreenshotDetection_title">앱에서 스크린샷 감지 숨기기</string>
     <string name="hideScreenshotDetection_summary">선택한 앱을 모듈 적용 범위에 추가한 후 다시 시작하세요. 스크린샷 콜백과 스크린샷으로 식별된 변경 알림만 차단합니다. 사진 선택기에서 스크린샷을 볼 수 있으며 일반 사진 알림은 유지됩니다</string>

@@ -220,6 +220,7 @@
     <string name="app_picker_title">Select apps</string>
     <string name="app_picker_search_hint">Search app name or package name</string>
     <string name="app_picker_selected_count">Selected apps: %1$d</string>
+    <string name="app_picker_all_apps">All apps</string>
     <string name="app_picker_empty">No matching apps</string>
     <string name="powerMenuActionVisible_summary">Visible, position %1$d</string>
     <string name="powerMenuActionHidden_summary">Hidden</string>
@@ -322,7 +323,7 @@
     <string name="hideLockscreenStatusBar_summary">Keep the lock screen clean by hiding the status bar</string>
 
     <string name="disableWritingToolkit_title">Disable Writing Toolkit</string>
-    <string name="disableWritingToolkit_summary">Add the selected apps to the module scope and restart them to remove Samsung Writing Toolkit from their text selection menus</string>
+    <string name="disableWritingToolkit_summary">Applies to every app in the module scope, or only to the selected apps. Restart affected apps to remove Samsung Writing Toolkit from their text selection menus</string>
     <string name="disableFlagSecure_title">Disable FLAG_SECURE</string>
     <string name="hideScreenshotDetection_title">Hide screenshots from apps</string>
     <string name="hideScreenshotDetection_summary">Add the selected apps to the module scope and restart them. Block screenshot callbacks and recognized screenshot change notifications. Screenshots remain visible in photo pickers; other photo notifications are preserved</string>

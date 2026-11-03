@@ -225,6 +225,7 @@
     <string name="app_picker_title">选择应用</string>
     <string name="app_picker_search_hint">搜索应用名或包名</string>
     <string name="app_picker_selected_count">已选择 %1$d 个应用</string>
+    <string name="app_picker_all_apps">所有应用</string>
     <string name="app_picker_empty">没有匹配的应用</string>
     <string name="powerMenuActionVisible_summary">已显示，位置 %1$d</string>
     <string name="powerMenuActionHidden_summary">已隐藏</string>
@@ -303,7 +304,7 @@
     <string name="watchPairing_mode_wearos_cn">WearOS CN（国行 GMS）</string>
     <string name="watchPairing_mode_wearos_global">WearOS Global（外版 GMS）</string>
     <string name="disableWritingToolkit_title">禁用写作工具包</string>
-    <string name="disableWritingToolkit_summary">将所选应用加入模块作用域并重启应用，从其文本选择菜单中移除三星写作工具包</string>
+    <string name="disableWritingToolkit_summary">应用于模块作用域内的所有应用，或仅应用于所选应用。重启受影响的应用程序，以从文本选择菜单中移除三星写作工具包</string>
     <string name="disableFlagSecure_title">禁用安全标记 (FLAG_SECURE)</string>
     <string name="hideScreenshotDetection_title">对应用隐藏截图行为</string>
     <string name="hideScreenshotDetection_summary">将所选应用加入模块作用域并重启应用后生效。屏蔽截图回调与识别到的截图变更通知；仍可查看截图，普通照片通知保留</string>
