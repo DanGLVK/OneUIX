@@ -50,7 +50,6 @@ fun DetailPaneHooks(modifier: Modifier = Modifier) {
         FeatureHookInfo(R.string.grantGmsExactAlarm_title, R.string.grantGmsExactAlarm_summary, R.string.hook_tech_liftFcmNetworkLimit),
         FeatureHookInfo(R.string.enableMARsAlarmLogging_title, R.string.enableMARsAlarmLogging_summary, R.string.hook_tech_liftFcmNetworkLimit),
         FeatureHookInfo(R.string.disableScreenWakeOnPowerUnplugged_title, R.string.hook_desc_disableScreenWakeOnPowerUnplugged, R.string.hook_tech_disableScreenWakeOnPowerUnplugged),
-        FeatureHookInfo(R.string.disableWritingToolkitGlobally_title, R.string.hook_desc_disableWritingToolkitGlobally, R.string.hook_tech_disableWritingToolkitGlobally),
     )
 
     val bluetoothFeatures = listOf(

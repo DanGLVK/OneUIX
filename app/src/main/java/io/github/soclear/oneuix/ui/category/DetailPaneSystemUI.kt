@@ -64,6 +64,7 @@ private const val ESIM_ADAPTER_SIM_BOTH = 2
 fun DetailPaneSystemUI(
     uiState: Preference.SystemUI,
     onEvent: (SystemUIEvent) -> Unit,
+    onNavigateToAppPicker: () -> Unit,
     modifier: Modifier = Modifier,
     onNavigateToNetworkSpeed: () -> Unit = {}
 ) {
@@ -541,6 +542,16 @@ fun DetailPaneSystemUI(
                     )
                 })
 
+                items.add(stringResource(id = R.string.alignStatusBarContentToTop_title) to {
+                    SwitchItem(
+                        icon = ImageVector.vectorResource(id = R.drawable.padding),
+                        title = stringResource(R.string.alignStatusBarContentToTop_title),
+                        summary = stringResource(R.string.alignStatusBarContentToTop_summary),
+                        checked = uiState.statusBar.alignStatusBarContentToTop,
+                        onCheckedChange = { onEvent(SystemUIEvent.StatusBar.AlignContentToTop(it)) }
+                    )
+                })
+
                 items.sortWith { a, b -> collator.compare(a.first, b.first) }
                 items.forEachIndexed { index, item ->
                     item.second()
@@ -872,6 +883,15 @@ fun DetailPaneSystemUI(
                     )
                 })
 
+                items.add(stringResource(id = R.string.hideAODChargingInfo_title) to {
+                    SwitchItem(
+                        icon = ImageVector.vectorResource(id = R.drawable.battery),
+                        title = stringResource(id = R.string.hideAODChargingInfo_title),
+                        checked = uiState.aod.hideAODChargingInfo,
+                        onCheckedChange = { onEvent(SystemUIEvent.AOD.HideAODChargingInfo(it)) }
+                    )
+                })
+
                 items.sortWith { a, b -> collator.compare(a.first, b.first) }
                 items.forEachIndexed { index, item ->
                     item.second()
@@ -1153,6 +1173,16 @@ fun DetailPaneSystemUI(
                     )
                 })
 
+                items.add(stringResource(id = R.string.hideLockscreenEmergencyButton_title) to {
+                    SwitchItem(
+                        icon = ImageVector.vectorResource(id = R.drawable.block),
+                        title = stringResource(R.string.hideLockscreenEmergencyButton_title),
+                        summary = stringResource(R.string.hideLockscreenEmergencyButton_summary),
+                        checked = uiState.other.hideLockscreenEmergencyButton,
+                        onCheckedChange = { onEvent(SystemUIEvent.Other.HideLockscreenEmergencyButton(it)) }
+                    )
+                })
+
                 items.sortWith { a, b -> collator.compare(a.first, b.first) }
                 items.forEachIndexed { index, item ->
                     item.second()
@@ -1291,6 +1321,7 @@ sealed interface SystemUIEvent {
         @JvmInline value class SuppressSlowCharging(val value: Boolean) : StatusBar
         @JvmInline value class ChargingCurrentOffset(val value: Int) : StatusBar
         @JvmInline value class NetworkSpeedLayout(val value: Int) : StatusBar
+        @JvmInline value class AlignContentToTop(val value: Boolean) : StatusBar
 
         @JvmInline value class ShowNetworkSpeedArrows(val value: Boolean) : StatusBar
 
@@ -1344,6 +1375,7 @@ sealed interface SystemUIEvent {
         @JvmInline value class HideAODStatusBar(val value: Boolean) : AOD
         @JvmInline value class EdgeLightingDoubleTapToOpenApp(val value: Boolean) : AOD
         @JvmInline value class EdgeLightingShowBrightWhenOffScreen(val value: Boolean) : AOD
+        @JvmInline value class HideAODChargingInfo(val value: Boolean) : AOD
     }
 
     sealed interface MusicWaves : SystemUIEvent {
@@ -1377,6 +1409,7 @@ sealed interface SystemUIEvent {
         @JvmInline value class CustomPowerMenu(val value: Boolean) : Other
         @JvmInline value class PowerMenuActions(val value: List<PowerMenuAction>) : Other
         @JvmInline value class UseBreezyWeather(val value: Boolean) : Other
+        @JvmInline value class HideLockscreenEmergencyButton(val value: Boolean) : Other
     }
 }
 
@@ -1426,6 +1459,7 @@ fun SettingViewModel.onSystemUIEvent(event: SystemUIEvent) {
                 is SystemUIEvent.StatusBar.StatusBarMaxNotificationIcons -> systemUI.statusBar.copy(statusBarMaxNotificationIcons = event.value)
                 is SystemUIEvent.StatusBar.StatusBarRightPaddingDp -> systemUI.statusBar.copy(statusBarRightPaddingDp = event.value)
                 is SystemUIEvent.StatusBar.SupportRealTimeNetworkSpeed -> systemUI.statusBar.copy(supportRealTimeNetworkSpeed = event.value)
+                is SystemUIEvent.StatusBar.AlignContentToTop -> systemUI.statusBar.copy(alignStatusBarContentToTop = event.value)
                 is SystemUIEvent.StatusBar.UpdateStatusBarClockEverySecond -> systemUI.statusBar.copy(updateStatusBarClockEverySecond = event.value)
             }))
             is SystemUIEvent.QS -> preference.copy(systemUI = systemUI.copy(qs = when (event) {
@@ -1454,6 +1488,7 @@ fun SettingViewModel.onSystemUIEvent(event: SystemUIEvent) {
                 is SystemUIEvent.AOD.DisableLockscreenWidgetBlur -> systemUI.aod.copy(disableLockscreenWidgetBlur = event.value)
                 is SystemUIEvent.AOD.RemoveWidgetBackgrounds -> systemUI.aod.copy(removeWidgetBackgrounds = event.value)
                 is SystemUIEvent.AOD.HideAODStatusBar -> systemUI.aod.copy(hideAODStatusBar = event.value)
+                is SystemUIEvent.AOD.HideAODChargingInfo -> systemUI.aod.copy(hideAODChargingInfo = event.value)
                 is SystemUIEvent.AOD.EdgeLightingDoubleTapToOpenApp -> systemUI.aod.copy(edgeLightingDoubleTapToOpenApp = event.value)
                 is SystemUIEvent.AOD.EdgeLightingShowBrightWhenOffScreen -> systemUI.aod.copy(edgeLightingShowBrightWhenOffScreen = event.value)
             }))
@@ -1489,6 +1524,7 @@ fun SettingViewModel.onSystemUIEvent(event: SystemUIEvent) {
                 is SystemUIEvent.Other.CustomPowerMenu -> systemUI.other.copy(customPowerMenu = event.value)
                 is SystemUIEvent.Other.PowerMenuActions -> systemUI.other.copy(powerMenuActions = event.value)
                 is SystemUIEvent.Other.UseBreezyWeather -> systemUI.other.copy(useBreezyWeather = event.value)
+                is SystemUIEvent.Other.HideLockscreenEmergencyButton -> systemUI.other.copy(hideLockscreenEmergencyButton = event.value)
             }))
         }
     }

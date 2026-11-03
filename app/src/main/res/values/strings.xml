@@ -131,6 +131,7 @@
     <string name="immersiveModeQsTile_title">Enable Immersive mode Quick Settings tile</string>
     <string name="rootImmersiveModeQsTile_summary">Requires root access. Add the tile manually; tap it to hide or restore the status bar</string>
     <string name="outdoorModeQsTile_label">Outdoor mode</string>
+    <string name="autoBrightnessQsTile_label">Auto brightness</string>
     <string name="setStatusBarClockTextScale_title">Set status bar clock scale factor</string>
     <string name="physicalEsimAdapterWorkaround_title">Workaround for physical eSIM adapter</string>
     <string name="physicalEsimAdapterWorkaround_summary">Hides the icon for the selected SIM card if there is no service or only emergency calls are available</string>
@@ -187,6 +188,20 @@
     <string name="disableNotificationShadows_summary">Improves performance by removing shadows from notification cards</string>
     <string name="disableProgressBarOutline_title">Disable progress bar outline</string>
     <string name="disableProgressBarOutline_summary">Removes the white border and thumb outline from the media player progress bar</string>
+    <string name="showWiFiLinkSpeed_title">Show current link speed in Wi-Fi list</string>
+    <string name="showWiFiLinkSpeed_summary">Format is Tx, Rx in Mbps</string>
+    <string name="showMorePlaybackSpeeds_title">Add 3.0x and 4.0x playback speeds to video player</string>
+    <string name="showMorePlaybackSpeeds_summary">Includes local video player and built-in browser player</string>
+    <string name="redirect_custom_tab_title">Force links to open in external Samsung Internet</string>
+    <string name="redirect_custom_tab_summary">When Samsung Internet is set as the default browser, many apps open links in a limited in-app Samsung Internet Custom Tab. Enable this to force links out of the app and open them in the full Samsung Internet browser.</string>
+    <string name="blockGalaxyStoreAds_title">Remove ads in Galaxy Store</string>
+    <string name="galaxyStoreRegion_title">Galaxy Store SIM operator (MCC+MNC)</string>
+    <string name="galaxyStoreRegion_summary">Enter 5 or 6 digits, keeping leading zeros, then tap Confirm to save. Leave blank for no modification. Restart Galaxy Store to apply.</string>
+    <string name="galaxyStoreRegion_reference">Look up country and operator codes (ITU)</string>
+    <string name="blockGalaxyStoreAds_summary">Remove splash screen ads, recommended ads/pop-ups, and installation age restriction pop-ups</string>
+    <string name="supportAllCameraMenu_title">Show all camera menus</string>
+    <string name="supportAllCameraMenu_summary">Shutter sound, Auto HDR, Log, Frame watermark</string>
+    <string name="disableCameraTemperatureCheck_title">Disable camera temperature check</string>
     <string name="disableScreenshotCaptureSound_title">Disable screenshot sound</string>
     <string name="disableNotificationGrouping_title">Disable notification grouping</string>
     <string name="disableNotificationGrouping_summary">Prevent status bar icon merging and notification center grouping for same-app notifications</string>
@@ -202,6 +217,10 @@
     <string name="hideCutoutInReversePortrait_summary">Hides the camera cutout space when the device is upside down (rotation 2)</string>
 
     <!-- Power Menu -->
+    <string name="app_picker_title">Select apps</string>
+    <string name="app_picker_search_hint">Search app name or package name</string>
+    <string name="app_picker_selected_count">Selected apps: %1$d</string>
+    <string name="app_picker_empty">No matching apps</string>
     <string name="powerMenuActionVisible_summary">Visible, position %1$d</string>
     <string name="powerMenuActionHidden_summary">Hidden</string>
     <string name="moveUp">Up</string>
@@ -232,8 +251,6 @@
     <string name="showMoreBatteryInfo_summary">Settings -> About phone -> Battery information</string>
     <string name="showPackageInfo_title">Show package info on App Info page</string>
     <string name="showPackageInfo_summary">Long press or double tap to copy</string>
-    <string name="showWiFiLinkSpeed_title">Show current link speed in Wi-Fi list</string>
-    <string name="showWiFiLinkSpeed_summary">Format is Tx, Rx in Mbps</string>
     <string name="supportAnyFont_title">Support any font</string>
     <string name="supportAutoPowerOnOff_title">Support Auto power on/off</string>
     <string name="supportAutoPowerOnOff_summary">Settings -> Reset -> Auto power on/off</string>
@@ -242,30 +259,32 @@
     <string name="isOpStyleCHN_title">Mainland China style call log</string>
     <string name="preferRecordingButton_title">Show \'Record\' button instead of \'Add call\' button on call screen</string>
     <string name="showGeocodedLocationInRecentCall_title">Show caller location in recent calls</string>
+    <string name="hideAODChargingInfo_title">Hide AOD charging information</string>
+    <string name="enableChineseHolidayDisplay_title">Show Chinese holidays in Calendar</string>
+    <string name="supportBlockMessage_title">Support message blocking</string>
+    <string name="setThemeTrialNeverExpired_title">Never expire theme and icon trials</string>
+    <string name="spoofBrowserCountryCodeToUS_title">Spoof Browser Region to US</string>
+    <string name="spoofBrowserCountryCodeToUS_summary">Customize search engines and Ad blockers</string>
+    <string name="noAIWatermark_title">Disable AI watermark</string>
+    <string name="noAIWatermark_summary">Includes Photo Editor and Creative Studio</string>
+    <string name="hideSamsungHealthDiscover_title">Hide Discover tab</string>
+    <string name="bypassHealthMonitorCountryCheck_title">Bypass Samsung Health Monitor country check</string>
+    <string name="bypassHealthMonitorCountryCheck_summary">Allow using Health Monitor in unsupported countries</string>
+    <string name="useSPenGoogleTranslate_title">Use Google Translate for S Pen</string>
+    <string name="useSPenGoogleTranslate_summary">Switch S Pen translate source from Baidu to Google</string>
     <string name="supportCallAndTextOnOtherDevices_title">Support call &amp; text on other devices</string>
     <string name="supportCallAndTextOnOtherDevices_summary">Settings -> Connected devices -> Call &amp; text on other devices</string>
     <string name="supportVoiceCallRecording_title">Support call recording</string>
 
     <!-- Camera -->
-    <string name="disableCameraTemperatureCheck_title">Disable camera temperature check</string>
-    <string name="supportAllCameraMenu_title">Show all camera menus</string>
-    <string name="supportAllCameraMenu_summary">Shutter sound, Auto HDR, Log, Frame watermark</string>
 
     <!-- Other Apps & Features -->
-    <string name="blockGalaxyStoreAds_title">Remove ads in Galaxy Store</string>
-    <string name="blockGalaxyStoreAds_summary">Remove splash screen ads, recommended ads/pop-ups, and installation age restriction pop-ups</string>
-    <string name="bypassHealthMonitorCountryCheck_title">Bypass Samsung Health Monitor country check</string>
-    <string name="bypassHealthMonitorCountryCheck_summary">Allow using Health Monitor in unsupported countries</string>
     <string name="customizeBrowserSearchEngine_title">Customize browser search engine</string>
     <string name="customizeBrowserSearchEngine_summary">Mainland China ROM exclusive, supports Google and Bing</string>
-    <string name="enableChineseHolidayDisplay_title">Show Chinese holidays in Calendar</string>
     <string name="makeAllUserAppsAvailable_title">Make all user apps available for app cloning</string>
-    <string name="noAIWatermark_title">Disable Photo Editor AI watermark</string>
-    <string name="noAIWatermark_summary">Includes Photo Editor and Creative Studio</string>
     <string name="hideAppsSearchBar_title">Hide search bar in app drawer</string>
     <string name="removeShortcutBadge_title">Remove shortcut badges</string>
     <string name="removeShortcutBadge_summary">Remove the original app badge from the bottom-right corner of home screen shortcuts</string>
-    <string name="setThemeTrialNeverExpired_title">Never expire theme and icon trials</string>
     <string name="setWeatherProviderCN_title">Set weather provider to China Weather</string>
     <string name="useBreezyWeather_title">Breezy Weather provider</string>
     <string name="useBreezyWeather_summary">Replace Samsung Weather with Breezy Weather data for the lock screen and AOD. Requires Breezy Weather app with \'Weather Provider\' enabled and org.breezyweather added to the module scope in LSPosed.</string>
@@ -281,15 +300,10 @@
     <string name="memoryUsagePosition_title">Memory usage position</string>
     <string name="memoryUsagePosition_bottom">Bottom</string>
     <string name="memoryUsagePosition_top">Top</string>
-    <string name="showMorePlaybackSpeeds_title">Add 3.0x and 4.0x playback speeds to video player</string>
-    <string name="showMorePlaybackSpeeds_summary">Includes local video player and built-in browser player</string>
-    <string name="redirect_custom_tab_title">Force links to open in external Samsung Internet</string>
-    <string name="redirect_custom_tab_summary">When Samsung Internet is set as the default browser, many apps open links in a limited in-app Samsung Internet Custom Tab. Enable this to force links out of the app and open them in the full Samsung Internet browser.</string>
     <string name="supportAllGallerySettings_title">Show all Gallery settings</string>
     <string name="supportAllGallerySettings_summary">Super HDR, Audio eraser, Auto create stories, Identify contents in images, Trash, Convert HEIF images when sharing, Convert HDR10+ videos when sharing</string>
     <string name="supportAllNotesFeatures_title">Support all Samsung Notes features</string>
     <string name="supportAllNotesFeatures_summary">Math solver, AI text to image, Sketch to image, Voice to text, OCR, Translation</string>
-    <string name="supportBlockMessage_title">Support message blocking</string>
     <string name="watch_pairing">Watch Pairing</string>
     <string name="watchPairing_connectionMode_title">Watch connection mode</string>
     <string name="watchPairing_connectionMode_summary">Choose how Galaxy Wearable handles WearOS region mode</string>
@@ -302,18 +316,16 @@
     <string name="supplementChinaWearOsGms_summary">Downloads China-specific Google Wearable package (com.google.android.wearable.app.cn)</string>
 
     <!-- Browser & SPen -->
-    <string name="spoofBrowserCountryCodeToUS_title">Spoof Samsung Browser country to US</string>
-    <string name="spoofBrowserCountryCodeToUS_summary">Unlock features like Google Search and Bing in regions where they are restricted</string>
-    <string name="useSPenGoogleTranslate_title">Use Google Translate for SPen AirView</string>
-    <string name="useSPenGoogleTranslate_summary">Replace the default dictionary with Google Translate for SPen AirView Dictionary</string>
 
     <!-- Lockscreen -->
     <string name="hideLockscreenStatusBar_title">Hide status bar on lock screen</string>
     <string name="hideLockscreenStatusBar_summary">Keep the lock screen clean by hiding the status bar</string>
 
-    <string name="disableWritingToolkitGlobally_title">Disable Writing Toolkit globally</string>
-    <string name="disableWritingToolkitGlobally_summary">Removes Samsung Writing Toolkit from text selection menus in all apps through the System Framework</string>
+    <string name="disableWritingToolkit_title">Disable Writing Toolkit</string>
+    <string name="disableWritingToolkit_summary">Add the selected apps to the module scope and restart them to remove Samsung Writing Toolkit from their text selection menus</string>
     <string name="disableFlagSecure_title">Disable FLAG_SECURE</string>
+    <string name="hideScreenshotDetection_title">Hide screenshots from apps</string>
+    <string name="hideScreenshotDetection_summary">Add the selected apps to the module scope and restart them. Block screenshot callbacks and recognized screenshot change notifications. Screenshots remain visible in photo pickers; other photo notifications are preserved</string>
     <string name="disableFlagSecure_summary">Allow screenshots and screen recording in secure windows</string>
 
     <!-- Backup & Restore -->
@@ -523,8 +535,6 @@
     <string name="recentsGridThreeRows_summary">Display Recents Grid style in 3 rows</string>
     <string name="hook_desc_disableScreenWakeOnPowerUnplugged">Stops the screen from waking when the charger is unplugged by dropping the unplug wake trigger in the power service.</string>
     <string name="hook_tech_disableScreenWakeOnPowerUnplugged">Hooks: com.android.server.power.PowerManagerService.wakePowerGroupLocked; clears the wake-on-unplug configuration.</string>
-    <string name="hook_desc_disableWritingToolkitGlobally">Disables the Samsung Writing Toolkit system-wide by forcing its enterprise policy keys off.</string>
-    <string name="hook_tech_disableWritingToolkitGlobally">Hooks: com.android.server.enterprise.EDMProxyService.</string>
     <string name="hook_desc_hideSmartViewQsTile">Prevents the Smart View (Smart Mirroring) tile from being created in Quick Settings.</string>
     <string name="hook_tech_hideSmartViewQsTile">Hooks: com.android.systemui.qs.QSTileHost.createTile.</string>
     <string name="hook_desc_networkSpeedThreshold">Hides the status bar network speed readout below a configurable KB/s threshold.</string>
@@ -599,4 +609,24 @@
     <string name="edgeLightingDoubleTapToOpenApp_summary">Require a double tap instead of a single tap to open the app from an edge lighting notification</string>
     <string name="edgeLightingShowBrightWhenOffScreen_title">Show bright on when off screen</string>
     <string name="edgeLightingShowBrightWhenOffScreen_summary">Show edge lighting at full brightness while the screen is off</string>
+    <string name="nfc_filter_title">NFC card filter</string>
+    <string name="nfc_service">NFC service</string>
+    <string name="nfc_filter_summary">Add NFC (com.android.nfc) to the module scope and restart the phone once. List changes apply immediately. Tap a saved card to edit its note.</string>
+    <string name="nfc_mode_off">Off</string>
+    <string name="nfc_mode_blacklist">Blacklist: ignore listed cards</string>
+    <string name="nfc_mode_whitelist">Whitelist: only recognize listed cards</string>
+    <string name="nfc_scan_hint">Hold a card near the phone to read its UID, or enter it manually, then save. Cards can be read here even when filtered.</string>
+    <string name="nfc_unavailable">This device does not support NFC. You can still enter UIDs manually.</string>
+    <string name="nfc_disabled">Turn on NFC to read a card, or enter its UID manually.</string>
+    <string name="nfc_settings">NFC settings</string>
+    <string name="nfc_uid_invalid">Enter complete hexadecimal bytes, such as 92014119.</string>
+    <string name="nfc_note">Note (optional)</string>
+    <string name="nfc_save">Save / update</string>
+    <string name="nfc_delete">Delete</string>
+    <string name="alignStatusBarContentToTop_title">Align status bar content to the top</string>
+    <string name="alignStatusBarContentToTop_summary">Portrait mode only. Keeps the original status bar height and app insets.</string>
+    <string name="hideLockscreenEmergencyButton_title">Hide lock screen emergency call button</string>
+    <string name="hideLockscreenEmergencyButton_summary">Removes the emergency call shortcut from the unlock screen. This makes emergency dialing less accessible.</string>
+    <string name="modifyDockBottomPadding_title">Modify home screen dock bottom padding</string>
+    <string name="modifyDockBottomPadding_summary">Phones in portrait mode: %1$.1f dp. Set to 0 to remove bottom padding. May overlap the gesture area.</string>
 </resources>

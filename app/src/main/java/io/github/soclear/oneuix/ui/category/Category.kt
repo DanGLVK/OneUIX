@@ -12,10 +12,10 @@ enum class CategoryType(val labelRes: Int) {
 
 enum class Category(val packageName: String, val type: CategoryType) {
     Android(Package.ANDROID, CategoryType.System),
-    Bixby(Package.BIXBY_AGENT, CategoryType.App),
     Bluetooth(Package.BLUETOOTH, CategoryType.System),
     SystemUI(Package.SYSTEMUI, CategoryType.System),
     Settings(Package.SETTINGS, CategoryType.System),
+    Bixby(Package.BIXBY_AGENT, CategoryType.App),
     Call(Package.DIALER, CategoryType.App),
     Camera(Package.CAMERA, CategoryType.App),
     Browser(Package.BROWSER, CategoryType.App),
@@ -23,9 +23,11 @@ enum class Category(val packageName: String, val type: CategoryType) {
     DualApp(Package.DUAL_APP, CategoryType.App),
     Gallery(Package.GALLERY, CategoryType.App),
     GalaxyStore(Package.STORE, CategoryType.App),
+    Health(Package.HEALTH, CategoryType.App),
     HealthMonitor(Package.HEALTH_MONITOR, CategoryType.App),
     Launcher(Package.LAUNCHER, CategoryType.App),
     Messaging(Package.MESSAGING, CategoryType.App),
+    NFC(Package.NFC, CategoryType.App),
     Notes(Package.NOTES, CategoryType.App),
     PhotoRetouching(Package.PHOTO_RETOUCHING, CategoryType.App),
     SketchBook(Package.SKETCH_BOOK, CategoryType.App),
@@ -34,5 +36,6 @@ enum class Category(val packageName: String, val type: CategoryType) {
     Video(Package.VIDEO, CategoryType.App),
     WatchManager(Package.WATCH_MANAGER, CategoryType.App),
     Weather(Package.WEATHER, CategoryType.App),
+    Other("", CategoryType.App),
     Hooks(BuildConfig.APPLICATION_ID, CategoryType.Technical);
 }

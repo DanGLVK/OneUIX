@@ -9,7 +9,6 @@ import io.github.soclear.oneuix.hook.systemui.EdgeLighting
 import io.github.soclear.oneuix.hook.systemui.ESIM
 import io.github.soclear.oneuix.hook.systemui.HideBatteryIcon
 import io.github.soclear.oneuix.hook.systemui.Notification
-import io.github.soclear.oneuix.hook.systemui.Other
 import io.github.soclear.oneuix.hook.systemui.QS
 import io.github.soclear.oneuix.hook.systemui.StatusBar
 import io.github.soclear.oneuix.hook.systemui.SystemLeaks
@@ -17,6 +16,7 @@ import io.github.soclear.oneuix.hook.systemui.VolumeFix
 import io.github.soclear.oneuix.hook.systemui.powermenu.PowerMenu
 import io.github.soclear.oneuix.hook.util.PreferenceProvider
 import io.github.soclear.oneuix.hook.util.addAssetPath
+import io.github.soclear.oneuix.hook.systemui.Other as SystemUIOther
 import io.github.soclear.oneuix.hook.util.xlog
 
 class Main : XposedModule() {
@@ -30,6 +30,18 @@ class Main : XposedModule() {
         xlog("onPackageReady pkg=$packageName process=$processName first=$isFirstPackage")
         // if (!isFirstPackage) return@with
         val preference = PreferenceProvider.loadPreference() ?: return@with
+
+        if (preference.other.disableWritingToolkit &&
+            packageName in preference.other.disableWritingToolkitPackages
+        ) {
+            Other.disableWritingToolkit()
+        }
+
+        if (preference.other.hideScreenshotDetection &&
+            packageName in preference.other.hideScreenshotDetectionPackages
+        ) {
+            Other.hideScreenshotDetection()
+        }
 
         when (packageName) {
             Package.BIXBY_AGENT, Package.BIXBY_WAKEUP -> {
@@ -119,6 +131,12 @@ class Main : XposedModule() {
                 }
             }
 
+            Package.HEALTH -> {
+                if (preference.other.hideSamsungHealthDiscover) {
+                    SamsungHealth.hideDiscover()
+                }
+            }
+
             Package.HEALTH_MONITOR -> {
                 if (preference.other.bypassHealthMonitorCountryCheck) {
                     HealthMonitor.bypassCountryCheck()
@@ -134,6 +152,10 @@ class Main : XposedModule() {
             }
 
             Package.LAUNCHER -> {
+                if (preference.other.modifyDockBottomPadding) {
+                    Launcher.setDockBottomPadding(preference.other.dockBottomPaddingDp)
+                }
+
                 if (preference.other.showMemoryUsageInRecents) {
                     Launcher.showMemoryUsageInRecents(
                         preference.other.memoryUsageHeight,
@@ -190,6 +212,8 @@ class Main : XposedModule() {
                     Messaging.isSupportBlock()
                 }
             }
+
+            Package.NFC -> NFC.filterNfcCards()
 
             Package.NOTES -> {
                 if (preference.other.supportAllNotesFeatures) {
@@ -262,6 +286,9 @@ class Main : XposedModule() {
             }
 
             Package.STORE -> {
+                if (preference.other.setGalaxyStoreSimOperator) {
+                    GalaxyStore.setRegion(preference.other.galaxyStoreSimOperator)
+                }
                 if (preference.other.blockGalaxyStoreAds) {
                     GalaxyStore.blockGalaxyStoreAds()
                 }
@@ -302,6 +329,14 @@ class Main : XposedModule() {
                         preference.systemUI.statusBar.batteryIconHeightScale
                     } else null
                     StatusBar.setBatteryIconScale(widthScale, heightScale)
+                }
+
+                if (preference.systemUI.statusBar.alignStatusBarContentToTop) {
+                    StatusBar.alignContentToTop()
+                }
+
+                if (preference.systemUI.other.hideLockscreenEmergencyButton) {
+                    SystemUIOther.hideLockscreenEmergencyButton()
                 }
 
                 if (preference.systemUI.statusBar.hideBatteryPercentageSign) {
@@ -462,16 +497,20 @@ class Main : XposedModule() {
                     QS.showTraditionalChineseDateOnQS()
                 }
 
+                if (preference.systemUI.aod.hideAODChargingInfo) {
+                    AOD.hideAODChargingInfo()
+                }
+
                 if (preference.systemUI.aod.hideAODStatusBar) {
                     AOD.hideAODStatusBar()
                 }
 
                 if (preference.systemUI.aod.disableLockscreenWidgetBlur) {
-                    Other.disableLockscreenWidgetBlur()
+                    SystemUIOther.disableLockscreenWidgetBlur()
                 }
 
                 if (preference.systemUI.aod.removeWidgetBackgrounds) {
-                    Other.removeWidgetBackgrounds()
+                    SystemUIOther.removeWidgetBackgrounds()
                 }
 
                 if (preference.systemUI.aod.aodLockSupportLunar) {
@@ -487,19 +526,19 @@ class Main : XposedModule() {
                 }
 
                 if (preference.systemUI.other.hideCutoutInReversePortrait) {
-                    Other.hideCutoutInReversePortrait()
+                    SystemUIOther.hideCutoutInReversePortrait()
                 }
                 if (preference.systemUI.other.disableMediaPlayerMarquee) {
-                    Other.disableMediaPlayerMarquee()
+                    SystemUIOther.disableMediaPlayerMarquee()
                 }
                 if (preference.systemUI.other.disableProgressBarOutline) {
-                    Other.disableProgressBarOutline()
+                    SystemUIOther.disableProgressBarOutline()
                 }
                 if (preference.systemUI.other.enable5BarSignalStrength) {
-                    Other.enable5BarSignalStrength()
+                    SystemUIOther.enable5BarSignalStrength()
                 }
                 if (preference.systemUI.other.useBreezyWeather) {
-                    Other.useBreezyWeather()
+                    SystemUIOther.useBreezyWeather()
                 }
                 if (preference.systemUI.other.disableNotificationShadows) {
                     Notification.disableNotificationShadows()
@@ -509,11 +548,11 @@ class Main : XposedModule() {
                 }
                 if (preference.systemUI.musicWaves.customizeMusicWaves) {
                     val w = preference.systemUI.musicWaves
-                    Other.setMusicWaves(w.numWaves, w.cycleCount, w.phaseShift, w.stepX)
+                    SystemUIOther.setMusicWaves(w.numWaves, w.cycleCount, w.phaseShift, w.stepX)
                 }
 
                 if (preference.systemUI.musicWaves.seekbarFpsCap > 0) {
-                    Other.setMediaSeekbarFps(preference.systemUI.musicWaves.seekbarFpsCap)
+                    SystemUIOther.setMediaSeekbarFps(preference.systemUI.musicWaves.seekbarFpsCap)
                 }
 
                 if (preference.systemUI.notification.disableNotificationGrouping) {
@@ -553,7 +592,7 @@ class Main : XposedModule() {
                     DisableFlagSecure.hookSystemUI(classLoader)
                 }
                 if (preference.systemUI.other.disableScreenshotCaptureSound) {
-                    Other.disableScreenshotCaptureSound()
+                    SystemUIOther.disableScreenshotCaptureSound()
                 }
             }
 
@@ -611,10 +650,6 @@ class Main : XposedModule() {
 
     override fun onSystemServerStarting(param: XposedModuleInterface.SystemServerStartingParam) = with(param) {
         val preference = PreferenceProvider.loadPreference() ?: return@with
-
-        if (preference.android.disableWritingToolkitGlobally) {
-            Android.disableWritingToolkitGlobally()
-        }
 
         if (preference.android.disablePinVerifyPer72h) {
             Android.disablePinVerifyPer72h()

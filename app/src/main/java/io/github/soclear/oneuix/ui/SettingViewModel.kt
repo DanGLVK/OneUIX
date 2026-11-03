@@ -7,6 +7,7 @@ import androidx.core.graphics.drawable.toBitmap
 import androidx.datastore.core.DataStore
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.soclear.oneuix.R
 import io.github.soclear.oneuix.common.IgnoreUnknownKeysJson
 import io.github.soclear.oneuix.common.Preference
 import io.github.soclear.oneuix.ui.category.Category
@@ -33,16 +34,17 @@ class SettingViewModel(application: Application) : ViewModel() {
             .loadIcon(packageManager)
             .toBitmap()
             .asImageBitmap()
-        val categoryAppInfoList = Category.entries.map { category ->
+        val categoryAppInfoList = Category.entries.filter { it != Category.Other }.map { category ->
             val applicationInfo = try {
                 packageManager.getApplicationInfo(category.packageName, 0)
             } catch (_: PackageManager.NameNotFoundException) {
                 null
             }
-            val label = applicationInfo?.loadLabel(packageManager)?.toString()
-                ?: application.resources.getIdentifier(category.packageName, "string", application.packageName).let { id ->
-                    if (id != 0) application.getString(id) else category.name
-                }
+            val label = if (category == Category.NFC) application.getString(R.string.nfc_service)
+                else applicationInfo?.loadLabel(packageManager)?.toString()
+                    ?: application.resources.getIdentifier(category.packageName, "string", application.packageName).let { id ->
+                        if (id != 0) application.getString(id) else category.name
+                    }
             val icon = applicationInfo?.loadIcon(packageManager)?.toBitmap()?.asImageBitmap()
                 ?: fallbackIcon
             CategoryAppInfo(category, label, icon, category.type)

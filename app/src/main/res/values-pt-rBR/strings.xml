@@ -475,7 +475,6 @@
     <string name="hook_desc_customizeMusicWaves">Reestiliza as ondas do visualizador de música da tela de bloqueio: quantidade, ciclos, fase e espaçamento.</string>
     <string name="hook_desc_disableMediaPlayerMarquee">Impede a rolagem do título e artista do reprodutor de mídia.</string>
     <string name="hook_desc_disableScreenWakeOnPowerUnplugged">Impede a tela de acender ao desconectar o carregador, removendo o gatilho no serviço de energia.</string>
-    <string name="hook_desc_disableWritingToolkitGlobally">Desativa o Samsung Writing Toolkit em todo o sistema forçando suas chaves de política.</string>
     <string name="hook_desc_hideAppsSearchBar">Oculta a barra de pesquisa no topo da gaveta de apps.</string>
     <string name="hook_desc_hideRecentsCloseAllButton">Oculta o botão Fechar tudo em Recentes e elimina sua área de gesto.</string>
     <string name="hook_desc_hideSmartViewQsTile">Impede a criação do bloco Smart View (espelhamento) nas Configurações rápidas.</string>
@@ -492,7 +491,6 @@
     <string name="hook_tech_customizeMusicWaves">Hooks: construtor MultiWaveAreaTrackRenderer (campos numWaves/cycleCount/phaseShift/stepX).</string>
     <string name="hook_tech_disableMediaPlayerMarquee">Hooks: com.android.systemui.media.SecMediaControlPanel.setTitleAndArtistMarquee.</string>
     <string name="hook_tech_disableScreenWakeOnPowerUnplugged">Hooks: com.android.server.power.PowerManagerService.wakePowerGroupLocked; limpa configuração de acendimento.</string>
-    <string name="hook_tech_disableWritingToolkitGlobally">Hooks: com.android.server.enterprise.EDMProxyService.</string>
     <string name="hook_tech_hideAppsSearchBar">Hooks: construtor AppsSearchBar (GONE + guarda de layout).</string>
     <string name="hook_tech_hideRecentsCloseAllButton">Hooks: construtor CloseAllButton no One UI 8.5 (busca id/clear_all abaixo); zera largura do gesto.</string>
     <string name="hook_tech_hideSmartViewQsTile">Hooks: com.android.systemui.qs.QSTileHost.createTile.</string>
@@ -507,8 +505,6 @@
     <string name="hook_tech_supportAppJumpBlock_summary">Configurações -&gt; Segurança e privacidade -&gt; Mais configurações -&gt; Bloqueio de salto entre apps</string>
     <string name="hook_tech_supportSharedAlbumsInHide">Hooks: preferências da Galeria (compartilhados ocultos).</string>
     <string name="hook_tech_watchPairingConnectionMode">Ação: falsifica edição China conforme o modo.</string>
-    <string name="disableWritingToolkitGlobally_title">Desativar Writing Toolkit globalmente</string>
-    <string name="disableWritingToolkitGlobally_summary">Remove o Writing Toolkit dos menus de texto em todos os apps</string>
     <string name="hideRecentsCloseAllButton_title">Ocultar botão Fechar tudo em Recentes</string>
     <string name="hideVideoEditorStudio_title">Ocultar Video Editor Studio</string>
     <string name="immersiveModeQsTile_label">Modo imersivo</string>

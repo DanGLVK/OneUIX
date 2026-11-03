@@ -2,6 +2,7 @@ package io.github.soclear.oneuix.hook.systemui
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.res.Configuration
 import android.os.BatteryManager
 import android.os.Build
 import android.os.Handler
@@ -17,136 +18,215 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import io.github.libxposed.api.XposedModule
-import io.github.libxposed.api.XposedModuleInterface
 import io.github.soclear.oneuix.common.ONE_UI_VERSION
 import io.github.soclear.oneuix.common.Package
-import io.github.soclear.oneuix.hook.util.afterAttach
+import io.github.soclear.oneuix.hook.util.afterAttachTry
 import io.github.soclear.oneuix.hook.util.reflect
 import io.github.soclear.oneuix.hook.util.xlog
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
-import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.roundToInt
 
 @SuppressLint("PrivateApi")
 object StatusBar {
-    context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
-    fun setStatusBarPaddingDp(left: Float?, right: Float?) {
-        if (param.packageName != Package.SYSTEMUI ||
-            (left == null && right == null)
-        ) {
-            return
-        }
-        try {
-            afterAttach {
-                // One UI 8.5 picks the IndicatorGardenAlgorithm implementation from the display's
-                // cutout type (IndicatorGardenAlgorithmFactory.makeAlgorithm):
-                //   CenterCutout      -> center hole-punch displays
-                //   NoCutout          -> no cutout (tablets, ...)
-                //   SidelingCenterCutout -> fold inner display / Sideling layout
-                // Each of them overrides the side padding calculation, so all three must be patched.
-                val classNames = listOf(
-                    "com.android.systemui.statusbar.phone.IndicatorGardenAlgorithmCenterCutout",
-                    "com.android.systemui.statusbar.phone.IndicatorGardenAlgorithmNoCutout",
-                    "com.android.systemui.statusbar.phone.IndicatorGardenAlgorithmSidelingCenterCutout",
-                )
-                val targets = buildList {
-                    if (left != null) add("calculateLeftPadding" to left)
-                    if (right != null) add("calculateRightPadding" to right)
-                }
-                val hooked = mutableListOf<String>()
-                val logged = AtomicBoolean(false)
-                classNames.forEach { className ->
-                    val clazz = try {
-                        classLoader.loadClass(className)
-                    } catch (_: Throwable) {
-                        return@forEach
-                    }
-                    val simpleName = className.substringAfterLast('.')
-                    targets.forEach { (methodName, dp) ->
-                        try {
-                            val method = clazz.getDeclaredMethod(methodName)
-                            xposedModule.hook(method).intercept { chain ->
-                                val inputProperties = chain.thisObject.reflect["inputProperties"]
-                                val density = inputProperties?.reflect?.get("density") as? Float ?: 1f
-                                val value = (dp * density).roundToInt()
-                                if (logged.compareAndSet(false, true)) {
-                                    xlog("statusBarPadding: active=$simpleName.$methodName -> ${value}px (density=$density)")
-                                }
-                                value
-                            }
-                            hooked += "$simpleName.$methodName"
-                        } catch (t: Throwable) {
-                            xlog("statusBarPadding: $simpleName.$methodName failed", t)
-                        }
-                    }
-                }
-                xlog("statusBarPadding hooked: ${hooked.joinToString()}")
+    context(xposedModule: XposedModule)
+    fun alignContentToTop() = afterAttachTry {
+        val clazz = classLoader.loadClass("com.android.systemui.statusbar.phone.IndicatorBasicGardener")
+        val method = clazz.declaredMethods.single { it.name == "updateGarden" }
+        xposedModule.hook(method).intercept { chain ->
+            val result = chain.proceed()
+            if (resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT &&
+                chain.thisObject.reflect["gardenName"] == "PhoneStatusBarViewController"
+            ) {
+                val params = chain.thisObject.reflect.call("getCameraTopMarginContainerMarginLayoutParams")
+                    as? ViewGroup.MarginLayoutParams
+                params?.topMargin = 0
             }
-        } catch (t: Throwable) {
-            xlog(t)
+            result
         }
     }
 
-    context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
+    context(xposedModule: XposedModule)
+    fun setStatusBarPaddingDp(left: Float?, right: Float?) = afterAttachTry(left != null || right != null) {
+        // One UI 8.5 picks the IndicatorGardenAlgorithm implementation from the display's
+        // cutout type (IndicatorGardenAlgorithmFactory.makeAlgorithm):
+        //   CenterCutout          -> center hole-punch displays
+        //   NoCutout              -> no cutout (tablets, ...)
+        //   SidelingCenterCutout  -> fold inner display / Sideling layout
+        // Each of them overrides the side padding calculation, so all three must be patched.
+        val classNames = listOf(
+            "com.android.systemui.statusbar.phone.IndicatorGardenAlgorithmCenterCutout",
+            "com.android.systemui.statusbar.phone.IndicatorGardenAlgorithmNoCutout",
+            "com.android.systemui.statusbar.phone.IndicatorGardenAlgorithmSidelingCenterCutout",
+        )
+        val targets = buildList {
+            if (left != null) add("calculateLeftPadding" to left)
+            if (right != null) add("calculateRightPadding" to right)
+        }
+        targets.forEach { (methodName, dp) ->
+            classNames.forEach { className ->
+                try {
+                    val method = classLoader.loadClass(className).getDeclaredMethod(methodName)
+                    xposedModule.hook(method).intercept { chain ->
+                        val inputProperties = chain.thisObject.reflect["inputProperties"]
+                        val density = inputProperties?.reflect?.get("density") as? Float ?: 1f
+                        (dp * density).roundToInt()
+                    }
+                } catch (_: Throwable) {
+                    // Algorithm class not present on this ROM variant; skip it.
+                }
+            }
+        }
+    }
+
+    context(xposedModule: XposedModule)
     fun setBatteryIconScale(
         widthScale: Float?,
         heightScale: Float?
-    ) {
-        if (param.packageName != Package.SYSTEMUI || (widthScale == null && heightScale == null)) return
-        try {
-            val clazz = param.classLoader.loadClass("com.android.systemui.battery.BatteryMeterView")
-            val method = clazz.getDeclaredMethod("scaleBatteryMeterViewsLegacy")
-            xposedModule.hook(method).intercept { chain ->
+    ) = afterAttachTry(widthScale != null || heightScale != null) {
+        if (ONE_UI_VERSION >= 90000) {
+            val clazz = classLoader.loadClass("androidx.compose.ui.platform.AbstractComposeView")
+            xposedModule.hook(clazz.declaredMethods.single { it.name == "onLayout" }).intercept { chain ->
                 val result = chain.proceed()
-                try {
-                    val mBatteryIconView = chain.thisObject.reflect["mBatteryIconView"] as? ImageView
-                    if (mBatteryIconView != null) {
-                        mBatteryIconView.layoutParams = mBatteryIconView.layoutParams.apply {
-                            if (widthScale != null) {
-                                width = (width * widthScale).roundToInt()
-                            }
-                            if (heightScale != null) {
-                                height = (height * heightScale).roundToInt()
-                            }
+                val view = chain.thisObject as View
+                val parent = view.parent as? ViewGroup
+                // The Compose battery replaces a hidden BatteryMeterView in the same container.
+                if (parent != null && (0 until parent.childCount).any {
+                        parent.getChildAt(it).javaClass.name == "com.android.systemui.battery.BatteryMeterView"
+                    }) {
+                    view.scaleX = widthScale ?: 1f
+                    view.scaleY = heightScale ?: 1f
+                    view.pivotX = if (view.layoutDirection == View.LAYOUT_DIRECTION_RTL) view.width.toFloat() else 0f
+                    view.pivotY = view.height / 2f
+                    val params = view.layoutParams as ViewGroup.MarginLayoutParams
+                    val margin = (view.width * (view.scaleX - 1f)).roundToInt()
+                    if (params.marginEnd != margin) {
+                        params.marginEnd = margin
+                        view.layoutParams = params
+                    }
+                }
+                result
+            }
+            return@afterAttachTry
+        }
+        val clazz = classLoader.loadClass("com.android.systemui.battery.BatteryMeterView")
+        val method = clazz.getDeclaredMethod("scaleBatteryMeterViewsLegacy")
+        xposedModule.hook(method).intercept { chain ->
+            val result = chain.proceed()
+            try {
+                val mBatteryIconView = chain.thisObject.reflect["mBatteryIconView"] as? ImageView
+                if (mBatteryIconView != null) {
+                    mBatteryIconView.layoutParams = mBatteryIconView.layoutParams.apply {
+                        if (widthScale != null) {
+                            width = (width * widthScale).roundToInt()
+                        }
+                        if (heightScale != null) {
+                            height = (height * heightScale).roundToInt()
                         }
                     }
+                }
+            } catch (t: Throwable) {
+                xlog(t)
+            }
+            result
+        }
+    }
+
+
+    context(xposedModule: XposedModule)
+    fun hideBatteryPercentageSign() = afterAttachTry(Build.VERSION.SDK_INT <= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+        val batterMeterFormat = "status_bar_settings_${
+            if (Build.VERSION.SDK_INT == Build.VERSION_CODES.UPSIDE_DOWN_CAKE) "uniform_"
+            else ""
+        }battery_meter_format"
+
+        @SuppressLint("DiscouragedApi")
+        val targetId = resources.getIdentifier(batterMeterFormat, "string", Package.SYSTEMUI)
+        if (targetId != 0) {
+            val resourcesClass = classLoader.loadClass("android.content.res.Resources")
+            // Keep the formatting overload intact so it can substitute the battery level.
+            val method = resourcesClass.getDeclaredMethod("getString", Int::class.javaPrimitiveType)
+            xposedModule.hook(method).intercept { chain ->
+                if (chain.args.firstOrNull() == targetId) "%d" else chain.proceed()
+            }
+        }
+    }
+
+    context(xposedModule: XposedModule)
+    fun updateStatusBarClockEverySecond() = afterAttachTry {
+        if (ONE_UI_VERSION >= 90000) {
+            val towerClass = classLoader.loadClass("com.android.systemui.statusbar.policy.QSClockBellTower")
+            xposedModule.hook(towerClass.declaredConstructors.single()).intercept { chain ->
+                val result = chain.proceed()
+                try {
+                    val tower = chain.thisObject
+                    val handler = tower.reflect["mHandler"] as Handler
+                    val updateTime = tower.reflect["mUpdateNotifyNewClockTime"] as Runnable
+                    // Use the clock's own update task, independently of QuickStar's panel state.
+                    handler.post(object : Runnable {
+                        override fun run() {
+                            updateTime.run()
+                            handler.postAtTime(this, SystemClock.uptimeMillis() + 1000 - System.currentTimeMillis() % 1000)
+                        }
+                    })
                 } catch (t: Throwable) {
                     xlog(t)
                 }
                 result
             }
-        } catch (t: Throwable) {
-            xlog(t)
-        }
-    }
 
-
-    context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
-    fun hideBatteryPercentageSign() {
-        if (param.packageName != Package.SYSTEMUI ||
-            Build.VERSION.SDK_INT > Build.VERSION_CODES.UPSIDE_DOWN_CAKE
-        ) {
-            return
-        }
-        afterAttach {
+            val clockClass = classLoader.loadClass("com.android.systemui.statusbar.policy.QSClockIndicatorView")
+            xposedModule.hook(clockClass.getDeclaredMethod("onAttachedToWindow")).intercept { chain ->
+                val result = chain.proceed()
+                (chain.thisObject as TextView).fontFeatureSettings = "tnum"
+                result
+            }
+        } else {
+            // 每秒更新
             try {
-                val batterMeterFormat = "status_bar_settings_${
-                    if (Build.VERSION.SDK_INT == Build.VERSION_CODES.UPSIDE_DOWN_CAKE) "uniform_"
-                    else ""
-                }battery_meter_format"
-
-                @SuppressLint("DiscouragedApi")
-                val targetId = resources.getIdentifier(batterMeterFormat, "string", Package.SYSTEMUI)
-                if (targetId != 0) {
-                    val resourcesClass = param.classLoader.loadClass("android.content.res.Resources")
-                    resourcesClass.declaredMethods
-                        .filter { it.name == "getString" && it.parameterTypes.firstOrNull() == Int::class.javaPrimitiveType }
-                        .forEach { method ->
-                            xposedModule.hook(method).intercept { chain ->
-                                if (chain.args.firstOrNull() == targetId) "%d" else chain.proceed()
+                val helperClass = classLoader.loadClass(
+                    "com.android.systemui.statusbar.policy.QSClockQuickStarHelper"
+                )
+                val method = helperClass.getDeclaredMethod("updateSecondsClockHandler")
+                xposedModule.hook(method).intercept { chain ->
+                    val result = chain.proceed()
+                    try {
+                        val mSecondsHandler = chain.thisObject.reflect["mSecondsHandler"]
+                        if (mSecondsHandler == null) {
+                            val looper = Looper.myLooper()
+                            if (looper != null) {
+                                val handler = Handler(looper)
+                                chain.thisObject.reflect["mSecondsHandler"] = handler
+                                val mSecondTick = chain.thisObject.reflect["mSecondTick"] as? Runnable
+                                if (mSecondTick != null) {
+                                    handler.post(mSecondTick)
+                                }
                             }
                         }
+                    } catch (t: Throwable) {
+                        xlog(t)
+                    }
+                    result
+                }
+            } catch (t: Throwable) {
+                xlog(t)
+            }
+
+            // 数字字体等宽
+            try {
+                val controllerClass = classLoader.loadClass(
+                    "com.android.systemui.statusbar.policy.QSClockIndicatorViewController"
+                )
+                val onViewAttachedMethod = controllerClass.getDeclaredMethod("onViewAttached")
+                xposedModule.hook(onViewAttachedMethod).intercept { chain ->
+                    val result = chain.proceed()
+                    try {
+                        val clockTextView = chain.thisObject.reflect["view"] as? TextView
+                        clockTextView?.fontFeatureSettings = "tnum"
+                    } catch (t: Throwable) {
+                        xlog(t)
+                    }
+                    result
                 }
             } catch (t: Throwable) {
                 xlog(t)
@@ -154,65 +234,33 @@ object StatusBar {
         }
     }
 
-    context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
-    fun updateStatusBarClockEverySecond() {
-        if (param.packageName != Package.SYSTEMUI) return
-        // 每秒更新
-        try {
-            val helperClass = param.classLoader.loadClass(
-                "com.android.systemui.statusbar.policy.QSClockQuickStarHelper"
+    context(xposedModule: XposedModule)
+    fun setStatusBarClockTextScale(scale: Float) = afterAttachTry {
+        if (ONE_UI_VERSION >= 90000) {
+            val controllerClass = classLoader.loadClass(
+                "com.android.systemui.statusbar.policy.QSClockIndicatorViewController"
             )
-            val method = helperClass.getDeclaredMethod("updateSecondsClockHandler")
+            val pending = mutableMapOf<TextView, Runnable>()
+            val method = controllerClass.getDeclaredMethod("onDensityOrFontScaleChanged")
             xposedModule.hook(method).intercept { chain ->
                 val result = chain.proceed()
                 try {
-                    val mSecondsHandler = chain.thisObject.reflect["mSecondsHandler"]
-                    if (mSecondsHandler == null) {
-                        val looper = Looper.myLooper()
-                        if (looper != null) {
-                            val handler = Handler(looper)
-                            chain.thisObject.reflect["mSecondsHandler"] = handler
-                            val mSecondTick = chain.thisObject.reflect["mSecondTick"] as? Runnable
-                            if (mSecondTick != null) {
-                                handler.post(mSecondTick)
-                            }
-                        }
+                    val view = chain.thisObject.reflect["view"] as TextView
+                    pending.remove(view)?.let { view.removeCallbacks(it) }
+                    val task = Runnable {
+                        pending.remove(view)
+                        view.setTextSize(TypedValue.COMPLEX_UNIT_PX, view.textSize * scale)
                     }
+                    pending[view] = task
+                    // One UI 9 posts its size update; scale afterwards, once per pending update.
+                    view.post(task)
                 } catch (t: Throwable) {
                     xlog(t)
                 }
                 result
             }
-        } catch (t: Throwable) {
-            xlog(t)
-        }
-
-        // 数字字体等宽
-        try {
-            val controllerClass = param.classLoader.loadClass(
-                "com.android.systemui.statusbar.policy.QSClockIndicatorViewController"
-            )
-            val onViewAttachedMethod = controllerClass.getDeclaredMethod("onViewAttached")
-            xposedModule.hook(onViewAttachedMethod).intercept { chain ->
-                val result = chain.proceed()
-                try {
-                    val clockTextView = chain.thisObject.reflect["view"] as? TextView
-                    clockTextView?.fontFeatureSettings = "tnum"
-                } catch (t: Throwable) {
-                    xlog(t)
-                }
-                result
-            }
-        } catch (t: Throwable) {
-            xlog(t)
-        }
-    }
-
-    context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
-    fun setStatusBarClockTextScale(scale: Float) {
-        if (param.packageName != Package.SYSTEMUI) return
-        try {
-            val controllerClass = param.classLoader.loadClass(
+        } else {
+            val controllerClass = classLoader.loadClass(
                 "com.android.systemui.statusbar.policy.QSClockIndicatorViewController"
             )
             val method = controllerClass.getDeclaredMethod("onDensityOrFontScaleChanged")
@@ -226,14 +274,11 @@ object StatusBar {
                 }
                 result
             }
-        } catch (t: Throwable) {
-            xlog(t)
         }
     }
 
-    context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
+    context(xposedModule: XposedModule)
     fun setStatusBarClockFormat(format: String) {
-        if (param.packageName != Package.SYSTEMUI) return
         val dateTimeFormatter = try {
             DateTimeFormatter.ofPattern(format)
         } catch (_: Throwable) {
@@ -244,113 +289,222 @@ object StatusBar {
         }
     }
 
-    context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
-    private fun setStatusBarClockText(block: () -> String) = afterAttach {
-        if (param.packageName != Package.SYSTEMUI) return@afterAttach
-        try {
-            val clockClass = param.classLoader.loadClass(
-                "com.android.systemui.statusbar.policy.QSClockIndicatorView"
-            )
-            val qsClockBellSoundClass = param.classLoader.loadClass(
-                "com.android.systemui.statusbar.policy.QSClockBellSound"
-            )
-            val method = clockClass.getDeclaredMethod("notifyTimeChanged", qsClockBellSoundClass)
-            xposedModule.hook(method).intercept { chain ->
-                val clockTextView = chain.thisObject as? TextView
-                val dateTime = block()
-                clockTextView?.text = dateTime
-                clockTextView?.contentDescription = dateTime
-                null
-            }
-        } catch (t: Throwable) {
-            xlog(t)
+    context(xposedModule: XposedModule)
+    private fun setStatusBarClockText(block: () -> String) = afterAttachTry {
+        val clockClass = classLoader.loadClass(
+            "com.android.systemui.statusbar.policy.QSClockIndicatorView"
+        )
+        val qsClockBellSoundClass = classLoader.loadClass(
+            "com.android.systemui.statusbar.policy.QSClockBellSound"
+        )
+        val method = clockClass.getDeclaredMethod("notifyTimeChanged", qsClockBellSoundClass)
+        xposedModule.hook(method).intercept { chain ->
+            val clockTextView = chain.thisObject as? TextView
+            val dateTime = block()
+            clockTextView?.text = dateTime
+            clockTextView?.contentDescription = dateTime
+            null
         }
     }
 
-    context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
-    fun hideSecureFolderStatusBarIcon() {
-        if (param.packageName != Package.SYSTEMUI) return
-        try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
-                val controllerImplClass = param.classLoader.loadClass(
-                    "com.android.systemui.statusbar.phone.ui.StatusBarIconControllerImpl"
-                )
-                val holderClass = param.classLoader.loadClass(
-                    "com.android.systemui.statusbar.phone.StatusBarIconHolder"
-                )
-                val setIconMethod = controllerImplClass.getDeclaredMethod(
-                    "setIcon",
-                    String::class.java,
-                    holderClass
-                )
-                xposedModule.hook(setIconMethod).intercept { chain ->
-                    val slot = chain.args[0] as? String
-                    if (slot == "managed_profile" || slot == "secure_folder") {
-                        null
-                    } else {
-                        chain.proceed()
-                    }
-                }
-            } else {
-                val controllerImplClass = param.classLoader.loadClass(
-                    "com.android.systemui.statusbar.phone.StatusBarIconControllerImpl"
-                )
-                val setIconMethod = controllerImplClass.getDeclaredMethod(
-                    "setIcon",
-                    String::class.java,
-                    Int::class.javaPrimitiveType,
-                    CharSequence::class.java
-                )
-                xposedModule.hook(setIconMethod).intercept { chain ->
-                    val slot = chain.args[0] as? String
-                    if (slot == "managed_profile" || slot == "secure_folder") {
-                        null
-                    } else {
-                        chain.proceed()
-                    }
-                }
-            }
-        } catch (t: Throwable) {
-            xlog(t)
-        }
-    }
-
-    context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
-    fun restoreBluetoothStatusBarIcon() {
-        if (param.packageName != Package.SYSTEMUI) return
-        try {
-            val controllerImplClass = param.classLoader.loadClass(
+    context(xposedModule: XposedModule)
+    fun hideSecureFolderStatusBarIcon() = afterAttachTry {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+            val controllerImplClass = classLoader.loadClass(
                 "com.android.systemui.statusbar.phone.ui.StatusBarIconControllerImpl"
             )
-            val iconManagerClass = param.classLoader.loadClass(
-                "com.android.systemui.statusbar.phone.ui.IconManager"
+            val holderClass = classLoader.loadClass(
+                "com.android.systemui.statusbar.phone.StatusBarIconHolder"
             )
-            val method = controllerImplClass.getDeclaredMethod(
-                "hideBySimplification",
-                iconManagerClass,
-                String::class.java
+            val setIconMethod = controllerImplClass.getDeclaredMethod(
+                "setIcon",
+                String::class.java,
+                holderClass
             )
-            xposedModule.hook(method).intercept { chain ->
-                val slot = chain.args.getOrNull(1) as? String
-                if (slot == "bluetooth" || slot == "bluetooth_connected") {
-                    false
+            xposedModule.hook(setIconMethod).intercept { chain ->
+                val slot = chain.args[0] as? String
+                if (slot == "secure_folder") {
+                    null
                 } else {
                     chain.proceed()
                 }
             }
-        } catch (t: Throwable) {
-            xlog(t)
+        } else {
+            val controllerImplClass = classLoader.loadClass(
+                "com.android.systemui.statusbar.phone.StatusBarIconControllerImpl"
+            )
+            val setIconMethod = controllerImplClass.getDeclaredMethod(
+                "setIcon",
+                String::class.java,
+                Int::class.javaPrimitiveType,
+                CharSequence::class.java
+            )
+            xposedModule.hook(setIconMethod).intercept { chain ->
+                val slot = chain.args[0] as? String
+                if (slot == "secure_folder") {
+                    null
+                } else {
+                    chain.proceed()
+                }
+            }
         }
     }
 
-    context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
-    fun showBluetoothConnectedIcon() {
-        if (param.packageName != Package.SYSTEMUI) return
+    context(xposedModule: XposedModule)
+    fun restoreBluetoothStatusBarIcon() = afterAttachTry {
+        val controllerImplClass = classLoader.loadClass(
+            "com.android.systemui.statusbar.phone.ui.StatusBarIconControllerImpl"
+        )
+        val iconManagerClass = classLoader.loadClass(
+            "com.android.systemui.statusbar.phone.ui.IconManager"
+        )
+        val method = controllerImplClass.getDeclaredMethod(
+            "hideBySimplification",
+            iconManagerClass,
+            String::class.java
+        )
+        xposedModule.hook(method).intercept { chain ->
+            val slot = chain.args.getOrNull(1) as? String
+            if (slot == "bluetooth" || slot == "bluetooth_connected") {
+                false
+            } else {
+                chain.proceed()
+            }
+        }
+    }
+
+    context(xposedModule: XposedModule)
+    fun doubleTapStatusBarToSleep() {
+        var lastTapTime = 0L
+
+        fun lockScreen(context: Context) {
+            val powerManager = context.getSystemService(PowerManager::class.java)
+            powerManager?.reflect?.call("goToSleep", SystemClock.uptimeMillis())
+        }
+
+        afterAttachTry {
+            val viewClass = classLoader.loadClass(
+                "com.android.systemui.statusbar.phone.PhoneStatusBarView"
+            )
+            val method = viewClass.getDeclaredMethod("onTouchEvent", MotionEvent::class.java)
+            xposedModule.hook(method).intercept { chain ->
+                val event = chain.args[0] as MotionEvent
+                if (event.action != MotionEvent.ACTION_DOWN) {
+                    chain.proceed()
+                } else {
+                    val currentTime = System.nanoTime()
+                    val interval = currentTime - lastTapTime
+                    if (interval in 40_000_000L..300_000_000L) {
+                        lastTapTime = 0L
+                        val view = chain.thisObject as View
+                        lockScreen(view.context)
+                        true
+                    } else {
+                        lastTapTime = currentTime
+                        chain.proceed()
+                    }
+                }
+            }
+        }
+    }
+
+    context(xposedModule: XposedModule)
+    fun hideLockscreenStatusBar() = afterAttachTry {
+        val viewClass = classLoader.loadClass(
+            "com.android.systemui.statusbar.phone.KeyguardStatusBarView"
+        )
+        val method = viewClass.getDeclaredMethod("setVisibility", Int::class.javaPrimitiveType)
+        xposedModule.hook(method).intercept { chain ->
+            val newArgs = chain.args.toTypedArray()
+            newArgs[0] = View.GONE
+            chain.proceed(newArgs)
+        }
+    }
+
+    context(xposedModule: XposedModule)
+    fun setCustomCarrierName(carrierName: String) = afterAttachTry {
+        val managerClass = classLoader.loadClass(
+            "com.android.keyguard.CarrierTextManager"
+        )
+        val callbackInfoClass = classLoader.loadClass(
+            $$"com.android.keyguard.CarrierTextManager$CarrierTextCallbackInfo"
+        )
+        val method = managerClass.getDeclaredMethod("postToCallback", callbackInfoClass)
+        xposedModule.hook(method).intercept { chain ->
+            val carrierTextCallbackInfo = chain.args[0]
+            if (carrierTextCallbackInfo != null) {
+                runCatching { carrierTextCallbackInfo.reflect["carrierText"] = carrierName }
+                runCatching { carrierTextCallbackInfo.reflect["carrierTextShort"] = carrierName }
+            }
+            chain.proceed()
+        }
+    }
+
+    @SuppressLint("SetTextI18n")
+    context(xposedModule: XposedModule)
+    fun addBatteryLevelText(
+        hidePercentSign: Boolean,
+        hideChargingIcon: Boolean,
+    ) = afterAttachTry(ONE_UI_VERSION >= 70000) {
+        val batteryMeterViewClass = classLoader.loadClass("com.android.systemui.battery.BatteryMeterView")
+        val viewId = View.generateViewId()
+
+        val scaleMethod = batteryMeterViewClass.getDeclaredMethod("scaleBatteryMeterViewsLegacy")
+        xposedModule.hook(scaleMethod).intercept { chain ->
+            val result = chain.proceed()
+            try {
+                val batteryMeterView = chain.thisObject as ViewGroup
+                var textView = batteryMeterView.findViewById<TextView>(viewId)
+                if (textView == null) {
+                    textView = TextView(batteryMeterView.context).apply {
+                        id = viewId
+                        gravity = Gravity.CENTER
+                    }
+                    batteryMeterView.addView(
+                        textView, LinearLayout.LayoutParams(
+                            ViewGroup.LayoutParams.WRAP_CONTENT,
+                            ViewGroup.LayoutParams.WRAP_CONTENT
+                        )
+                    )
+                }
+                val level = batteryMeterView.reflect["mLevel"] as? Int ?: 0
+                val percent = if (hidePercentSign) "$level" else "$level%"
+                val isCharging = batteryMeterView.reflect.call("isCharging") as? Boolean ?: false
+                val suffix = if (isCharging && !hideChargingIcon) "\u26A1\uFE0E" else ""
+                textView.text = "$percent$suffix"
+                val textColor = batteryMeterView.reflect["mTextColor"] as? Int ?: 0
+                textView.setTextColor(textColor)
+            } catch (t: Throwable) {
+                xlog(t)
+            }
+            result
+        }
+
+        batteryMeterViewClass.declaredMethods
+            .filter { it.name == "updateColors" }
+            .forEach { method ->
+                xposedModule.hook(method).intercept { chain ->
+                    val result = chain.proceed()
+                    try {
+                        val view = chain.thisObject as ViewGroup
+                        val textView = view.findViewById<TextView>(viewId)
+                        val textColor = view.reflect["mTextColor"] as? Int ?: 0
+                        textView?.setTextColor(textColor)
+                    } catch (t: Throwable) {
+                        xlog(t)
+                    }
+                    result
+                }
+            }
+    }
+
+    context(xposedModule: XposedModule)
+    fun showBluetoothConnectedIcon() = afterAttachTry {
         try {
             val className =
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) "com.android.systemui.statusbar.phone.ui.StatusBarIconControllerImpl"
                 else "com.android.systemui.statusbar.phone.StatusBarIconControllerImpl"
-            val clazz = runCatching { param.classLoader.loadClass(className) }.getOrNull() ?: return
+            val clazz = runCatching { classLoader.loadClass(className) }.getOrNull() ?: return@afterAttachTry
             clazz.declaredConstructors.forEach { ctor ->
                 xposedModule.hook(ctor).intercept { chain ->
                     val result = chain.proceed()
@@ -418,9 +572,8 @@ object StatusBar {
         return if (a < 20000) a * 1000L else a
     }
 
-    context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
-    fun showChargingCurrent(offsetMa: Int = 0) {
-        if (param.packageName != Package.SYSTEMUI) return
+    context(xposedModule: XposedModule)
+    fun showChargingCurrent(offsetMa: Int = 0) = afterAttachTry {
         try {
             // Remaining-time view by resource id (stable across AOD updates,
             // unlike sibling order).
@@ -518,10 +671,10 @@ object StatusBar {
             }
 
             val viewClass = runCatching {
-                param.classLoader.loadClass(
+                classLoader.loadClass(
                     "com.android.systemui.statusbar.phone.KeyguardIndicationTextView"
                 )
-            }.getOrNull() ?: return
+            }.getOrNull() ?: return@afterAttachTry
 
             var clockRulePluginHooked = false
             var aodBatteryHooked = false
@@ -556,12 +709,12 @@ object StatusBar {
                 }
             }
 
-            hookClockRule(param.classLoader, "systemui")
+            hookClockRule(classLoader, "systemui")
 
             // The clockpack/AOD renderers arrive with the facewidget plugin,
             // long after process start. Hook the rule then too.
             runCatching {
-                val wrapperClass = param.classLoader.loadClass(
+                val wrapperClass = classLoader.loadClass(
                     "com.android.systemui.facewidget.plugin.FaceWidgetContainerWrapper"
                 )
                 wrapperClass.declaredMethods
@@ -662,7 +815,7 @@ object StatusBar {
                 }
             }
             runCatching {
-                val indicationClass = param.classLoader.loadClass(
+                val indicationClass = classLoader.loadClass(
                     "com.android.systemui.keyguard.KeyguardIndication"
                 )
                 val switchMethod = viewClass.getDeclaredMethod(
@@ -715,234 +868,80 @@ object StatusBar {
     // plugin-rendered AOD paths that read the same resource. Samsung also
     // flags slowness directly from the battery service (mSlowCharger == 2),
     // which bypasses the resource entirely and is cleared here too.
-    context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
-    fun suppressSlowChargingText() {
-        if (param.packageName != Package.SYSTEMUI) return
-        afterAttach {
-            try {
-                val id = resources.getIdentifier(
-                    "config_chargingSlowlyThreshold", "integer", Package.SYSTEMUI
-                )
-                if (id == 0) {
-                    xlog("slow charging: threshold id not found")
-                    return@afterAttach
-                }
-                val method = android.content.res.Resources::class.java.getDeclaredMethod(
-                    "getInteger", Int::class.javaPrimitiveType
-                )
-                xposedModule.hook(method).intercept { chain ->
-                    if (chain.args[0] == id) 0 else chain.proceed()
-                }
-                xlog("slow charging warnings suppressed")
-            } catch (t: Throwable) {
-                xlog(t)
-            }
-            try {
-                val statusClass = classLoader.loadClass(
-                    "com.android.systemui.statusbar.KeyguardBatteryStatus"
-                )
-                statusClass.declaredConstructors.forEach { ctor ->
-                    xposedModule.hook(ctor).intercept { chain ->
-                        val result = chain.proceed()
-                        try {
-                            chain.thisObject.reflect["mSlowCharger"] = 0
-                        } catch (t: Throwable) {
-                            xlog(t)
-                        }
-                        result
-                    }
-                }
-            } catch (t: Throwable) {
-                xlog(t)
-            }
-            // AOD picks its slow text when BatteryData.getBatteryChargingType()
-            // returns 8. Those classes arrive with the facewidget plugin, so
-            // resolve them lazily off its classloader.
-            var aodSlowHooked = false
-            runCatching {
-                val wrapperClass = param.classLoader.loadClass(
-                    "com.android.systemui.facewidget.plugin.FaceWidgetContainerWrapper"
-                )
-                wrapperClass.declaredMethods
-                    .filter { it.name == "initPlugin" && it.parameterCount == 3 }
-                    .forEach { method ->
-                        xposedModule.hook(method).intercept { chain ->
-                            val result = chain.proceed()
-                            try {
-                                if (!aodSlowHooked) {
-                                    aodSlowHooked = true
-                                    val pluginLoader =
-                                        chain.args.getOrNull(0)?.javaClass?.classLoader
-                                    val batteryDataClass = pluginLoader?.loadClass(
-                                        "com.samsung.android.uniform.widget.battery.BatteryData"
-                                    )
-                                    val getter = batteryDataClass?.getDeclaredMethod("getBatteryChargingType")
-                                    if (getter != null) {
-                                        xposedModule.hook(getter).intercept { c2 ->
-                                            val r2 = c2.proceed()
-                                            if ((r2 as? Int) == 8) 0 else r2
-                                        }
-                                        xlog("slow charging: AOD battery type hooked")
-                                    }
-                                }
-                            } catch (t: Throwable) {
-                                xlog(t)
-                            }
-                            result
-                        }
-                    }
-            }
-        }
-    }
-
-    context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
-    fun doubleTapStatusBarToSleep() = afterAttach {
-        var lastTapTime = 0L
-
-        fun lockScreen(context: Context) {
-            val powerManager = context.getSystemService(PowerManager::class.java)
-            powerManager?.reflect?.call("goToSleep", SystemClock.uptimeMillis())
-        }
-
+    context(xposedModule: XposedModule)
+    fun suppressSlowChargingText() = afterAttachTry {
         try {
-            val viewClass = param.classLoader.loadClass(
-                "com.android.systemui.statusbar.phone.PhoneStatusBarView"
+            val id = resources.getIdentifier(
+                "config_chargingSlowlyThreshold", "integer", Package.SYSTEMUI
             )
-            val method = viewClass.getDeclaredMethod("onTouchEvent", MotionEvent::class.java)
-            xposedModule.hook(method).intercept { chain ->
-                val event = chain.args[0] as MotionEvent
-                if (event.action != MotionEvent.ACTION_DOWN) {
-                    chain.proceed()
-                } else {
-                    val currentTime = System.nanoTime()
-                    val interval = currentTime - lastTapTime
-                    if (interval in 40_000_000L..300_000_000L) {
-                        lastTapTime = 0L
-                        val view = chain.thisObject as View
-                        lockScreen(view.context)
-                        true
-                    } else {
-                        lastTapTime = currentTime
-                        chain.proceed()
-                    }
-                }
+            if (id == 0) {
+                xlog("slow charging: threshold id not found")
+                return@afterAttachTry
             }
-        } catch (t: Throwable) {
-            xlog(t)
-        }
-    }
-
-    context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
-    fun hideLockscreenStatusBar() {
-        if (param.packageName != Package.SYSTEMUI) return
-        try {
-            val viewClass = param.classLoader.loadClass(
-                "com.android.systemui.statusbar.phone.KeyguardStatusBarView"
+            val method = android.content.res.Resources::class.java.getDeclaredMethod(
+                "getInteger", Int::class.javaPrimitiveType
             )
-            val method = viewClass.getDeclaredMethod("setVisibility", Int::class.javaPrimitiveType)
             xposedModule.hook(method).intercept { chain ->
-                val newArgs = chain.args.toTypedArray()
-                newArgs[0] = View.GONE
-                chain.proceed(newArgs)
+                if (chain.args[0] == id) 0 else chain.proceed()
+            }
+            xlog("slow charging warnings suppressed")
+        } catch (t: Throwable) {
+            xlog(t)
+        }
+        try {
+            val statusClass = classLoader.loadClass(
+                "com.android.systemui.statusbar.KeyguardBatteryStatus"
+            )
+            statusClass.declaredConstructors.forEach { ctor ->
+                xposedModule.hook(ctor).intercept { chain ->
+                    val result = chain.proceed()
+                    try {
+                        chain.thisObject.reflect["mSlowCharger"] = 0
+                    } catch (t: Throwable) {
+                        xlog(t)
+                    }
+                    result
+                }
             }
         } catch (t: Throwable) {
             xlog(t)
         }
-    }
-
-    context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
-    fun setCustomCarrierName(carrierName: String) {
-        if (param.packageName != Package.SYSTEMUI) return
-        afterAttach {
-            try {
-                val managerClass = param.classLoader.loadClass(
-                    "com.android.keyguard.CarrierTextManager"
-                )
-                val callbackInfoClass = param.classLoader.loadClass(
-                    $$"com.android.keyguard.CarrierTextManager$CarrierTextCallbackInfo"
-                )
-                val method = managerClass.getDeclaredMethod("postToCallback", callbackInfoClass)
-                xposedModule.hook(method).intercept { chain ->
-                    val carrierTextCallbackInfo = chain.args[0]
-                    if (carrierTextCallbackInfo != null) {
-                        runCatching { carrierTextCallbackInfo.reflect["carrierText"] = carrierName }
-                        runCatching { carrierTextCallbackInfo.reflect["carrierTextShort"] = carrierName }
-                    }
-                    chain.proceed()
-                }
-            } catch (t: Throwable) {
-                xlog(t)
-            }
-        }
-    }
-
-    @SuppressLint("SetTextI18n")
-    context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
-    fun addBatteryLevelText(
-        hidePercentSign: Boolean,
-        hideChargingIcon: Boolean,
-    ) {
-        if (param.packageName != Package.SYSTEMUI || ONE_UI_VERSION < 70000) return
-        val batteryMeterViewClass = runCatching {
-            param.classLoader.loadClass("com.android.systemui.battery.BatteryMeterView")
-        }.getOrNull() ?: return
-
-        val viewId = View.generateViewId()
-
-        try {
-            val scaleMethod = batteryMeterViewClass.getDeclaredMethod("scaleBatteryMeterViewsLegacy")
-            xposedModule.hook(scaleMethod).intercept { chain ->
-                val result = chain.proceed()
-                try {
-                    val batteryMeterView = chain.thisObject as ViewGroup
-                    var textView = batteryMeterView.findViewById<TextView>(viewId)
-                    if (textView == null) {
-                        textView = TextView(batteryMeterView.context).apply {
-                            id = viewId
-                            gravity = Gravity.CENTER
-                        }
-                        batteryMeterView.addView(
-                            textView, LinearLayout.LayoutParams(
-                                ViewGroup.LayoutParams.WRAP_CONTENT,
-                                ViewGroup.LayoutParams.WRAP_CONTENT
-                            )
-                        )
-                    }
-                    val level = batteryMeterView.reflect["mLevel"] as? Int ?: 0
-                    val percent = if (hidePercentSign) "$level" else "$level%"
-                    val isCharging = batteryMeterView.reflect.call("isCharging") as? Boolean ?: false
-                    val suffix = if (isCharging && !hideChargingIcon) "\u26A1\uFE0E" else ""
-                    textView.text = "$percent$suffix"
-                    val textColor = batteryMeterView.reflect["mTextColor"] as? Int ?: 0
-                    textView.setTextColor(textColor)
-                } catch (t: Throwable) {
-                    xlog(t)
-                }
-                result
-            }
-        } catch (t: Throwable) {
-            xlog(t)
-        }
-
-        try {
-            batteryMeterViewClass.declaredMethods
-                .filter { it.name == "updateColors" }
+        // AOD picks its slow text when BatteryData.getBatteryChargingType()
+        // returns 8. Those classes arrive with the facewidget plugin, so
+        // resolve them lazily off its classloader.
+        var aodSlowHooked = false
+        runCatching {
+            val wrapperClass = classLoader.loadClass(
+                "com.android.systemui.facewidget.plugin.FaceWidgetContainerWrapper"
+            )
+            wrapperClass.declaredMethods
+                .filter { it.name == "initPlugin" && it.parameterCount == 3 }
                 .forEach { method ->
                     xposedModule.hook(method).intercept { chain ->
                         val result = chain.proceed()
                         try {
-                            val view = chain.thisObject as ViewGroup
-                            val textView = view.findViewById<TextView>(viewId)
-                            val textColor = view.reflect["mTextColor"] as? Int ?: 0
-                            textView?.setTextColor(textColor)
+                            if (!aodSlowHooked) {
+                                aodSlowHooked = true
+                                val pluginLoader =
+                                    chain.args.getOrNull(0)?.javaClass?.classLoader
+                                val batteryDataClass = pluginLoader?.loadClass(
+                                    "com.samsung.android.uniform.widget.battery.BatteryData"
+                                )
+                                val getter = batteryDataClass?.getDeclaredMethod("getBatteryChargingType")
+                                if (getter != null) {
+                                    xposedModule.hook(getter).intercept { c2 ->
+                                        val r2 = c2.proceed()
+                                        if ((r2 as? Int) == 8) 0 else r2
+                                    }
+                                    xlog("slow charging: AOD battery type hooked")
+                                }
+                            }
                         } catch (t: Throwable) {
                             xlog(t)
                         }
                         result
                     }
                 }
-        } catch (t: Throwable) {
-            xlog(t)
         }
     }
 }

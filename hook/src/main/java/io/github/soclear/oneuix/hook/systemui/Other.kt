@@ -1,5 +1,6 @@
 package io.github.soclear.oneuix.hook.systemui
 
+import android.annotation.SuppressLint
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -27,7 +28,18 @@ import io.github.soclear.oneuix.hook.util.reflect
 import io.github.soclear.oneuix.hook.util.xlog
 import java.lang.ref.WeakReference
 
+@SuppressLint("PrivateApi")
 object Other {
+    context(xposedModule: XposedModule)
+    fun hideLockscreenEmergencyButton() = afterAttachTry {
+        val controller = classLoader.loadClass("com.android.keyguard.EmergencyButtonController")
+        val viewField = controller.reflect.findField("mView")
+        xposedModule.hook(controller.getDeclaredMethod("updateEmergencyCallButton")).intercept { chain ->
+            (viewField.get(chain.thisObject) as? View)?.visibility = View.GONE
+            null
+        }
+    }
+
     context(xposedModule: XposedModule)
     fun disableScreenshotCaptureSound() = afterAttachTry {
         classLoader

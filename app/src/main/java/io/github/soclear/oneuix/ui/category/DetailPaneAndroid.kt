@@ -234,18 +234,6 @@ fun DetailPaneAndroid(
                 )
 
                 items.add(
-                    stringResource(id = R.string.disableWritingToolkitGlobally_title) to {
-                        SwitchItem(
-                            icon = ImageVector.vectorResource(id = R.drawable.format_letter_spacing),
-                            title = stringResource(id = R.string.disableWritingToolkitGlobally_title),
-                            summary = stringResource(id = R.string.disableWritingToolkitGlobally_summary),
-                            checked = uiState.disableWritingToolkitGlobally,
-                            onCheckedChange = { onEvent(AndroidEvent.DisableWritingToolkitGlobally(it)) }
-                        )
-                    }
-                )
-
-                items.add(
                     stringResource(id = R.string.disableFlagSecure_title) to {
                         SwitchItem(
                             icon = ImageVector.vectorResource(id = R.drawable.screenshot),
@@ -311,9 +299,6 @@ sealed interface AndroidEvent {
 
     @JvmInline
     value class EnableMARsAlarmLogging(val value: Boolean) : AndroidEvent
-
-    @JvmInline
-    value class DisableWritingToolkitGlobally(val value: Boolean) : AndroidEvent
 
     @JvmInline
     value class DisableFlagSecure(val value: Boolean) : AndroidEvent
@@ -414,14 +399,6 @@ fun SettingViewModel.onAndroidEvent(event: AndroidEvent) {
                 preference.copy(
                     android = preference.android.copy(
                         enableMARsAlarmLogging = event.value
-                    )
-                )
-            }
-
-            is AndroidEvent.DisableWritingToolkitGlobally -> {
-                preference.copy(
-                    android = preference.android.copy(
-                        disableWritingToolkitGlobally = event.value
                     )
                 )
             }
