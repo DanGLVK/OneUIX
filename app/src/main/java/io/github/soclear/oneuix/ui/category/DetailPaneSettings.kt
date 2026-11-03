@@ -136,6 +136,8 @@ fun DetailPaneSettings(
                 ChargingLimitItem()
             }
         }
+    }
+}
 
 sealed interface SettingsEvent {
     @JvmInline
