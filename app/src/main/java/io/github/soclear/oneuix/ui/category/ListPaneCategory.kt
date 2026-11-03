@@ -66,7 +66,9 @@ fun ListPaneCategory(
             val items = categoryAppInfoList.filter { it.type == type }.sortedBy { it.label }
             // "Other" holds every app without a dedicated category, so it is
             // rendered as the last entry of the Apps card like any other row.
-            val showOther = type == CategoryType.App
+            // It must only appear once the app list has actually loaded,
+            // otherwise it is the only row visible during startup.
+            val showOther = type == CategoryType.App && categoryAppInfoList.isNotEmpty()
             if (items.isNotEmpty() || showOther) {
                 Text(
                     text = stringResource(id = type.labelRes),
