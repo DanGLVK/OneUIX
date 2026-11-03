@@ -28,7 +28,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import io.github.soclear.oneuix.R
 import io.github.soclear.oneuix.ui.component.OneUILayout
 
@@ -65,7 +64,10 @@ fun ListPaneCategory(
         }
         CategoryType.entries.forEach { type ->
             val items = categoryAppInfoList.filter { it.type == type }.sortedBy { it.label }
-            if (items.isNotEmpty()) {
+            // "Other" holds every app without a dedicated category, so it is
+            // rendered as the last entry of the Apps card like any other row.
+            val showOther = type == CategoryType.App
+            if (items.isNotEmpty() || showOther) {
                 Text(
                     text = stringResource(id = type.labelRes),
                     style = MaterialTheme.typography.titleSmall,
@@ -79,17 +81,9 @@ fun ListPaneCategory(
                 ) {
                     Column {
                         items.forEachIndexed { index, it ->
-                            ListItem(
-                                headlineContent = {
-                                    Text(
-                                        text = it.label,
-                                        style = MaterialTheme.typography.titleMedium
-                                    )
-                                },
-                                modifier = Modifier
-                                    .clickable {
-                                        onItemClick(it.category)
-                                    },
+                            CategoryRow(
+                                label = it.label,
+                                onClick = { onItemClick(it.category) },
                                 leadingContent = it.icon?.let { bitmap ->
                                     {
                                         Image(
@@ -101,12 +95,9 @@ fun ListPaneCategory(
                                             contentScale = ContentScale.Fit
                                         )
                                     }
-                                },
-                                colors = ListItemDefaults.colors(
-                                    containerColor = Color.Transparent
-                                )
+                                }
                             )
-                            if (index < items.size - 1) {
+                            if (index < items.size - 1 || showOther) {
                                 HorizontalDivider(
                                     modifier = Modifier.padding(horizontal = 16.dp),
                                     thickness = 0.5.dp,
@@ -114,21 +105,42 @@ fun ListPaneCategory(
                                 )
                             }
                         }
+                        if (showOther) {
+                            CategoryRow(
+                                label = stringResource(R.string.other),
+                                onClick = { onItemClick(Category.Other) },
+                                leadingContent = {
+                                    Icon(
+                                        imageVector = ImageVector.vectorResource(R.drawable.apps),
+                                        contentDescription = null,
+                                        modifier = Modifier.size(40.dp)
+                                    )
+                                }
+                            )
+                        }
                     }
                 }
                 Spacer(modifier = Modifier.height(16.dp))
             }
         }
-        ListItem(
-            headlineContent = { Text(stringResource(R.string.other), fontSize = 20.sp) },
-            modifier = Modifier.clickable { onItemClick(Category.Other) },
-            leadingContent = {
-                Icon(
-                    imageVector = ImageVector.vectorResource(R.drawable.apps),
-                    contentDescription = null,
-                    modifier = Modifier.size(60.dp)
-                )
-            }
-        )
     }
+}
+
+@Composable
+private fun CategoryRow(
+    label: String,
+    onClick: () -> Unit,
+    leadingContent: (@Composable () -> Unit)?
+) {
+    ListItem(
+        headlineContent = {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.titleMedium
+            )
+        },
+        modifier = Modifier.clickable(onClick = onClick),
+        leadingContent = leadingContent,
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+    )
 }
