@@ -55,6 +55,14 @@ The interface provides StateFlows for all settings:
 - `getTaskChanger()` → `StateFlow<TaskChangerData>`
 - `getEdgePanel()` → `StateFlow<EdgePanelData>`
 
+## Framework policies
+
+See [framework-policies.md](framework-policies.md) for the Android 16 / One UI 8.5
+`framework.jar` policy inventory: Knox app-restriction bundles (Writing Toolkit
+chain), the `IEDMProxy` system_server contract (109 methods), SystemUI policy
+callbacks, Samsung feature flags (`SemFloatingFeature`/CSC/runes) and the
+`sem_*` settings keys.
+
 ## Feature Porting Approach
 
 For OneUIX to port a Home Up feature, the approach is:
