@@ -5,6 +5,7 @@ import io.github.libxposed.api.XposedModuleInterface
 import io.github.soclear.oneuix.common.NetworkSpeedOption
 import io.github.soclear.oneuix.common.Package
 import io.github.soclear.oneuix.hook.systemui.AOD
+import io.github.soclear.oneuix.hook.systemui.EdgeLighting
 import io.github.soclear.oneuix.hook.systemui.ESIM
 import io.github.soclear.oneuix.hook.systemui.HideBatteryIcon
 import io.github.soclear.oneuix.hook.systemui.Notification
@@ -16,6 +17,7 @@ import io.github.soclear.oneuix.hook.systemui.VolumeFix
 import io.github.soclear.oneuix.hook.systemui.powermenu.PowerMenu
 import io.github.soclear.oneuix.hook.util.PreferenceProvider
 import io.github.soclear.oneuix.hook.util.addAssetPath
+import io.github.soclear.oneuix.hook.util.xlog
 
 class Main : XposedModule() {
     private var processName = ""
@@ -25,7 +27,8 @@ class Main : XposedModule() {
     }
 
     override fun onPackageReady(param: XposedModuleInterface.PackageReadyParam) = with(param) {
-        if (!isFirstPackage) return@with
+        xlog("onPackageReady pkg=$packageName process=$processName first=$isFirstPackage")
+        // if (!isFirstPackage) return@with
         val preference = PreferenceProvider.loadPreference() ?: return@with
 
         when (packageName) {
@@ -153,6 +156,10 @@ class Main : XposedModule() {
 
                 if (preference.other.hideAppsSearchBar) {
                     Launcher.hideAppsSearchBar()
+                }
+
+                if (preference.other.hidePageIndicator) {
+                    Launcher.hidePageIndicator()
                 }
 
                 if (preference.other.removeShortcutBadge) {
@@ -469,6 +476,14 @@ class Main : XposedModule() {
 
                 if (preference.systemUI.aod.aodLockSupportLunar) {
                     AOD.aodLockSupportLunar()
+                }
+
+                if (preference.systemUI.aod.edgeLightingDoubleTapToOpenApp) {
+                    EdgeLighting.setDoubleTapToOpenApp(true)
+                }
+
+                if (preference.systemUI.aod.edgeLightingShowBrightWhenOffScreen) {
+                    EdgeLighting.setShowBrightWhenOffScreen(true)
                 }
 
                 if (preference.systemUI.other.hideCutoutInReversePortrait) {

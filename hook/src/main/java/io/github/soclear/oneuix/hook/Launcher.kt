@@ -453,6 +453,35 @@ object Launcher {
     }
 
     context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
+    fun hidePageIndicator() {
+        if (param.packageName != Package.LAUNCHER) return
+        try {
+            val vmClass = param.classLoader.loadClass("com.honeyspace.ui.honeypots.workspace.viewmodel.WorkspacePageIndicatorViewModel")
+            val ctor = vmClass.declaredConstructors.firstOrNull { it.parameterCount == 6 }
+                ?: throw NoSuchMethodException("6-arg constructor not found")
+            xposedModule.hook(ctor).intercept { chain ->
+                val result = chain.proceed()
+                try {
+                    // Set r = true (hidden state)
+                    val rField = vmClass.getDeclaredField("r")
+                    rField.isAccessible = true
+                    rField.setBoolean(result, true)
+                    // Call c(false, true) to animate hide
+                    val cMethod = vmClass.getDeclaredMethod("c", Boolean::class.javaPrimitiveType, Boolean::class.javaPrimitiveType)
+                    cMethod.isAccessible = true
+                    cMethod.invoke(result, false, true)
+                    xlog("hidePageIndicator: WorkspacePageIndicatorViewModel hooked (r=true, c(false,true))")
+                } catch (t: Throwable) {
+                    xlog("hidePageIndicator: failed to set hidden state", t)
+                }
+                result
+            }
+        } catch (t: Throwable) {
+            xlog("hidePageIndicator failed", t)
+        }
+    }
+
+    context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
     fun removeShortcutBadge() {
         if (param.packageName != Package.LAUNCHER) return
         try {

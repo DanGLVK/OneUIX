@@ -852,6 +852,26 @@ fun DetailPaneSystemUI(
                     )
                 })
 
+                items.add(stringResource(id = R.string.edgeLightingDoubleTapToOpenApp_title) to {
+                    SwitchItem(
+                        icon = ImageVector.vectorResource(id = R.drawable.mobile_screensaver),
+                        title = stringResource(id = R.string.edgeLightingDoubleTapToOpenApp_title),
+                        summary = stringResource(id = R.string.edgeLightingDoubleTapToOpenApp_summary),
+                        checked = uiState.aod.edgeLightingDoubleTapToOpenApp,
+                        onCheckedChange = { onEvent(SystemUIEvent.AOD.EdgeLightingDoubleTapToOpenApp(it)) }
+                    )
+                })
+
+                items.add(stringResource(id = R.string.edgeLightingShowBrightWhenOffScreen_title) to {
+                    SwitchItem(
+                        icon = ImageVector.vectorResource(id = R.drawable.mobile_screensaver),
+                        title = stringResource(id = R.string.edgeLightingShowBrightWhenOffScreen_title),
+                        summary = stringResource(id = R.string.edgeLightingShowBrightWhenOffScreen_summary),
+                        checked = uiState.aod.edgeLightingShowBrightWhenOffScreen,
+                        onCheckedChange = { onEvent(SystemUIEvent.AOD.EdgeLightingShowBrightWhenOffScreen(it)) }
+                    )
+                })
+
                 items.sortWith { a, b -> collator.compare(a.first, b.first) }
                 items.forEachIndexed { index, item ->
                     item.second()
@@ -1322,6 +1342,8 @@ sealed interface SystemUIEvent {
         @JvmInline value class DisableLockscreenWidgetBlur(val value: Boolean) : AOD
         @JvmInline value class RemoveWidgetBackgrounds(val value: Boolean) : AOD
         @JvmInline value class HideAODStatusBar(val value: Boolean) : AOD
+        @JvmInline value class EdgeLightingDoubleTapToOpenApp(val value: Boolean) : AOD
+        @JvmInline value class EdgeLightingShowBrightWhenOffScreen(val value: Boolean) : AOD
     }
 
     sealed interface MusicWaves : SystemUIEvent {
@@ -1432,6 +1454,8 @@ fun SettingViewModel.onSystemUIEvent(event: SystemUIEvent) {
                 is SystemUIEvent.AOD.DisableLockscreenWidgetBlur -> systemUI.aod.copy(disableLockscreenWidgetBlur = event.value)
                 is SystemUIEvent.AOD.RemoveWidgetBackgrounds -> systemUI.aod.copy(removeWidgetBackgrounds = event.value)
                 is SystemUIEvent.AOD.HideAODStatusBar -> systemUI.aod.copy(hideAODStatusBar = event.value)
+                is SystemUIEvent.AOD.EdgeLightingDoubleTapToOpenApp -> systemUI.aod.copy(edgeLightingDoubleTapToOpenApp = event.value)
+                is SystemUIEvent.AOD.EdgeLightingShowBrightWhenOffScreen -> systemUI.aod.copy(edgeLightingShowBrightWhenOffScreen = event.value)
             }))
             is SystemUIEvent.MusicWaves -> preference.copy(systemUI = systemUI.copy(musicWaves = when (event) {
                 is SystemUIEvent.MusicWaves.CustomizeMusicWaves -> systemUI.musicWaves.copy(customizeMusicWaves = event.value)

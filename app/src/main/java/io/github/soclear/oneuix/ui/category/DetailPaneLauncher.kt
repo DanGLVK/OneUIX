@@ -251,6 +251,18 @@ fun DetailPaneLauncher(
                     color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
                 )
                 SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.tile_medium),
+                    title = stringResource(id = R.string.hidePageIndicator_title),
+                    summary = stringResource(id = R.string.hidePageIndicator_summary),
+                    checked = uiState.hidePageIndicator,
+                    onCheckedChange = { onEvent(LauncherEvent.HidePageIndicator(it)) }
+                )
+                HorizontalDivider(
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                    thickness = 0.5.dp,
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                )
+                SwitchItem(
                     icon = ImageVector.vectorResource(id = R.drawable.position_bottom_right),
                     title = stringResource(id = R.string.removeShortcutBadge_title),
                     summary = stringResource(id = R.string.removeShortcutBadge_summary),
@@ -295,6 +307,9 @@ sealed interface LauncherEvent {
 
     @JvmInline
     value class HideAppsSearchBar(val value: Boolean) : LauncherEvent
+
+    @JvmInline
+    value class HidePageIndicator(val value: Boolean) : LauncherEvent
 
     @JvmInline
     value class RemoveShortcutBadge(val value: Boolean) : LauncherEvent
@@ -366,6 +381,12 @@ fun SettingViewModel.onLauncherEvent(event: LauncherEvent) {
             is LauncherEvent.HideAppsSearchBar -> preference.copy(
                 other = preference.other.copy(
                     hideAppsSearchBar = event.value
+                )
+            )
+
+            is LauncherEvent.HidePageIndicator -> preference.copy(
+                other = preference.other.copy(
+                    hidePageIndicator = event.value
                 )
             )
 

@@ -125,6 +125,8 @@ data class Preference(
             // Custom
             val disableLockscreenWidgetBlur: Boolean = false,
             val removeWidgetBackgrounds: Boolean = false,
+            val edgeLightingDoubleTapToOpenApp: Boolean = false,
+            val edgeLightingShowBrightWhenOffScreen: Boolean = false,
         )
 
         @Serializable
@@ -227,6 +229,7 @@ data class Preference(
         val useSPenGoogleTranslate: Boolean = false,
         val hideAppsSearchBar: Boolean = false,
         val removeShortcutBadge: Boolean = false,
+        val hidePageIndicator: Boolean = false,
         val bypassWatchPairingRegionCheck: Boolean = false,
         val watchPairingConnectionMode: Int = 0,
         val supplementChinaWearOsGms: Boolean = false,
