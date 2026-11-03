@@ -1,0 +1,102 @@
+Home Up (com.samsung.android.app.homestar) - Porting Candidates
+=============================================================
+NOTE: Home Up uses Samsung's HoneySpace plugin framework, NOT direct hooks.
+Most features are applied via plugins loaded by the launcher. Porting to OneUIX
+requires hooking the launcher's layout/gesture/animation code directly, which is
+significantly harder than simple visibility toggles. Marked accordingly.
+
+Legend: [ ] = not selected, [x] = selected, [~] = very hard / probably not worth it
+
+[ ] Common / Home Screen
+[ ]   Use settings dialog on home screen
+[~]   App icon setting (icon size/style) - icon rendering pipeline
+[ ]   Background blur control
+[ ]   Loop pages (wrap around when swiping)
+[ ]   Finder access (search in app drawer)
+[x]   Hide page indicator (PORTED - Launcher.hidePageIndicator)
+[ ]   Show item label on apps screen
+[ ]   Show item label on home screen
+[ ]   Apply folder background color
+
+[ ] DIY Home Screen (Free Grid)
+[~]   DIY Home screen (free grid edit) - HoneySpace free grid plugin
+[~]   Home screen grid (custom rows/cols) - CellLayout span hooks
+[~]   Home cover screen grid (fold cover) - complex
+[~]   Apps screen grid - grid span hooks
+[~]   Apps cover screen grid - complex
+[~]   Apps list column count - grid span hooks
+[~]   Apps list cover column count - complex
+[ ]   Use horizontal scroll (apps list)
+[~]   Folder screen grid - complex
+[~]   Folder cover screen grid - complex
+[~]   Folder icon grid - complex
+[~]   Large folder - complex expansion logic
+[~]   Large folder icon size - complex
+[ ]   Popup folder
+
+[ ] Hotseat / Favorites
+[~]   Favorites max count - hotseat slot logic
+[~]   Favorites cover max count - complex
+[ ]   Show favorites (show/hide hotseat)
+[ ]   Move apps button (free positioning)
+
+[ ] Folder
+[ ]   Hide edit bar
+[ ]   Fix position (folder always opens centered)
+[ ]   Variable size (popup size adjusts to items)
+[ ]   Remove blur (folder background)
+
+[ ] Edge Panel
+[ ]   Show edge handle in immersive mode
+
+[ ] Gestures
+[ ]   Bottom gestures sensitivity
+[~]   Home gesture animation tuning - animation interpolator hooks
+[ ]   Home gesture vibration
+[ ]   Allow bottom gestures in full screen mode
+[ ]   Gesture top priority (overlay window expanded)
+[ ]   Improve gesture sensitivity in pay zone
+[~]   App open animation tuning - animation hooks
+[~]   Blur tuning - animation blur radius hooks
+
+[ ] Taskbar
+[ ]   Edit (taskbar layout)
+[~]   Fix recent apps max count - complex
+[~]   Floating taskbar - entire overlay system
+[ ]   Hide suggested apps
+[ ]   Quick type switching
+[~]   Mini mode - multi-window layout
+[ ]   Add desktop button
+[ ]   App label (taskbar)
+[ ]   Search bar (taskbar)
+[ ]   Center the currently running app
+[ ]   Circular list
+[ ]   Scroll recent apps area
+
+[ ] Share Manager (SST)
+[ ]   Show Direct Share
+[ ]   Show Quick Share devices
+[ ]   Add Favorite Direct Share
+[ ]   Chip Buttons
+
+[ ] Other
+[ ]   Remove blur (global)
+[ ]   Media page (minus one)
+[ ]   Animation style container
+
+=============================================================
+Edge Lighting Plus (com.samsung.android.edgelightingplus) - Porting Candidates
+=============================================================
+NOTE: These flow through EdgeLightingPlusContentProvider -> SystemUI bundle.
+OneUIX bypasses the content provider and hooks SystemUI directly.
+
+[x] Double tap to open app (PORTED - EdgeLighting.setDoubleTapToOpenApp)
+[x] Show bright on when off screen (PORTED - EdgeLighting.setShowBrightWhenOffScreen)
+[ ] Custom effect (custom edge lighting effect)
+[~] Keyword specific effect (per-app keyword matching) - complex
+[ ] Special effect (special lighting effects)
+[ ] Change to app icon (use app icon in edge lighting)
+[ ] Use AOD (show edge lighting only on AOD/lock screen)
+[ ] Disable single tap (same as double tap to open app)
+[ ] Disable swipe down (disable swipe-down to dismiss)
+[ ] AOD brightness (same as show bright on when off screen)
