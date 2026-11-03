@@ -665,6 +665,10 @@ class Main : XposedModule() {
             Android.setBlockableNotificationChannel()
         }
 
+        if (preference.android.disableWritingToolkitGlobally) {
+            Android.disableWritingToolkitGlobally()
+        }
+
         if (preference.android.supportAppJumpBlock) {
             CoreRune.supportAppJumpBlockAndroid()
         }

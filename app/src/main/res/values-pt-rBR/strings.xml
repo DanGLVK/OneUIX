@@ -549,4 +549,8 @@
     <string name="seekbarFps_title">Limitar taxa de quadros da barra</string>
     <string name="seekbarFps_summary">Limita a animação da barra de mídia para reduzir travamentos no QS durante a reprodução</string>
     <string name="seekbarFps_rate">Taxa de quadros</string>
+    <string name="disableWritingToolkitGlobally_title">Desativar Writing Toolkit globalmente</string>
+    <string name="disableWritingToolkitGlobally_summary">Remove o Writing Toolkit dos menus de texto em todos os apps. Pode fazer o Samsung Cloud identificar o aparelho como corporativo</string>
+    <string name="hook_desc_disableWritingToolkitGlobally">Desativa o Samsung Writing Toolkit em todo o sistema forçando suas chaves de política.</string>
+    <string name="hook_tech_disableWritingToolkitGlobally">Hooks: com.android.server.enterprise.EDMProxyService.</string>
 </resources>

@@ -259,4 +259,8 @@
     <string name="hideLockscreenEmergencyButton_summary">잠금 해제 화면의 긴급 전화 바로가기를 제거하여 긴급 전화 접근이 어려워집니다.</string>
     <string name="modifyDockBottomPadding_title">홈 화면 하단 독 여백 변경</string>
     <string name="modifyDockBottomPadding_summary">휴대전화 세로 모드: %1$.1f dp. 0으로 설정하면 하단 여백이 제거됩니다. 제스처 영역과 겹칠 수 있습니다.</string>
+    <string name="disableWritingToolkitGlobally_title">글쓰기 도구 전체 비활성화</string>
+    <string name="disableWritingToolkitGlobally_summary">시스템 프레임워크를 통해 모든 앱의 텍스트 선택 메뉴에서 Samsung 글쓰기 도구를 제거합니다. Samsung Cloud가 기기를 비즈니스 기기로 인식할 수 있습니다</string>
+    <string name="hook_desc_disableWritingToolkitGlobally">엔터프라이즈 정책 키를 강제로 해제하여 시스템 전체에서 Samsung 글쓰기 도구를 비활성화합니다.</string>
+    <string name="hook_tech_disableWritingToolkitGlobally">Hooks: com.android.server.enterprise.EDMProxyService.</string>
 </resources>

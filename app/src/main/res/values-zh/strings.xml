@@ -618,4 +618,8 @@
     <string name="hideLockscreenEmergencyButton_summary">移除解锁界面的紧急呼叫快捷入口，会降低紧急拨号的便捷性。</string>
     <string name="modifyDockBottomPadding_title">修改桌面底部栏下边距</string>
     <string name="modifyDockBottomPadding_summary">手机竖屏：%1$.1f dp，设为 0 移除底部留白，可能与手势区域重叠。</string>
+    <string name="disableWritingToolkitGlobally_title">全局禁用写作工具包</string>
+    <string name="disableWritingToolkitGlobally_summary">通过系统框架从所有应用的文本选择菜单中移除三星写作工具包。可能使三星云将设备识别为商用设备</string>
+    <string name="hook_desc_disableWritingToolkitGlobally">通过强制关闭企业策略键，在整个系统中禁用三星写作助手。</string>
+    <string name="hook_tech_disableWritingToolkitGlobally">挂钩：com.android.server.enterprise.EDMProxyService。</string>
 </resources>

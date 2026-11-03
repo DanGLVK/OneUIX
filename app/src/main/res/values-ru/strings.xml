@@ -259,4 +259,8 @@
     <string name="hideLockscreenEmergencyButton_summary">Удаляет ярлык экстренного вызова с экрана разблокировки, затрудняя доступ к экстренному набору.</string>
     <string name="modifyDockBottomPadding_title">Изменить нижний отступ док-панели главного экрана</string>
     <string name="modifyDockBottomPadding_summary">Телефоны в портретном режиме: %1$.1f dp. Установите 0, чтобы убрать нижний отступ. Возможно перекрытие области жестов.</string>
+    <string name="disableWritingToolkitGlobally_title">Отключить инструменты для письма глобально</string>
+    <string name="disableWritingToolkitGlobally_summary">Удаляет инструменты для письма Samsung из меню выделения текста во всех приложениях через системный фреймворк. Samsung Cloud может определить устройство как корпоративное</string>
+    <string name="hook_desc_disableWritingToolkitGlobally">Отключает Samsung Writing Toolkit во всей системе, принудительно сбрасывая ключи корпоративной политики.</string>
+    <string name="hook_tech_disableWritingToolkitGlobally">Hooks: com.android.server.enterprise.EDMProxyService.</string>
 </resources>

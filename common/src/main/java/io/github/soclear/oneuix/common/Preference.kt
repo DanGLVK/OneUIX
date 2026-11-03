@@ -23,6 +23,8 @@ data class Preference(
         val allowAllRotation: Boolean = false,
         val liftFcmNetworkLimit: Boolean = false,
         val disableScreenWakeOnPowerUnplugged: Boolean = false,
+        // Custom: system-server enterprise-policy route (global, no per-app scope)
+        val disableWritingToolkitGlobally: Boolean = false,
         // Custom: MARs / GMS exact alarm
         val disableMARsAdjustRestrictionMatch: Boolean = false,
         val whitelistGmsFromMARsAdjustRestrictionMatch: Boolean = false,

@@ -612,4 +612,8 @@
     <string name="hideLockscreenEmergencyButton_summary">Supprime le raccourci d’appel d’urgence de l’écran de déverrouillage et rend les appels d’urgence moins accessibles.</string>
     <string name="modifyDockBottomPadding_title">Modifier la marge inférieure du dock de l’écran d’accueil</string>
     <string name="modifyDockBottomPadding_summary">Téléphones en mode portrait : %1$.1f dp. Réglez sur 0 pour supprimer la marge inférieure. Peut chevaucher la zone des gestes.</string>
+    <string name="disableWritingToolkitGlobally_title">Désactiver globalement les outils d\'écriture</string>
+    <string name="disableWritingToolkitGlobally_summary">Supprime les outils d\'écriture Samsung des menus de sélection de texte de toutes les applications via le framework système. Peut amener Samsung Cloud à identifier l\'appareil comme professionnel</string>
+    <string name="hook_desc_disableWritingToolkitGlobally">Désactive Samsung Writing Toolkit dans tout le système en forçant ses clés de stratégie d\'entreprise.</string>
+    <string name="hook_tech_disableWritingToolkitGlobally">Hooks : com.android.server.enterprise.EDMProxyService.</string>
 </resources>

@@ -629,4 +629,8 @@
     <string name="hideLockscreenEmergencyButton_summary">Removes the emergency call shortcut from the unlock screen. This makes emergency dialing less accessible.</string>
     <string name="modifyDockBottomPadding_title">Modify home screen dock bottom padding</string>
     <string name="modifyDockBottomPadding_summary">Phones in portrait mode: %1$.1f dp. Set to 0 to remove bottom padding. May overlap the gesture area.</string>
+    <string name="disableWritingToolkitGlobally_title">Disable Writing Toolkit globally</string>
+    <string name="disableWritingToolkitGlobally_summary">Removes Samsung Writing Toolkit from text selection menus in all apps through the System Framework. May make Samsung Cloud flag the device as a business device</string>
+    <string name="hook_desc_disableWritingToolkitGlobally">Disables the Samsung Writing Toolkit system-wide by forcing its enterprise policy keys off.</string>
+    <string name="hook_tech_disableWritingToolkitGlobally">Hooks: com.android.server.enterprise.EDMProxyService.</string>
 </resources>
