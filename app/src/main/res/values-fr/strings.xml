@@ -1,112 +1,26 @@
 <resources>
-    <!-- General UI -->
     <string name="app_name">One UI X</string>
     <string name="xposed_description">Extension pour Samsung One UI</string>
-    <string name="module_disabled_tip">Veuillez activer ce module dans LSPosed</string>
-    <string name="close">Fermer</string>
     <string name="confirm">Confirmer</string>
-    <string name="rebootLauncher">Redémarrer le lanceur (root)</string>
-    <string name="rebootSystemUI">Redémarrer l\'UI système (root)</string>
-    <string name="restartSystemUI">Redémarrer l\'interface système</string>
-    <string name="restartRecovery">Redémarrer en mode Recovery</string>
-    <string name="restartDownload">Redémarrer en mode Download</string>
-    <string name="power">Éteindre</string>
-    <string name="data_mode">Données mobiles</string>
-    <string name="restart">Redémarrer</string>
-    <string name="safe_mode">Mode sans échec</string>
-    <string name="lock_down_mode">Mode de verrouillage total</string>
-    <string name="emergency_call">Appel d\'urgence</string>
-    <string name="medical_info">Informations médicales</string>
     <string name="other">Autre</string>
     <string name="notification">Notification</string>
-
-    <!-- Categories -->
-    <string name="category_system">Interface Système</string>
-    <string name="category_apps">Applications</string>
-    <string name="category_technical">Détails Techniques</string>
     <string name="status_bar">Barre d\'état</string>
     <string name="qs">Paramètres rapides</string>
-    <string name="aod">Always On Display</string>
-    <string name="android_system">Cadre Système</string>
-    <string name="system_ui">Interface Utilisateur</string>
-    <string name="settings_app">Appli Paramètres</string>
-    <string name="call_settings">Appli Téléphone</string>
-    <string name="camera_settings">Appli Appareil Photo</string>
-    <string name="video">Lecteur Vidéo</string>
-    <string name="other_features">Plus d\'applications</string>
-
-    <!-- App Names for Grouping -->
-    <string name="galaxy_store">Galaxy Store</string>
-    <string name="health_monitor">Samsung Health Monitor</string>
-    <string name="samsung_browser">Navigateur Samsung</string>
-    <string name="calendar">Calendrier</string>
-    <string name="samsung_notes">Samsung Notes</string>
-    <string name="gallery">Galerie</string>
-    <string name="photo_editor">Éditeur de photos</string>
-    <string name="dual_app">Messagerie Double</string>
-    <string name="weather">Météo</string>
-    <string name="messaging">Messages</string>
-    <string name="theme_center">Thèmes</string>
-    <string name="launcher">Lanceur</string>
-    <string name="spen">S Pen</string>
-    <string name="sketchbook">Sketchbook</string>
-
-    <!-- Android System -->
-    <string name="disablePinVerifyPer72h_title">Désactiver la vérification du code PIN toutes les 72 heures</string>
-    <string name="modifyMaxNeverKilledAppNum_title">Modifier le nombre maximum d\'applications \"Maintenir ouvert\"</string>
-    <string name="setBlockableNotificationChannel_title">Autoriser la désactivation des catégories de notification système</string>
-    <string name="setBlockableNotificationChannel_summary">Permet de désactiver les notifications USB, En charge, Batterie faible, etc.</string>
-    <string name="supportAppJumpBlock_title">Prendre en charge le blocage des redirections d\'applications</string>
-    <string name="supportAppJumpBlock_summary">Paramètres -> Sécurité et confidentialité -> Autres paramètres -> Bloquer la redirection</string>
-    <string name="allowAllRotation_title">Autoriser tous les angles de rotation</string>
-    <string name="allowAllRotation_summary">Activer la rotation à 180° sur les téléphones (normalement disponible uniquement sur les tablettes)</string>
-    <string name="liftFcmNetworkLimit_title">Lever la limite réseau FCM</string>
-    <string name="liftFcmNetworkLimit_summary">Supprimer la restriction du firmware Chine (y compris Hong Kong) qui limite l\'accès réseau des notifications GMS/FCM</string>
-    <string name="disableScreenWakeOnPowerUnplugged_title">Écran éteint au (dé)branchement</string>
-    <string name="disableMARsAdjustRestrictionMatch_title">Désactiver la correspondance des restrictions MARS</string>
-    <string name="disableMARsAdjustRestrictionMatch_summary">Neutralise la vérification des restrictions MARS (Modernized App Resource Saver) qui bloque les activités en arrière-plan</string>
-    <string name="whitelistGmsFromMARsAdjustRestrictionMatch_title">Liste blanche GMS pour MARS</string>
-    <string name="whitelistGmsFromMARsAdjustRestrictionMatch_summary">Exempte les services Google Play des contrôles de restriction MARS tout en gardant la politique système active</string>
-    <string name="grantGmsExactAlarm_title">Accorder la permission d\'alarme précise à GMS</string>
-    <string name="grantGmsExactAlarm_summary">Contourne les vérifications de permission d\'alarme précise pour les services Google Play afin de corriger les délais de notification push</string>
-    <string name="enableMARsAlarmLogging_title">Activer les journaux MARS/Alarme</string>
-    <string name="enableMARsAlarmLogging_summary">Enregistre les interceptions réussies dans Logcat (limité à une fois par minute)</string>
-
-    <!-- Status Bar -->
-    <string name="doubleTapStatusBarToSleep_title">Appuyer deux fois sur la barre d\'état pour verrouiller</string>
-    <string name="hideBatteryIcon_title">Masquer l\'icône de batterie</string>
-    <string name="hideBatteryIcon_summary">Masque l\'icône de batterie tout en affichant l\'icône de charge lorsque l\'appareil est branché. N\'affecte pas le pourcentage de batterie</string>
-    <string name="hideBatteryPercentageSign_title">Masquer le symbole de pourcentage de la batterie</string>
-    <string name="hideBatteryPercentageSign_summary" formatted="false">Supprimer uniquement le symbole %, conserver les chiffres</string>
-    <string name="hideSecureFolderStatusBarIcon_title">Masquer l\'icône du dossier sécurisé dans la barre d\'état</string>
-    <string name="restoreBluetoothStatusBarIcon_title">Restaurer l\'icône Bluetooth dans la barre d\'état</string>
-    <string name="setBatteryIconHeightScale_title">Définir le facteur d\'échelle de hauteur de l\'icône de batterie</string>
-    <string name="setBatteryIconWidthScale_title">Définir le facteur d\'échelle de largeur de l\'icône de batterie</string>
-    <string name="setCustomCarrierName_title">Définir le nom de l\'opérateur personnalisé</string>
-    <string name="setStatusBarClockFormat_title">Définir le format de l\'horloge de la barre d\'état</string>
-    <string name="setStatusBarMaxNotificationIcons_title">Modifier le nombre maximum d\'icônes de notification (Barre d\'état)</string>
-
-    <string name="chargingCurrentOffset_title">Calibrage du courant</string>
-    <string name="chargingCurrentOffset_summary">Décalage ajouté au courant affiché</string>
-    <string name="reset">Réinitialiser</string>
-    <string name="suppressSlowCharging_title">Masquer les alertes de charge lente</string>
-    <string name="suppressSlowCharging_summary">Ne jamais afficher textes, toasts ou icônes de charge lente</string>
-    <string name="showChargingCurrent_title">Afficher le courant de charge</string>
-    <string name="showChargingCurrent_summary">Affiche les mA en direct sous le pourcentage de charge</string>
-    <string name="showBluetoothConnectedIcon_title">Afficher l\'icône Bluetooth connecté dans la barre d\'état</string>
-    <string name="showBluetoothConnectedIcon_summary">Afficher l\'icône Bluetooth lorsqu\'un appareil est connecté</string>
-    <string name="showSeparateUpDownNetworkSpeeds_title">Afficher les vitesses d\'envoi/téléchargement (Barre d\'état)</string>
-    <string name="showSeparateUpDownNetworkSpeeds_summary">Ligne supérieure pour l\'envoi, ligne inférieure pour le téléchargement</string>
+    <string name="aod">AOD (Always On Display)</string>
     <string name="statusBarLeftPaddingDp_title">Modifier la marge gauche de la barre d\'état</string>
     <string name="statusBarRightPaddingDp_title">Modifier la marge droite de la barre d\'état</string>
-    <string name="updateStatusBarClockEverySecond_title">Mettre à jour l\'heure de la barre d\'état chaque seconde</string>
-    <string name="updateStatusBarClockEverySecond_summary">Définit également les chiffres avec une police à espacement fixe (monospace)</string>
+    <string name="setBatteryIconWidthScale_title">Définir le facteur d\'échelle de largeur de l\'icône de batterie</string>
+    <string name="setBatteryIconHeightScale_title">Définir le facteur d\'échelle de hauteur de l\'icône de batterie</string>
+    <string name="hideBatteryPercentageSign_title">Masquer le symbole de pourcentage de la batterie</string>
+    <string name="hideBatteryPercentageSign_summary" formatted="false">Supprimer uniquement le symbole %, conserver les chiffres</string>
+    <string name="hideBatteryIcon_title">Masquer l\'icône de batterie</string>
+    <string name="hideBatteryIcon_summary">Masque l\'icône de batterie tout en affichant l\'icône de charge lorsque l\'appareil est branché. N\'affecte pas le pourcentage de batterie</string>
     <string name="addBatteryLevelText_title">Afficher le niveau de batterie en texte</string>
     <string name="addBatteryLevelText_summary">Afficher le niveau de batterie à côté de l\'icône, ex. 96%</string>
     <string name="hideBatteryLevelTextPercentageSign_title">Masquer le symbole de pourcentage</string>
     <string name="hideBatteryLevelTextChargingIcon_title">Masquer l\'icône de charge</string>
     <string name="supportRealTimeNetworkSpeed_title">Afficher la vitesse du réseau en temps réel</string>
-    <string name="supportRealTimeNetworkSpeed_summary">Paramètres -> Notifications -> Paramètres avancés -> Afficher la vitesse du réseau\nAppuyez pour accéder à plus de paramètres</string>
+    <string name="supportRealTimeNetworkSpeed_summary">Activez la vitesse du réseau ici. Appuyez pour plus de paramètres.</string>
     <string name="networkSpeedLayout_title">Disposition de la vitesse réseau</string>
     <string name="networkSpeedLayout_systemDefault">Par défaut du système</string>
     <string name="networkSpeedLayout_splitHorizontal">Séparé horizontalement, côte à côte</string>
@@ -132,72 +46,53 @@
     <string name="rootImmersiveModeQsTile_summary">Nécessite un accès root. Ajoutez manuellement la tuile, puis appuyez dessus pour masquer ou réafficher la barre d\'état</string>
     <string name="outdoorModeQsTile_label">Mode Extérieur</string>
     <string name="autoBrightnessQsTile_label">Luminosité automatique</string>
+    <string name="setStatusBarClockFormat_title">Définir le format de l\'horloge de la barre d\'état</string>
     <string name="setStatusBarClockTextScale_title">Définir le facteur d\'échelle de l\'horloge de la barre d\'état</string>
+    <string name="updateStatusBarClockEverySecond_title">Mettre à jour l\'heure de la barre d\'état chaque seconde</string>
+    <string name="updateStatusBarClockEverySecond_summary">Définit également les chiffres avec une police à espacement fixe (monospace)</string>
+    <string name="hideSecureFolderStatusBarIcon_title">Masquer l\'icône du dossier sécurisé dans la barre d\'état</string>
+    <string name="restoreBluetoothStatusBarIcon_title">Restaurer l\'icône Bluetooth dans la barre d\'état</string>
     <string name="physicalEsimAdapterWorkaround_title">Contournement pour adaptateur eSIM physique</string>
     <string name="physicalEsimAdapterWorkaround_summary">Masque l\'icône de la carte SIM sélectionnée en l\'absence de service ou lorsque seuls les appels d\'urgence sont disponibles</string>
     <string name="physicalEsimAdapterSimSlot_title">Carte SIM</string>
     <string name="sim_slot_1">SIM 1</string>
     <string name="sim_slot_2">SIM 2</string>
     <string name="sim_slot_both">SIM 1 et SIM 2</string>
-
-    <!-- Quick Settings -->
-    <string name="addBrightnessProgressToQsBar_title">Afficher le niveau de luminosité (Paramètres rapides)</string>
-    <string name="addVolumeProgressToQsBar_title">Afficher le niveau de volume (Paramètres rapides)</string>
-    <string name="alwaysExpandQsTileChunk_title">Toujours développer les tuiles des paramètres rapides</string>
-    <string name="alwaysShowTimeDateOnQs_title">Toujours afficher l\'heure et la date dans les paramètres rapides</string>
-    <string name="customPowerMenu_title">Personnaliser les actions du menu d\'alimentation</string>
-    <string name="customPowerMenu_summary">Personnalisez le menu d\'extinction du système avec des actions supplémentaires</string>
-    <string name="disableDeviceControlUiOverride_title">Désactiver l\'interface personnalisée de Contrôle des appareils</string>
-    <string name="disableDeviceControlUiOverride_summary">Toujours utiliser le panneau natif rapide au lieu de l\'interface personnalisée de l\'application</string>
-    <string name="enableExtraBrightnessOutdoorMode_title">Activer la \'Luminosité supplémentaire\' comme Mode extérieur</string>
-    <string name="enableExtraBrightnessOutdoorMode_summary">Affiche l\'interrupteur \'Luminosité supplémentaire\' dans les paramètres de luminosité mais le redirige vers le \'Mode extérieur\' (pour les anciens appareils/ROM personnalisées)</string>
-    <string name="hideDeviceControlQsTile_title">Masquer le contrôle des appareils dans les paramètres rapides</string>
-    <string name="hideSmartViewQsTile_title">Masquer Smart View dans les paramètres rapides</string>
-    <string name="hideQsBarMediaPlayer_title">Masquer la barre du lecteur multimédia dans les paramètres rapides</string>
     <string name="hideQsBarNearbyDevicesAndDeviceControl_title">Masquer la barre Appareils à proximité et Contrôle des appareils</string>
+    <string name="hideQsBarMediaPlayer_title">Masquer la barre du lecteur multimédia dans les paramètres rapides</string>
     <string name="hideQsBarSecurityFooter_title">Masquer la barre d\'avertissement de sécurité dans les paramètres rapides</string>
     <string name="hideQsBarSecurityFooter_summary">Exemple : Vos applications personnelles sont connectées à Internet via \"VPN\"</string>
-    <string name="hideQsBarSmartViewAndModes_title">Masquer la barre Smart View et Modes dans les paramètres rapides</string>
     <string name="hideQsBarDataUsage_title">Masquer la barre d\'utilisation des données dans les paramètres rapides</string>
-    <string name="hideQsLabels_title">Masquer les noms des tuiles des paramètres rapides</string>
-    <string name="modifyQSClockTextSize_title">Modifier la taille de la police de l\'horloge (Paramètres rapides)</string>
+    <string name="hideQsBarSmartViewAndModes_title">Masquer la barre Smart View et Modes dans les paramètres rapides</string>
+    <string name="hideQuickQsTiles_title">Masquer les tuiles dans le panneau réduit</string>
+    <string name="hideQuickQsTiles_summary">One UI 6.1 : afficher les tuiles uniquement dans le panneau des paramètres rapides entièrement déployé</string>
+    <string name="hideDeviceControlQsTile_title">Masquer le contrôle des appareils dans les paramètres rapides</string>
+    <string name="hideSmartViewQsTile_title">Masquer Smart View dans les paramètres rapides</string>
+    <string name="hideAudioEraserBanner_title">Masquer la bannière Gomme audio dans les paramètres rapides</string>
+    <string name="hideAudioEraserBanner_summary">Masquer la bannière Gomme audio affichée en haut du panneau des paramètres rapides pendant la lecture dans certaines applications multimédias. Les autres bannières sont conservées</string>
+    <string name="quickQsTileCount_title">Nombre de tuiles du panneau rapide réduit</string>
+    <string name="quickQsTileCount_default">Par défaut du système</string>
+    <string name="alwaysExpandQsTileChunk_title">Toujours développer les tuiles des paramètres rapides</string>
+    <string name="alwaysShowTimeDateOnQs_title">Toujours afficher l\'heure et la date dans les paramètres rapides</string>
+    <string name="openCalendarWhenTappingDate_title">Ouvrir le calendrier en appuyant sur la date (Paramètres rapides)</string>
+    <string name="openClockWhenTappingTime_title">Ouvrir l\'horloge en appuyant sur l\'heure (Paramètres rapides)</string>
+    <string name="setStatusBarMaxNotificationIcons_title">Modifier le nombre maximum d\'icônes de notification (Barre d\'état)</string>
+    <string name="showColoredNotificationIcons_title">Afficher les icônes de notification en couleur</string>
+    <string name="showColoredNotificationIcons_summary">Utilise les icônes des applications dans la barre d\'état.</string>
     <string name="setQsClockMonospaced_title">Police à espacement fixe pour l\'heure des paramètres rapides</string>
-    <string name="showTraditionalChineseDateOnQS_title">Afficher le calendrier lunaire chinois (Paramètres rapides)</string>
-
-    <!-- AOD & Lock Screen -->
-    <string name="aodLockSupportLunar_title">Afficher le calendrier lunaire chinois sur l\'AOD</string>
-    <string name="hideAODStatusBar_title">Masquer la barre d\'état sur l\'AOD</string>
-    <string name="removeWidgetBackgrounds_title">Supprimer les fonds des widgets</string>
-    <string name="removeWidgetBackgrounds_summary">Laisser les widgets flotter sans carte derrière eux</string>
-    <string name="disableLockscreenWidgetBlur_title">Désactiver le flou des widgets de l\'écran de verrouillage</string>
-    <string name="disableLockscreenWidgetBlur_summary">Supprime l\'effet de flou d\'arrière-plan des widgets sur l\'écran de verrouillage pour un aspect plus épuré</string>
-
-    <!-- Music Waves -->
-    <string name="music_waves">Ondes Musicales</string>
-    <string name="customizeMusicWaves_title">Personnaliser les ondes de la barre de progression</string>
-    <string name="customizeMusicWaves_summary">Ajustez la densité, le nombre et la vitesse des ondes sur la barre de progression du lecteur multimédia</string>
-    <string name="numWaves_title">Nombre d\'ondes</string>
-    <string name="cycleCount_title">Nombre de cycles d\'ondes</string>
-    <string name="phaseShift_title">Vitesse et direction des ondes</string>
-    <string name="stepX_title">Résolution des ondes</string>
-
-    <!-- System UI Other -->
-    <string name="disableMediaPlayerMarquee_title">Désactiver le défilement du lecteur multimédia</string>
-    <string name="disableMediaPlayerMarquee_summary">Désactive l\'animation de défilement du titre et de l\'artiste dans le lecteur multimédia</string>
-    <string name="disableNotificationShadows_title">Désactiver les ombres des notifications</string>
-    <string name="disableNotificationShadows_summary">Améliore les performances en supprimant les ombres des cartes de notification</string>
-    <string name="disableProgressBarOutline_title">Désactiver le contour de la barre de progression</string>
-    <string name="disableProgressBarOutline_summary">Supprime la bordure blanche et le contour du curseur de la barre de progression du lecteur multimédia</string>
     <string name="showWiFiLinkSpeed_title">Afficher la vitesse de connexion actuelle dans la liste Wi-Fi</string>
     <string name="showWiFiLinkSpeed_summary">Format : Tx,Rx, en Mbps</string>
     <string name="showMorePlaybackSpeeds_title">Ajouter les vitesses 3.0x et 4.0x au lecteur vidéo</string>
     <string name="showMorePlaybackSpeeds_summary">Inclut le lecteur local et le lecteur intégré au navigateur</string>
     <string name="redirect_custom_tab_title">Forcer l\'ouverture dans Samsung Internet externe</string>
     <string name="redirect_custom_tab_summary">Quand Samsung Internet est défini comme navigateur par défaut, de nombreuses applications ouvrent les liens dans un onglet personnalisé Samsung Internet limité. Activez cette option pour quitter l\'application et ouvrir les liens dans le navigateur Samsung Internet complet.</string>
+    <string name="hideGalaxyStoreDiscover_title">Masquer l’onglet Découvrir</string>
+    <string name="hideGalaxyStoreBenefits_title">Masquer l’onglet Avantages</string>
     <string name="blockGalaxyStoreAds_title">Bloquer les publicités du Galaxy Store</string>
     <string name="galaxyStoreRegion_title">Opérateur SIM du Galaxy Store (MCC+MNC)</string>
-    <string name="galaxyStoreRegion_summary">Saisissez 5 ou 6 chiffres en conservant les zéros initiaux, puis appuyez sur Confirmer pour enregistrer. Laissez vide pour ne rien modifier. Redémarrez Galaxy Store pour appliquer.</string>
-    <string name="galaxyStoreRegion_reference">Consulter les codes de pays et opérateurs (UIT)</string>
+    <string name="themeStoreRegion_title">Opérateur SIM de Galaxy Themes (MCC+MNC)</string>
+    <string name="simOperator_summary">Saisissez 5 ou 6 chiffres en conservant les zéros initiaux, puis appuyez sur Confirmer pour enregistrer. Laissez vide pour ne rien modifier. Redémarrez la boutique pour appliquer.</string>
+    <string name="simOperator_reference">Consulter les codes de pays et opérateurs (UIT)</string>
     <string name="blockGalaxyStoreAds_summary">Bloque les pubs au démarrage, les recommandations et les pop-ups de limite d\'âge</string>
     <string name="supportAllCameraMenu_title">Afficher tous les menus de l\'appareil photo</string>
     <string name="supportAllCameraMenu_summary">Son de l\'obturateur, Auto HDR, Log, Filigrane avec cadre</string>
@@ -208,24 +103,11 @@
     <string name="autoExpandNotifications_title">Développer automatiquement les notifications</string>
     <string name="hideOngoingActivityMedia_title">Masquer l\'activité en cours des applications multimédias</string>
     <string name="hideOngoingActivityMedia_summary">Masquer la pastille d\'activité en cours dans la barre d\'état et la carte de notification multimédia lors de la lecture de musique en arrière-plan</string>
-    <string name="hideOngoingActivityMedia_packages_hint">Noms de packages, séparés par des virgules</string>
-    <string name="enableNotificationExpansionAnimation_title">Activer l\'animation d\'extension des notifications</string>
-    <string name="enableNotificationExpansionAnimation_summary">Force l\'animation d\'extension lors du clic sur les notifications (y compris les notifications brèves)</string>
-    <string name="enable5BarSignalStrength_title">Forcer l\'indicateur de signal à 5 barres</string>
-    <string name="enable5BarSignalStrength_summary">Affiche 5 barres de signal au lieu des 4 par défaut</string>
-    <string name="hideCutoutInReversePortrait_title">Masquer le poinçon en portrait inversé</string>
-    <string name="hideCutoutInReversePortrait_summary">Masque l\'espace du poinçon de la caméra lorsque l\'appareil est à l\'envers (rotation 2)</string>
-    <string name="watch_pairing">Association de Montre</string>
-    <string name="bypassWatchPairingRegionCheck_title">Contourner les vérifications régionales de l\'association</string>
-    <string name="bypassWatchPairingRegionCheck_summary">Contourner les vérifications de région, CSC et téléphone non pris en charge</string>
-    <string name="supplementChinaWearOsGms_title">Ajouter le GMS WearOS Chine</string>
-    <string name="supplementChinaWearOsGms_summary">Si WearOS CN ne l\'ajoute pas automatiquement, ajouter com.google.android.wearable.app.cn à la liste de téléchargement</string>
-
-    <!-- Power Menu -->
     <string name="app_picker_title">Sélectionner des applications</string>
     <string name="app_picker_search_hint">Rechercher un nom ou un package</string>
     <string name="app_picker_selected_count">Applications sélectionnées : %1$d</string>
     <string name="app_picker_empty">Aucune application correspondante</string>
+    <string name="customPowerMenu_title">Personnaliser les actions du menu d\'alimentation</string>
     <string name="powerMenuActionVisible_summary">Visible, position %1$d</string>
     <string name="powerMenuActionHidden_summary">Masqué</string>
     <string name="moveUp">Monter</string>
@@ -237,97 +119,257 @@
     <string name="powerMenuAction_lockDownMode">Mode verrouillage</string>
     <string name="powerMenuAction_emergencyCall">Appel d\'urgence</string>
     <string name="powerMenuAction_medicalInfo">Informations médicales</string>
-    <string name="powerMenuAction_sideKeySettings">Paramètres de la touche latérale</string>
     <string name="powerMenuAction_forceRestartMessage">Message de redémarrage forcé</string>
-    <string name="sideKeySettings">Paramètres de la touche latérale</string>
+    <string name="showPackageInfo_title">Afficher les infos du paquet sur la page infos de l\'application</string>
+    <string name="showPackageInfo_summary">Appui long ou double-clic pour copier</string>
+    <string name="makeAllUserAppsAvailable_title">Messagerie double (Dual Messenger) pour toutes les applications</string>
+    <string name="supportAllGallerySettings_title">Afficher tous les paramètres de la Galerie</string>
+    <string name="supportAllGallerySettings_summary">Gomme audio, Création auto d\'histoires, Reconnaissance d\'images, Corbeille, Convertir HEIF/HDR10+ lors du partage</string>
     <string name="supportSharedAlbumsInHide_title">Autoriser le masquage des albums partagés</string>
     <string name="supportSharedAlbumsInHide_summary">Plus d\'options en haut à droite -> Masquer des albums</string>
     <string name="hideVideoEditorStudio_title">Masquer le studio de montage vidéo</string>
+    <string name="setBlockableNotificationChannel_title">Autoriser la désactivation des catégories de notification système</string>
+    <string name="setBlockableNotificationChannel_summary">Permet de désactiver les notifications USB, En charge, Batterie faible, etc.</string>
+    <string name="supportAnyFont_title">Prendre en charge n\'importe quelle police</string>
+    <string name="setWeatherProviderCN_title">Définir la source météo sur China Weather</string>
+    <string name="supportVoiceCallRecording_title">Prendre en charge l\'enregistrement des appels</string>
+    <string name="supportVoiceCallRecording_summary">Et élimine l\'annonce obligatoire d\'enregistrement entendue par les deux parties</string>
+    <string name="preferRecordingButton_title">Afficher le bouton \"Enregistrer\" au lieu de \"Ajouter un appel\"</string>
+    <string name="showMoreBatteryInfo_title">Afficher plus d\'informations sur la batterie</string>
+    <string name="showMoreBatteryInfo_summary">Paramètres -> À propos du téléphone -> Informations sur la batterie</string>
+    <string name="supportAppJumpBlock_title">Prendre en charge le blocage des redirections d\'applications</string>
+    <string name="supportAppJumpBlock_summary">Paramètres -> Sécurité et confidentialité -> Autres paramètres -> Bloquer la redirection</string>
+    <string name="doubleTapStatusBarToSleep_title">Appuyer deux fois sur la barre d\'état pour verrouiller</string>
+    <string name="supportAllNotesFeatures_title">Prendre en charge toutes les fonctionnalités de Samsung Notes</string>
+    <string name="supportAllNotesFeatures_summary">Solveur mathématique, Génération d\'images IA, Dessin vers image, Voix vers texte, OCR, Traduction</string>
+    <string name="modifyMaxNeverKilledAppNum_title">Modifier le nombre maximum d\'applications \"Maintenir ouvert\"</string>
+    <string name="showTraditionalChineseDateOnQS_title">Afficher le calendrier lunaire chinois (Paramètres rapides)</string>
+    <string name="modifyQSClockTextSize_title">Modifier la taille de la police de l\'horloge (Paramètres rapides)</string>
+    <string name="disableHighBrightnessDialog_title">Désactiver la boîte de dialogue de luminosité élevée</string>
+    <string name="disableHighBrightnessDialog_summary">Ne pas proposer la luminosité adaptative lors de l’augmentation de la luminosité</string>
+    <string name="addBrightnessProgressToQsBar_title">Afficher le niveau de luminosité (Paramètres rapides)</string>
+    <string name="addVolumeProgressToQsBar_title">Afficher le niveau de volume (Paramètres rapides)</string>
+    <string name="showMemoryUsageInRecents_title">Afficher l\'utilisation de la RAM dans les applications récentes</string>
+    <string name="recentsGridThreeRows_title">Trois lignes dans la grille des applications récentes</string>
+    <string name="recentsGridThreeRows_summary">Afficher le style Grille des applications récentes sur 3 lignes</string>
     <string name="hideRecentsCloseAllButton_title">Masquer le bouton Tout fermer dans les applications récentes</string>
-
-    <!-- System Settings -->
     <string name="showForcePeakRefreshRatePreference_title">Afficher l\'option Forcer le taux de rafraîchissement maximal</string>
     <string name="showForcePeakRefreshRatePreference_summary">Rechercher \"Force peak refresh rate\" dans les paramètres</string>
     <string name="supportOutdoorMode_title">Déverrouiller le mode Extérieur</string>
-    <string name="spoofPhoneStatusAsOfficial_title">Afficher l\'état du téléphone comme officiel</string>
-    <string name="spoofPhoneStatusAsOfficial_summary">Paramètres -> À propos du téléphone -> Informations sur l\'état</string>
-    <string name="showMoreBatteryInfo_title">Afficher plus d\'informations sur la batterie</string>
-    <string name="showMoreBatteryInfo_summary">Paramètres -> À propos du téléphone -> Informations sur la batterie</string>
-    <string name="showPackageInfo_title">Afficher les infos du paquet sur la page infos de l\'application</string>
-    <string name="showPackageInfo_summary">Appuyez longuement ou appuyez deux fois pour copier</string>
-    <string name="supportAnyFont_title">Prendre en charge n\'importe quelle police</string>
-    <string name="supportAutoPowerOnOff_title">Prendre en charge l\'allumage/l\'extinction automatique</string>
-    <string name="supportAutoPowerOnOff_summary">Paramètres -> Réinitialisation -> Allumage/extinction automatique</string>
-
-    <!-- Call -->
-    <string name="isOpStyleCHN_title">Historique des appels (Style Chine continentale)</string>
-    <string name="preferRecordingButton_title">Afficher le bouton \"Enregistrer\" au lieu de \"Ajouter un appel\"</string>
-    <string name="showGeocodedLocationInRecentCall_title">Afficher la localisation des appels entrants</string>
+    <string name="disablePinVerifyPer72h_title">Désactiver la vérification du code PIN toutes les 72 heures</string>
+    <string name="aodWallpaperOnly_title">Afficher uniquement le fond d’écran sur l’AOD</string>
+    <string name="aodWallpaperOnly_summary">Afficher uniquement le fond d’écran sur l’AOD sans modifier l’écran de verrouillage normal. Activez le fond d’écran de verrouillage dans les paramètres AOD. Pour l’icône d’empreinte, accédez à Paramètres → Écran de verrouillage et AOD → Verrouillage de l’écran et biométrie → Empreintes → Afficher l’icône lorsque l’écran est éteint, puis sélectionnez « Appuyer pour afficher » ou « Jamais ». Redémarrez l’interface système pour appliquer les modifications.</string>
+    <string name="hideAODStatusBar_title">Masquer la barre d\'état sur l\'AOD</string>
+    <string name="removeAODBrightnessLimit_title">Supprimer la limite de luminosité de l\'AOD</string>
+    <string name="removeAODBrightnessLimit_summary">La luminosité de l\'AOD suit celle du système. Redémarrez System UI pour appliquer.</string>
     <string name="hideAODChargingInfo_title">Masquer les informations de charge sur l\'AOD</string>
+    <string name="aodLockSupportLunar_title">Afficher le calendrier lunaire chinois sur l\'AOD</string>
     <string name="enableChineseHolidayDisplay_title">Afficher les jours fériés chinois dans le calendrier</string>
     <string name="supportBlockMessage_title">Prendre en charge le blocage des SMS</string>
+    <string name="unlockRcs_title">Débloquer RCS</string>
+    <string name="unlockRcs_summary">Afficher les paramètres de chat et contourner les vérifications locales de prise en charge RCS. Le service RCS de votre opérateur reste nécessaire. Redémarrez Samsung Messages après toute modification.</string>
     <string name="setThemeTrialNeverExpired_title">Les essais de thèmes et d\'icônes n\'expirent jamais</string>
     <string name="spoofBrowserCountryCodeToUS_title">Simuler la région du navigateur (États-Unis)</string>
     <string name="spoofBrowserCountryCodeToUS_summary">Personnaliser les moteurs de recherche et le bloqueur de publicités</string>
+    <string name="showGeocodedLocationInRecentCall_title">Afficher la localisation des appels entrants</string>
+    <string name="isOpStyleCHN_title">Historique des appels (Style Chine continentale)</string>
+    <string name="supportAutoPowerOnOff_title">Prendre en charge l\'allumage/l\'extinction automatique</string>
+    <string name="supportAutoPowerOnOff_summary">Paramètres -> Réinitialisation -> Allumage/extinction automatique</string>
+    <string name="spoofPhoneStatusAsOfficial_title">Afficher l\'état du téléphone comme officiel</string>
+    <string name="spoofPhoneStatusAsOfficial_summary">Paramètres -> À propos du téléphone -> Informations sur l\'état</string>
     <string name="noAIWatermark_title">Désactiver le filigrane IA</string>
     <string name="noAIWatermark_summary">Inclut l\'éditeur de photos et Studio création</string>
-    <string name="hideSamsungHealthDiscover_title">Masquer l’onglet Découvrir</string>
+    <string name="hideSamsungHealthDiscover_title">Masquer Découvrir et Promotions</string>
     <string name="bypassHealthMonitorCountryCheck_title">Contourner la vérification de pays Samsung Health Monitor</string>
     <string name="bypassHealthMonitorCountryCheck_summary">Utiliser Health Monitor dans les pays non pris en charge</string>
     <string name="useSPenGoogleTranslate_title">Utiliser Google Traduction pour S Pen</string>
     <string name="useSPenGoogleTranslate_summary">Basculer la source de traduction S Pen de Baidu à Google</string>
     <string name="supportCallAndTextOnOtherDevices_title">Prend en charge les Appels/SMS sur les autres appareils</string>
     <string name="supportCallAndTextOnOtherDevices_summary">Paramètres > Appareils connectés > Appels/SMS sur les autres appareils</string>
-    <string name="supportVoiceCallRecording_title">Prendre en charge l\'enregistrement des appels</string>
-
-    <!-- Camera -->
-
-    <!-- Other Apps & Features -->
-    <string name="customizeBrowserSearchEngine_title">Personnaliser le moteur de recherche du navigateur</string>
-    <string name="customizeBrowserSearchEngine_summary">Exclusif à la version chinoise, prend en charge Google et Bing</string>
-    <string name="makeAllUserAppsAvailable_title">Messagerie double (Dual Messenger) pour toutes les applications</string>
+    <string name="setCustomCarrierName_title">Définir le nom de l\'opérateur personnalisé</string>
+    <string name="hideLockscreenStatusBar_title">Masquer la barre d\'état sur l\'écran de verrouillage</string>
     <string name="hideAppsSearchBar_title">Masquer la barre de recherche sur l\'écran des applications</string>
-    <string name="removeShortcutBadge_title">Supprimer le badge de raccourci</string>
+    <string name="removeShortcutBadge_title">Supprimer le badge en bas à droite du raccourci</string>
     <string name="removeShortcutBadge_summary">Supprimer le badge de l\'application d\'origine situé dans le coin inférieur droit des icônes de raccourci de l\'écran d\'accueil</string>
-    <string name="setWeatherProviderCN_title">Définir la source météo sur China Weather</string>
-    <string name="useBreezyWeather_title">Fournisseur Breezy Weather</string>
-    <string name="useBreezyWeather_summary">Remplace la météo Samsung par les données de Breezy Weather pour l\'écran de verrouillage et l\'AOD. Nécessite l\'application Breezy Weather avec \'Weather Provider\' activé.</string>
-    <string name="showMemoryUsageInRecents_title">Afficher l\'utilisation de la RAM dans les applications récentes</string>
-    <string name="supportAllGallerySettings_title">Afficher tous les paramètres de la Galerie</string>
-    <string name="supportAllGallerySettings_summary">Super HDR, Gomme audio, Création auto d\'histoires, Reconnaissance d\'images, Corbeille, Convertir HEIF/HDR10+ lors du partage</string>
-    <string name="supportAllNotesFeatures_title">Prendre en charge toutes les fonctionnalités de Samsung Notes</string>
-    <string name="supportAllNotesFeatures_summary">Solveur mathématique, Génération d\'images IA, Dessin vers image, Voix vers texte, OCR, Traduction</string>
     <string name="watchPairing_connectionMode_title">Mode de connexion de la montre</string>
     <string name="watchPairing_connectionMode_summary">Choisir la façon dont Galaxy Wearable gère le mode régional WearOS</string>
     <string name="watchPairing_mode_none">Aucune modification (par défaut)</string>
     <string name="watchPairing_mode_wearos_cn">WearOS CN (GMS Chine)</string>
     <string name="watchPairing_mode_wearos_global">WearOS Global (GMS global)</string>
+    <string name="bypassWatchPairingRegionCheck_title">Contourner les vérifications régionales de l\'association</string>
+    <string name="bypassWatchPairingRegionCheck_summary">Contourner les vérifications de région, CSC et téléphone non pris en charge</string>
+    <string name="supplementChinaWearOsGms_title">Ajouter le GMS WearOS Chine</string>
+    <string name="supplementChinaWearOsGms_summary">Si WearOS CN ne l\'ajoute pas automatiquement, ajouter com.google.android.wearable.app.cn à la liste de téléchargement</string>
+    <string name="sideKeySettings">Paramètres de la touche latérale</string>
+    <string name="allowAllRotation_title">Autoriser tous les angles de rotation</string>
+    <string name="allowAllRotation_summary">Activer la rotation à 180° sur les téléphones (normalement disponible uniquement sur les tablettes)</string>
+    <string name="liftFcmNetworkLimit_title">Lever la limite réseau FCM</string>
+    <string name="liftFcmNetworkLimit_summary">Supprimer la restriction du firmware Chine (y compris Hong Kong) qui limite l\'accès réseau des notifications GMS/FCM</string>
+    <string name="disableScreenWakeOnPowerUnplugged_title">Garder l\'écran éteint au débranchement</string>
     <string name="disableWritingToolkit_title">Désactiver les outils d\'écriture</string>
     <string name="disableWritingToolkit_summary">Ajoutez les applications sélectionnées à la portée du module et redémarrez-les pour retirer les outils d\'écriture Samsung de leurs menus de sélection de texte</string>
     <string name="disableFlagSecure_title">Désactiver FLAG_SECURE</string>
     <string name="hideScreenshotDetection_title">Masquer les captures aux applications</string>
     <string name="hideScreenshotDetection_summary">Ajoutez les applications sélectionnées à la portée du module et redémarrez-les. Bloque les rappels de capture et les changements reconnus comme captures. Les captures restent visibles et les autres notifications de photos sont conservées</string>
+    <string name="openLiveWallpaperChooser_title">Ouvrir le sélecteur de fonds d’écran animés</string>
     <string name="disableFlagSecure_summary">Autoriser les captures et enregistrements d\'écran dans les fenêtres sécurisées</string>
-
-    <!-- Browser & SPen -->
-
-    <!-- Lockscreen -->
-    <string name="hideLockscreenStatusBar_title">Masquer la barre d\'état sur l\'écran de verrouillage</string>
-    <string name="hideLockscreenStatusBar_summary">Gardez l\'écran de verrouillage propre en masquant la barre d\'état</string>
-
-    <!-- Backup & Restore -->
+    <string name="removeAasaInstallRestriction_title">Supprimer la restriction d\'installation AASA</string>
+    <string name="removeAasaInstallRestriction_summary">Contourner la restriction d\'installation d\'AASA pour certaines applications système</string>
     <string name="backup_config">Sauvegarder la config</string>
     <string name="restore_config">Restaurer la config</string>
     <string name="restore_failed">Échec de la restauration, le fichier est peut-être corrompu</string>
+    <string name="chargingLimit_title">Limite de charge</string>
+    <string name="chargingLimit_summary" formatted="false">Utiliser la protection de la batterie Samsung pour limiter la charge à 20–100 %. Définir à 100 % pour désactiver la protection</string>
+    <string name="chargingLimit_failed">Impossible de définir la limite de charge. Accordez l\'accès root et réessayez</string>
 
-    <!-- Hook Details Header -->
+    <string name="unlockBixbyOfflineProcessing_title">Déverrouiller le traitement hors ligne</string>
+    <string name="unlockBixbyOfflineProcessing_summary">Autoriser le traitement local Bixby sur les appareils non pris en charge.</string>
+    <string name="supportBixbyCustomWakeup_title">Phrases de réveil personnalisées</string>
+    <string name="supportBixbyCustomWakeup_summary">Activer les phrases personnalisées et réessayer le téléchargement des modèles chinois. Activer Bixby et le réveil vocal dans la portée du module, puis redémarrer les deux applications.</string>
+    <string name="bypassBixbyWakeWordRestrictions_title">Assouplir les restrictions des phrases</string>
+    <string name="bypassBixbyWakeWordRestrictions_summary">Autoriser davantage de textes. L’enregistrement vocal et la validation des modèles restent nécessaires.</string>
+    <string name="nfc_filter_title">Filtrage des cartes NFC</string>
+    <string name="nfc_service">Service NFC</string>
+    <string name="nfc_filter_summary">Ajoutez NFC (com.android.nfc) à la portée du module et redémarrez le téléphone une fois. Les modifications de la liste prennent ensuite effet immédiatement. Touchez une carte enregistrée pour modifier sa note.</string>
+    <string name="nfc_mode_off">Désactivé</string>
+    <string name="nfc_mode_blacklist">Liste noire : ignorer les cartes de la liste</string>
+    <string name="nfc_mode_whitelist">Liste blanche : reconnaître uniquement les cartes de la liste</string>
+    <string name="nfc_scan_hint">Approchez une carte du téléphone pour lire son UID, ou saisissez-le manuellement, puis enregistrez. Les cartes filtrées restent lisibles ici.</string>
+    <string name="nfc_unavailable">Cet appareil ne prend pas en charge le NFC. Vous pouvez saisir les UID manuellement.</string>
+    <string name="nfc_disabled">Activez le NFC pour lire une carte, ou saisissez son UID manuellement.</string>
+    <string name="nfc_settings">Paramètres NFC</string>
+    <string name="nfc_uid_invalid">Saisissez des octets hexadécimaux complets, par exemple 92014119.</string>
+    <string name="nfc_note">Note (facultative)</string>
+    <string name="nfc_save">Enregistrer / mettre à jour</string>
+    <string name="nfc_delete">Supprimer</string>
+    <string name="alignStatusBarContentToTop_title">Aligner le contenu de la barre d’état en haut</string>
+    <string name="alignStatusBarContentToTop_summary">Mode portrait uniquement. Conserve la hauteur de la barre d’état et les marges des applications.</string>
+    <string name="hideLockscreenEmergencyButton_title">Masquer le bouton d’appel d’urgence sur l’écran de verrouillage</string>
+    <string name="hideLockscreenEmergencyButton_summary">Supprime le raccourci d’appel d’urgence de l’écran de déverrouillage et rend les appels d’urgence moins accessibles.</string>
+    <string name="deferFaceUnlockUntilSwipe_title">Déverrouillage facial après balayage</string>
+    <string name="deferFaceUnlockUntilSwipe_summary">Ne pas lancer la reconnaissance faciale avant le balayage de l\'écran de verrouillage</string>
+    <string name="modifyDockBottomPadding_title">Modifier la marge inférieure du dock de l’écran d’accueil</string>
+    <string name="modifyDockBottomPadding_summary">Téléphones en mode portrait : %1$.1f dp. Réglez sur 0 pour supprimer la marge inférieure. Peut chevaucher la zone des gestes.</string>
+    <string name="mediaPage_title">Page média avec application (expérimental)</string>
+    <string name="mediaPage_summary">Redémarrez One UI Home après avoir changé cet interrupteur. Sélectionnez OneUIX dans les paramètres de sa page média, puis touchez ici pour choisir une application. Un accès root est requis. Utilisez les gestes système Retour et Accueil. Certaines applications peuvent être incompatibles.</string>
+    <string name="mediaPage_selectApp">Choisir une application</string>
+    <string name="mediaPage_starting">Démarrage… Autorisez l’accès root à OneUIX si nécessaire.</string>
+    <string name="mediaPage_unavailable">Application indisponible ou sans activité de lancement.</string>
+    <string name="mediaPage_rootFailed">Le processus root s’est arrêté (%1$d). Vérifiez les droits root, puis quittez et rouvrez la page.</string>
+    <string name="networkSpeedShowPerSecond_title">Afficher /s</string>
+    <string name="networkSpeedRefreshInterval_title">Intervalle de rafraîchissement</string>
+    <string name="networkSpeedPaddingEnd_title">Espacement avec la prochaine icône</string>
+    <string name="disableLowBatteryDimming_title">Désactiver la baisse de luminosité à batterie faible</string>
+    <string name="disableLowBatteryDimming_summary" formatted="false">Conserver la luminosité actuelle à 5 % de batterie ou moins</string>
+    <string name="allowLowBatteryFlashlight_title">Autoriser la lampe torche à batterie faible</string>
+    <string name="allowLowBatteryFlashlight_summary" formatted="false">Utilisable jusqu’à 1 % sans extinction automatique due à la batterie faible. La protection thermique est conservée</string>
+    <string name="fixMyFilesNetworkStorage_title">Corriger la redirection du stockage réseau dans Mes fichiers</string>
+    <string name="fixMyFilesNetworkStorage_summary">Pour la version internationale de Mes fichiers sur une ROM chinoise : empêche le stockage réseau de rediriger vers la page de mise à jour du Galaxy Store. La dernière version en cache est alignée sur la version installée</string>
+    <string name="force_stop_app">Forcer l\'arrêt de %1$s</string>
+    <string name="force_stop_success">%1$s arrêté de force</string>
+
+    <!-- Local-only strings (OneUIX customizations) -->
+    <string name="module_disabled_tip">Veuillez activer ce module dans LSPosed</string>
+    <string name="close">Fermer</string>
+    <string name="rebootLauncher">Redémarrer le lanceur (root)</string>
+    <string name="rebootSystemUI">Redémarrer l\'UI système (root)</string>
+    <string name="restartSystemUI">Redémarrer l\'interface système</string>
+    <string name="restartRecovery">Redémarrer en mode Recovery</string>
+    <string name="restartDownload">Redémarrer en mode Download</string>
+    <string name="power">Éteindre</string>
+    <string name="data_mode">Données mobiles</string>
+    <string name="restart">Redémarrer</string>
+    <string name="safe_mode">Mode sans échec</string>
+    <string name="lock_down_mode">Mode de verrouillage total</string>
+    <string name="emergency_call">Appel d\'urgence</string>
+    <string name="medical_info">Informations médicales</string>
+    <string name="category_system">Interface Système</string>
+    <string name="category_apps">Applications</string>
+    <string name="category_technical">Détails Techniques</string>
+    <string name="android_system">Cadre Système</string>
+    <string name="system_ui">Interface Utilisateur</string>
+    <string name="settings_app">Appli Paramètres</string>
+    <string name="call_settings">Appli Téléphone</string>
+    <string name="camera_settings">Appli Appareil Photo</string>
+    <string name="video">Lecteur Vidéo</string>
+    <string name="other_features">Plus d\'applications</string>
+    <string name="galaxy_store">Galaxy Store</string>
+    <string name="health_monitor">Samsung Health Monitor</string>
+    <string name="samsung_browser">Navigateur Samsung</string>
+    <string name="calendar">Calendrier</string>
+    <string name="samsung_notes">Samsung Notes</string>
+    <string name="gallery">Galerie</string>
+    <string name="photo_editor">Éditeur de photos</string>
+    <string name="dual_app">Messagerie Double</string>
+    <string name="weather">Météo</string>
+    <string name="messaging">Messages</string>
+    <string name="theme_center">Thèmes</string>
+    <string name="launcher">Lanceur</string>
+    <string name="spen">S Pen</string>
+    <string name="sketchbook">Sketchbook</string>
+    <string name="disableMARsAdjustRestrictionMatch_title">Désactiver la correspondance des restrictions MARS</string>
+    <string name="disableMARsAdjustRestrictionMatch_summary">Neutralise la vérification des restrictions MARS (Modernized App Resource Saver) qui bloque les activités en arrière-plan</string>
+    <string name="whitelistGmsFromMARsAdjustRestrictionMatch_title">Liste blanche GMS pour MARS</string>
+    <string name="whitelistGmsFromMARsAdjustRestrictionMatch_summary">Exempte les services Google Play des contrôles de restriction MARS tout en gardant la politique système active</string>
+    <string name="grantGmsExactAlarm_title">Accorder la permission d\'alarme précise à GMS</string>
+    <string name="grantGmsExactAlarm_summary">Contourne les vérifications de permission d\'alarme précise pour les services Google Play afin de corriger les délais de notification push</string>
+    <string name="enableMARsAlarmLogging_title">Activer les journaux MARS/Alarme</string>
+    <string name="enableMARsAlarmLogging_summary">Enregistre les interceptions réussies dans Logcat (limité à une fois par minute)</string>
+    <string name="chargingCurrentOffset_title">Calibrage du courant</string>
+    <string name="chargingCurrentOffset_summary">Décalage ajouté au courant affiché</string>
+    <string name="reset">Réinitialiser</string>
+    <string name="suppressSlowCharging_title">Masquer les alertes de charge lente</string>
+    <string name="suppressSlowCharging_summary">Ne jamais afficher textes, toasts ou icônes de charge lente</string>
+    <string name="showChargingCurrent_title">Afficher le courant de charge</string>
+    <string name="showChargingCurrent_summary">Affiche les mA en direct sous le pourcentage de charge</string>
+    <string name="showBluetoothConnectedIcon_title">Afficher l\'icône Bluetooth connecté dans la barre d\'état</string>
+    <string name="showBluetoothConnectedIcon_summary">Afficher l\'icône Bluetooth lorsqu\'un appareil est connecté</string>
+    <string name="showSeparateUpDownNetworkSpeeds_title">Afficher les vitesses d\'envoi/téléchargement (Barre d\'état)</string>
+    <string name="showSeparateUpDownNetworkSpeeds_summary">Ligne supérieure pour l\'envoi, ligne inférieure pour le téléchargement</string>
+    <string name="customPowerMenu_summary">Personnalisez le menu d\'extinction du système avec des actions supplémentaires</string>
+    <string name="disableDeviceControlUiOverride_title">Désactiver l\'interface personnalisée de Contrôle des appareils</string>
+    <string name="disableDeviceControlUiOverride_summary">Toujours utiliser le panneau natif rapide au lieu de l\'interface personnalisée de l\'application</string>
+    <string name="enableExtraBrightnessOutdoorMode_title">Activer la \'Luminosité supplémentaire\' comme Mode extérieur</string>
+    <string name="enableExtraBrightnessOutdoorMode_summary">Affiche l\'interrupteur \'Luminosité supplémentaire\' dans les paramètres de luminosité mais le redirige vers le \'Mode extérieur\' (pour les anciens appareils/ROM personnalisées)</string>
+    <string name="hideQsLabels_title">Masquer les noms des tuiles des paramètres rapides</string>
+    <string name="removeWidgetBackgrounds_title">Supprimer les fonds des widgets</string>
+    <string name="removeWidgetBackgrounds_summary">Laisser les widgets flotter sans carte derrière eux</string>
+    <string name="disableLockscreenWidgetBlur_title">Désactiver le flou des widgets de l\'écran de verrouillage</string>
+    <string name="disableLockscreenWidgetBlur_summary">Supprime l\'effet de flou d\'arrière-plan des widgets sur l\'écran de verrouillage pour un aspect plus épuré</string>
+    <string name="music_waves">Ondes Musicales</string>
+    <string name="customizeMusicWaves_title">Personnaliser les ondes de la barre de progression</string>
+    <string name="customizeMusicWaves_summary">Ajustez la densité, le nombre et la vitesse des ondes sur la barre de progression du lecteur multimédia</string>
+    <string name="numWaves_title">Nombre d\'ondes</string>
+    <string name="cycleCount_title">Nombre de cycles d\'ondes</string>
+    <string name="phaseShift_title">Vitesse et direction des ondes</string>
+    <string name="stepX_title">Résolution des ondes</string>
+    <string name="disableMediaPlayerMarquee_title">Désactiver le défilement du lecteur multimédia</string>
+    <string name="disableMediaPlayerMarquee_summary">Désactive l\'animation de défilement du titre et de l\'artiste dans le lecteur multimédia</string>
+    <string name="disableNotificationShadows_title">Désactiver les ombres des notifications</string>
+    <string name="disableNotificationShadows_summary">Améliore les performances en supprimant les ombres des cartes de notification</string>
+    <string name="disableProgressBarOutline_title">Désactiver le contour de la barre de progression</string>
+    <string name="disableProgressBarOutline_summary">Supprime la bordure blanche et le contour du curseur de la barre de progression du lecteur multimédia</string>
+    <string name="galaxyStoreRegion_summary">Saisissez 5 ou 6 chiffres en conservant les zéros initiaux, puis appuyez sur Confirmer pour enregistrer. Laissez vide pour ne rien modifier. Redémarrez Galaxy Store pour appliquer.</string>
+    <string name="galaxyStoreRegion_reference">Consulter les codes de pays et opérateurs (UIT)</string>
+    <string name="hideOngoingActivityMedia_packages_hint">Noms de packages, séparés par des virgules</string>
+    <string name="enableNotificationExpansionAnimation_title">Activer l\'animation d\'extension des notifications</string>
+    <string name="enableNotificationExpansionAnimation_summary">Force l\'animation d\'extension lors du clic sur les notifications (y compris les notifications brèves)</string>
+    <string name="enable5BarSignalStrength_title">Forcer l\'indicateur de signal à 5 barres</string>
+    <string name="enable5BarSignalStrength_summary">Affiche 5 barres de signal au lieu des 4 par défaut</string>
+    <string name="hideCutoutInReversePortrait_title">Masquer le poinçon en portrait inversé</string>
+    <string name="hideCutoutInReversePortrait_summary">Masque l\'espace du poinçon de la caméra lorsque l\'appareil est à l\'envers (rotation 2)</string>
+    <string name="watch_pairing">Association de Montre</string>
+    <string name="powerMenuAction_sideKeySettings">Paramètres de la touche latérale</string>
+    <string name="customizeBrowserSearchEngine_title">Personnaliser le moteur de recherche du navigateur</string>
+    <string name="customizeBrowserSearchEngine_summary">Exclusif à la version chinoise, prend en charge Google et Bing</string>
+    <string name="useBreezyWeather_title">Fournisseur Breezy Weather</string>
+    <string name="useBreezyWeather_summary">Remplace la météo Samsung par les données de Breezy Weather pour l\'écran de verrouillage et l\'AOD. Nécessite l\'application Breezy Weather avec \'Weather Provider\' activé.</string>
+    <string name="hideLockscreenStatusBar_summary">Gardez l\'écran de verrouillage propre en masquant la barre d\'état</string>
     <string name="hooks">Détails des Hooks</string>
     <string name="hooks_summary">Détails techniques sur l\'implémentation de chaque fonctionnalité</string>
     <string name="hooks_technical_logic">Logique interne :</string>
     <string name="hooks_technical_breakdown">Analyse Technique</string>
     <string name="hooks_technical_tip">Appuyez sur une fonctionnalité pour voir comment elle est implémentée dans le code.</string>
-
-    <!-- Hook Categories -->
     <string name="hook_title_android_system">Système Android</string>
     <string name="hook_title_system_ui">Interface Système</string>
     <string name="hook_title_settings_app">Appli Paramètres</string>
@@ -335,8 +377,6 @@
     <string name="hook_title_musicWaves">Ondes Musicales</string>
     <string name="hook_title_statusBarPadding">Marge Barre d\'état</string>
     <string name="hook_title_batteryIconScale">Échelle Icône Batterie</string>
-
-    <!-- Hook Descriptions -->
     <string name="hook_desc_addBrightnessProgressToQsBar">Intercepte les mises à jour du contrôleur de luminosité pour calculer dynamiquement et superposer un pourcentage numérique précis sur le curseur.</string>
     <string name="hook_desc_addVolumeProgressToQsBar">Intercepte le processus d\'inflation de la barre de volume pour injecter un indicateur de niveau numérique en temps réel directement sur le curseur visuel.</string>
     <string name="hook_desc_alwaysExpandQsTileChunk">Remplace les calculs de hauteur du conteneur de mise en page dans le panneau des paramètres rapides pour forcer la grille de tuiles dans un état étendu en permanence.</string>
@@ -381,7 +421,6 @@
     <string name="hook_desc_setStatusBarMaxNotificationIcons">Intercepte la logique de débordement de NotificationIconContainer pour remplacer la limite codée en dur des icônes de notification visibles.</string>
     <string name="hook_desc_setThemeTrialNeverExpired">Intercepte la logique de validation d\'essai de Theme Center, forçant le système à signaler les thèmes d\'essai comme des versions complètes permanentes.</string>
     <string name="hook_desc_setWeatherProviderCN">Intercepte la logique de distribution du fournisseur météo pour forcer l\'utilisation des sources de données basées en Chine indépendamment de la localisation.</string>
-
     <string name="hook_desc_showBluetoothConnectedIcon">Patche le tableau de configuration de la liste d\'icônes autorisées du système pour restaurer la visibilité de l\'icône d\'état de connexion Bluetooth.</string>
     <string name="hook_desc_showForcePeakRefreshRatePreference">Intercepte ForcePeakRefreshRatePreferenceController pour remplacer la vérification de disponibilité, exposant l\'option cachée dans les paramètres.</string>
     <string name="hook_desc_showGeocodedLocationInRecentCall">Utilise DexKit pour identifier et intercepter les méthodes internes du Numéroteur, injectant la localisation géographique directement dans l\'historique des appels.</string>
@@ -419,8 +458,6 @@
     <string name="hook_desc_supportOutdoorMode">Expose le commutateur masqué du mode extérieur dans le panneau de détails de la luminosité en remplaçant les vérifications de disponibilité dans les paramètres et SystemUI。</string>
     <string name="hook_desc_spoofPhoneStatusAsOfficial">Contourne les vérifications d\'intégrité du système et de root dans les paramètres et SmartManager pour signaler l\'état de l\'appareil comme \'Officiel\' au lieu de \'Personnalisé\'。</string>
     <string name="hook_desc_redirectCustomTab">Intercepte la création d\'onglets personnalisés Samsung Internet pour supprimer les attributs personnalisés et forcer l\'ouverture des liens dans l\'application de navigateur complète et autonome。</string>
-
-    <!-- Hook Technical Details -->
     <string name="hook_tech_addBrightnessProgressToQsBar">Modifie BrightnessSliderController.onViewAttached et onProgressChanged pour afficher le pourcentage。</string>
     <string name="hook_tech_addVolumeProgressToQsBar">Modifie com.android.systemui.qs.bar.VolumeBar.inflateViews pour injecter l\'indicateur de volume。</string>
     <string name="hook_tech_alwaysExpandQsTileChunk">Modifie com.android.systemui.qs.bar.TileChunkLayoutBar.setContainerHeight pour forcer l\'état étendu。</string>
@@ -501,8 +538,6 @@
     <string name="hook_tech_supportOutdoorMode">Hooks: SecOutDoorModePreferenceController.isAvailable et BrightnessDetailAdapter.createDetailView。</string>
     <string name="hook_tech_spoofPhoneStatusAsOfficial">Hooks: SecDeviceInfoUtils (isPhoneStatusUnlocked, checkRootingCondition) et vérifications de root du SmartManagerCN。</string>
     <string name="hook_tech_redirectCustomTab">Hooks: com.sec.android.app.sbrowser.customtabs.CustomTabActivity.onCreate。</string>
-    <string name="recentsGridThreeRows_title">Trois lignes dans la grille des applications récentes</string>
-    <string name="recentsGridThreeRows_summary">Afficher le style Grille des applications récentes sur 3 lignes</string>
     <string name="forceRestartMessage_content">Maintenez les touches Marche et Volume bas enfoncées ensemble pendant plus de 7 secondes pour redémarrer votre téléphone.</string>
     <string name="hook_desc_autoExpandNotifications">Développe automatiquement les notifications individuelles dans le volet, tout en respectant la confidentialité de l\'écran de verrouillage et les réductions manuelles.</string>
     <string name="hook_desc_bypassWatchPairingRegionCheck">Contourne les vérifications de région, CSC et de téléphone non pris en charge lors de l\'appairage des montres Galaxy.</string>
@@ -582,36 +617,6 @@
     <string name="seekbarFps_title">Limiter la fréquence d\'images de la barre</string>
     <string name="seekbarFps_summary">Limite l\'animation de la barre de lecture média pour réduire le lag du panneau QS pendant la lecture</string>
     <string name="seekbarFps_rate">Fréquence d\'images</string>
-    <string name="chargingLimit_title">Limite de charge</string>
-    <string name="chargingLimit_summary" formatted="false">Utiliser la protection de la batterie Samsung pour limiter la charge à 20–100 %. Définir à 100 % pour désactiver la protection</string>
-    <string name="chargingLimit_failed">Impossible de définir la limite de charge. Accordez l\'accès root et réessayez</string>
-
-    <string name="unlockBixbyOfflineProcessing_title">Déverrouiller le traitement hors ligne</string>
-    <string name="unlockBixbyOfflineProcessing_summary">Autoriser le traitement local Bixby sur les appareils non pris en charge.</string>
-    <string name="supportBixbyCustomWakeup_title">Phrases de réveil personnalisées</string>
-    <string name="supportBixbyCustomWakeup_summary">Activer les phrases personnalisées et réessayer le téléchargement des modèles chinois. Activer Bixby et le réveil vocal dans la portée du module, puis redémarrer les deux applications.</string>
-    <string name="bypassBixbyWakeWordRestrictions_title">Assouplir les restrictions des phrases</string>
-    <string name="bypassBixbyWakeWordRestrictions_summary">Autoriser davantage de textes. L’enregistrement vocal et la validation des modèles restent nécessaires.</string>
-    <string name="nfc_filter_title">Filtrage des cartes NFC</string>
-    <string name="nfc_service">Service NFC</string>
-    <string name="nfc_filter_summary">Ajoutez NFC (com.android.nfc) à la portée du module et redémarrez le téléphone une fois. Les modifications de la liste prennent ensuite effet immédiatement. Touchez une carte enregistrée pour modifier sa note.</string>
-    <string name="nfc_mode_off">Désactivé</string>
-    <string name="nfc_mode_blacklist">Liste noire : ignorer les cartes de la liste</string>
-    <string name="nfc_mode_whitelist">Liste blanche : reconnaître uniquement les cartes de la liste</string>
-    <string name="nfc_scan_hint">Approchez une carte du téléphone pour lire son UID, ou saisissez-le manuellement, puis enregistrez. Les cartes filtrées restent lisibles ici.</string>
-    <string name="nfc_unavailable">Cet appareil ne prend pas en charge le NFC. Vous pouvez saisir les UID manuellement.</string>
-    <string name="nfc_disabled">Activez le NFC pour lire une carte, ou saisissez son UID manuellement.</string>
-    <string name="nfc_settings">Paramètres NFC</string>
-    <string name="nfc_uid_invalid">Saisissez des octets hexadécimaux complets, par exemple 92014119.</string>
-    <string name="nfc_note">Note (facultative)</string>
-    <string name="nfc_save">Enregistrer / mettre à jour</string>
-    <string name="nfc_delete">Supprimer</string>
-    <string name="alignStatusBarContentToTop_title">Aligner le contenu de la barre d’état en haut</string>
-    <string name="alignStatusBarContentToTop_summary">Mode portrait uniquement. Conserve la hauteur de la barre d’état et les marges des applications.</string>
-    <string name="hideLockscreenEmergencyButton_title">Masquer le bouton d’appel d’urgence sur l’écran de verrouillage</string>
-    <string name="hideLockscreenEmergencyButton_summary">Supprime le raccourci d’appel d’urgence de l’écran de déverrouillage et rend les appels d’urgence moins accessibles.</string>
-    <string name="modifyDockBottomPadding_title">Modifier la marge inférieure du dock de l’écran d’accueil</string>
-    <string name="modifyDockBottomPadding_summary">Téléphones en mode portrait : %1$.1f dp. Réglez sur 0 pour supprimer la marge inférieure. Peut chevaucher la zone des gestes.</string>
     <string name="disableWritingToolkitGlobally_title">Désactiver globalement les outils d\'écriture</string>
     <string name="disableWritingToolkitGlobally_summary">Supprime les outils d\'écriture Samsung des menus de sélection de texte de toutes les applications via le framework système. Peut amener Samsung Cloud à identifier l\'appareil comme professionnel</string>
     <string name="hook_desc_disableWritingToolkitGlobally">Désactive Samsung Writing Toolkit dans tout le système en forçant ses clés de stratégie d\'entreprise.</string>

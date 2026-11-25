@@ -1,6 +1,7 @@
 package io.github.soclear.oneuix.ui.category
 
 import android.os.Build
+import android.provider.Settings
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Column
@@ -18,6 +19,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -28,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
@@ -246,6 +249,24 @@ fun DetailPaneAndroid(
                 )
 
                 items.add(
+                    stringResource(id = R.string.disableLowBatteryDimming_title) to {
+                        val context = LocalContext.current
+                        val hasNativeAutoDim = remember {
+                            Settings.Global.getString(context.contentResolver, "auto_dim_screen") != null
+                        }
+                        if (!hasNativeAutoDim) {
+                            SwitchItem(
+                                icon = ImageVector.vectorResource(id = R.drawable.light_mode),
+                                title = stringResource(id = R.string.disableLowBatteryDimming_title),
+                                summary = stringResource(id = R.string.disableLowBatteryDimming_summary),
+                                checked = uiState.disableLowBatteryDimming,
+                                onCheckedChange = { onEvent(AndroidEvent.DisableLowBatteryDimming(it)) }
+                            )
+                        }
+                    }
+                )
+
+                items.add(
                     stringResource(id = R.string.disableFlagSecure_title) to {
                         SwitchItem(
                             icon = ImageVector.vectorResource(id = R.drawable.screenshot),
@@ -271,10 +292,8 @@ fun DetailPaneAndroid(
                 }
             }
         }
-
     }
 }
-
 sealed interface AndroidEvent {
     @JvmInline
     value class DisablePinVerifyPer72h(val value: Boolean) : AndroidEvent
@@ -316,9 +335,14 @@ sealed interface AndroidEvent {
     value class DisableWritingToolkitGlobally(val value: Boolean) : AndroidEvent
 
     @JvmInline
-    value class DisableFlagSecure(val value: Boolean) : AndroidEvent
-}
+    value class DisableLowBatteryDimming(val value: Boolean) : AndroidEvent
 
+    @JvmInline
+    value class DisableFlagSecure(val value: Boolean) : AndroidEvent
+
+    @JvmInline
+    value class RemoveAasaInstallRestriction(val value: Boolean) : AndroidEvent
+}
 fun SettingViewModel.onAndroidEvent(event: AndroidEvent) {
     updateData { preference ->
         when (event) {
@@ -426,10 +450,25 @@ fun SettingViewModel.onAndroidEvent(event: AndroidEvent) {
                 )
             }
 
+            is AndroidEvent.DisableLowBatteryDimming -> {
+                preference.copy(
+                    android = preference.android.copy(
+                        disableLowBatteryDimming = event.value
+                    )
+                )
+            }
+
             is AndroidEvent.DisableFlagSecure -> {
                 preference.copy(
                     android = preference.android.copy(
                         disableFlagSecure = event.value
+                    )
+                )
+            }
+            is AndroidEvent.RemoveAasaInstallRestriction -> {
+                preference.copy(
+                    android = preference.android.copy(
+                        removeAasaInstallRestriction = event.value
                     )
                 )
             }

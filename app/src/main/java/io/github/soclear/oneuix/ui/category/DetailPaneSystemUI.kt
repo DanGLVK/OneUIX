@@ -44,11 +44,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import io.github.soclear.oneuix.R
-import io.github.soclear.oneuix.common.NetworkSpeedOption
 import io.github.soclear.oneuix.common.R as CommonR
 import io.github.soclear.oneuix.common.ONE_UI_VERSION
 import io.github.soclear.oneuix.common.PowerMenuAction
 import io.github.soclear.oneuix.common.Preference
+import io.github.soclear.oneuix.common.Preference.SystemUI.StatusBar.NetWorkSpeed
 import io.github.soclear.oneuix.ui.SettingViewModel
 import io.github.soclear.oneuix.ui.component.OneUILayout
 import io.github.soclear.oneuix.ui.component.SelectItem
@@ -527,8 +527,10 @@ fun DetailPaneSystemUI(
                         summary = stringResource(id = R.string.supportRealTimeNetworkSpeed_summary),
                         clickable = true,
                         onClick = onNavigateToNetworkSpeed,
-                        checked = uiState.statusBar.supportRealTimeNetworkSpeed,
-                        onCheckedChange = { onEvent(SystemUIEvent.StatusBar.SupportRealTimeNetworkSpeed(it)) }
+                        checked = uiState.statusBar.networkSpeed.supportRealTime,
+                        onCheckedChange = {
+                            onEvent(SystemUIEvent.StatusBar.NetWorkSpeedChange(uiState.statusBar.networkSpeed.copy(supportRealTime = it)))
+                        }
                     )
                 })
 
@@ -549,6 +551,16 @@ fun DetailPaneSystemUI(
                         summary = stringResource(R.string.alignStatusBarContentToTop_summary),
                         checked = uiState.statusBar.alignStatusBarContentToTop,
                         onCheckedChange = { onEvent(SystemUIEvent.StatusBar.AlignContentToTop(it)) }
+                    )
+                })
+
+                items.add(stringResource(id = R.string.showColoredNotificationIcons_title) to {
+                    SwitchItem(
+                        icon = ImageVector.vectorResource(id = R.drawable.notifications),
+                        title = stringResource(id = R.string.showColoredNotificationIcons_title),
+                        summary = stringResource(id = R.string.showColoredNotificationIcons_summary),
+                        checked = uiState.statusBar.showColoredNotificationIcons,
+                        onCheckedChange = { onEvent(SystemUIEvent.StatusBar.ShowColoredNotificationIcons(it)) }
                     )
                 })
 
@@ -710,6 +722,76 @@ fun DetailPaneSystemUI(
                         title = stringResource(id = R.string.hideQsLabels_title),
                         checked = uiState.qs.hideQsLabels,
                         onCheckedChange = { onEvent(SystemUIEvent.QS.HideQsLabels(it)) }
+                    )
+                })
+
+                if (ONE_UI_VERSION >= 80000) {
+                    items.add(stringResource(id = R.string.quickQsTileCount_title) to {
+                        val tileCounts = listOf(0, 7, 8, 9)
+                        SelectItem(
+                            icon = ImageVector.vectorResource(id = R.drawable.tile_medium),
+                            title = stringResource(id = R.string.quickQsTileCount_title),
+                            entries = listOf(stringResource(id = R.string.quickQsTileCount_default)) +
+                                tileCounts.drop(1).map { it.toString() },
+                            selectedIndex = tileCounts.indexOf(uiState.qs.quickQsTileCount),
+                            onSelectedIndexChange = {
+                                onEvent(SystemUIEvent.QS.QuickQsTileCount(tileCounts[it]))
+                            }
+                        )
+                    })
+                }
+
+                if (Build.VERSION.SDK_INT == Build.VERSION_CODES.UPSIDE_DOWN_CAKE &&
+                    ONE_UI_VERSION in 60100 until 70000
+                ) {
+                    items.add(stringResource(id = R.string.hideQuickQsTiles_title) to {
+                        SwitchItem(
+                            icon = ImageVector.vectorResource(id = R.drawable.tile_medium),
+                            title = stringResource(id = R.string.hideQuickQsTiles_title),
+                            summary = stringResource(id = R.string.hideQuickQsTiles_summary),
+                            checked = uiState.qs.hideQuickQsTiles,
+                            onCheckedChange = { onEvent(SystemUIEvent.QS.HideQuickQsTiles(it)) }
+                        )
+                    })
+                }
+
+                if (ONE_UI_VERSION >= 80500) {
+                    items.add(stringResource(id = R.string.hideAudioEraserBanner_title) to {
+                        SwitchItem(
+                            icon = ImageVector.vectorResource(id = R.drawable.tile_medium),
+                            title = stringResource(id = R.string.hideAudioEraserBanner_title),
+                            summary = stringResource(id = R.string.hideAudioEraserBanner_summary),
+                            checked = uiState.qs.hideAudioEraserBanner,
+                            onCheckedChange = { onEvent(SystemUIEvent.QS.HideAudioEraserBanner(it)) }
+                        )
+                    })
+                }
+
+                items.add(stringResource(id = R.string.disableHighBrightnessDialog_title) to {
+                    SwitchItem(
+                        icon = ImageVector.vectorResource(id = R.drawable.brightness_auto),
+                        title = stringResource(id = R.string.disableHighBrightnessDialog_title),
+                        summary = stringResource(id = R.string.disableHighBrightnessDialog_summary),
+                        checked = uiState.qs.disableHighBrightnessDialog,
+                        onCheckedChange = { onEvent(SystemUIEvent.QS.DisableHighBrightnessDialog(it)) }
+                    )
+                })
+
+                items.add(stringResource(id = R.string.openCalendarWhenTappingDate_title) to {
+                    SwitchItem(
+                        icon = ImageVector.vectorResource(id = R.drawable.today),
+                        title = stringResource(id = R.string.openCalendarWhenTappingDate_title),
+                        checked = uiState.qs.openCalendarWhenTappingDate,
+                        onCheckedChange = { onEvent(SystemUIEvent.QS.OpenCalendarWhenTappingDate(it)) }
+                    )
+                })
+
+                items.add(stringResource(id = R.string.openClockWhenTappingTime_title) to {
+                    SwitchItem(
+                        icon = ImageVector.vectorResource(id = R.drawable.nest_clock_farsight_digital),
+                        title = stringResource(id = R.string.openClockWhenTappingTime_title),
+                        checked = uiState.qs.openClockWhenTappingTime,
+                        onCheckedChange = { onEvent(SystemUIEvent.QS.OpenClockWhenTappingTime(it)) }
                     )
                 })
 
@@ -892,6 +974,16 @@ fun DetailPaneSystemUI(
                     )
                 })
 
+                items.add(stringResource(id = R.string.removeAODBrightnessLimit_title) to {
+                    SwitchItem(
+                        icon = ImageVector.vectorResource(id = R.drawable.light_mode),
+                        title = stringResource(id = R.string.removeAODBrightnessLimit_title),
+                        summary = stringResource(id = R.string.removeAODBrightnessLimit_summary),
+                        checked = uiState.aod.removeAODBrightnessLimit,
+                        onCheckedChange = { onEvent(SystemUIEvent.AOD.RemoveAODBrightnessLimit(it)) }
+                    )
+                })
+
                 items.sortWith { a, b -> collator.compare(a.first, b.first) }
                 items.forEachIndexed { index, item ->
                     item.second()
@@ -956,44 +1048,24 @@ fun DetailPaneSystemUI(
                 })
 
                 items.add(stringResource(id = R.string.hideOngoingActivityMedia_title) to {
-                    var expanded by rememberSaveable { mutableStateOf(false) }
-                    Column {
-                        SwitchItem(
-                            icon = ImageVector.vectorResource(id = R.drawable.music_note),
-                            title = stringResource(id = R.string.hideOngoingActivityMedia_title),
-                            summary = if (uiState.notification.hideOngoingActivityMedia && uiState.notification.hideOngoingActivityMediaPackages.isNotEmpty()) {
-                                uiState.notification.hideOngoingActivityMediaPackages
-                            } else {
-                                stringResource(id = R.string.hideOngoingActivityMedia_summary)
-                            },
-                            clickable = true,
-                            onClick = { expanded = !expanded },
-                            checked = uiState.notification.hideOngoingActivityMedia,
-                            onCheckedChange = { onEvent(SystemUIEvent.Notification.HideOngoingActivityMedia(it)) }
-                        )
-                        AnimatedVisibility(expanded && uiState.notification.hideOngoingActivityMedia) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.padding(start = 32.dp, end = 32.dp, bottom = 16.dp),
-                            ) {
-                                var pkg by remember { mutableStateOf(uiState.notification.hideOngoingActivityMediaPackages) }
-                                OutlinedTextField(
-                                    value = pkg,
-                                    onValueChange = { pkg = it },
-                                    modifier = Modifier.weight(1f),
-                                    label = { Text(text = stringResource(id = R.string.hideOngoingActivityMedia_packages_hint)) },
-                                    shape = RoundedCornerShape(12.dp)
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Button(
-                                    onClick = { onEvent(SystemUIEvent.Notification.HideOngoingActivityMediaPackages(pkg)) },
-                                    shape = RoundedCornerShape(12.dp)
-                                ) {
-                                    Text(text = stringResource(id = R.string.confirm))
-                                }
-                            }
+                    val selectedPackages = uiState.notification.hideOngoingActivityMediaPackages
+                        .split(",").map { it.trim() }.filter { it.isNotEmpty() }.toSet()
+                    SwitchItem(
+                        icon = ImageVector.vectorResource(id = R.drawable.music_note),
+                        title = stringResource(id = R.string.hideOngoingActivityMedia_title),
+                        summary = if (uiState.notification.hideOngoingActivityMedia && selectedPackages.isNotEmpty()) {
+                            stringResource(R.string.app_picker_selected_count, selectedPackages.size)
+                        } else {
+                            stringResource(id = R.string.hideOngoingActivityMedia_summary)
+                        },
+                        clickable = true,
+                        onClick = onNavigateToAppPicker,
+                        checked = uiState.notification.hideOngoingActivityMedia,
+                        onCheckedChange = {
+                            onEvent(SystemUIEvent.Notification.HideOngoingActivityMedia(it))
+                            if (it && selectedPackages.isEmpty()) onNavigateToAppPicker()
                         }
-                    }
+                    )
                 })
 
                 items.sortWith { a, b -> collator.compare(a.first, b.first) }
@@ -1183,6 +1255,28 @@ fun DetailPaneSystemUI(
                     )
                 })
 
+                items.add(stringResource(id = R.string.allowLowBatteryFlashlight_title) to {
+                    SwitchItem(
+                        icon = ImageVector.vectorResource(id = R.drawable.light_mode),
+                        title = stringResource(id = R.string.allowLowBatteryFlashlight_title),
+                        summary = stringResource(id = R.string.allowLowBatteryFlashlight_summary),
+                        checked = uiState.other.allowLowBatteryFlashlight,
+                        onCheckedChange = { onEvent(SystemUIEvent.Other.AllowLowBatteryFlashlight(it)) }
+                    )
+                })
+
+                if (ONE_UI_VERSION >= 80500) {
+                    items.add(stringResource(id = R.string.deferFaceUnlockUntilSwipe_title) to {
+                        SwitchItem(
+                            icon = ImageVector.vectorResource(id = R.drawable.lock_open),
+                            title = stringResource(R.string.deferFaceUnlockUntilSwipe_title),
+                            summary = stringResource(R.string.deferFaceUnlockUntilSwipe_summary),
+                            checked = uiState.other.deferFaceUnlockUntilSwipe,
+                            onCheckedChange = { onEvent(SystemUIEvent.Other.DeferFaceUnlockUntilSwipe(it)) }
+                        )
+                    })
+                }
+
                 items.sortWith { a, b -> collator.compare(a.first, b.first) }
                 items.forEachIndexed { index, item ->
                     item.second()
@@ -1320,30 +1414,13 @@ sealed interface SystemUIEvent {
         @JvmInline value class ShowChargingCurrent(val value: Boolean) : StatusBar
         @JvmInline value class SuppressSlowCharging(val value: Boolean) : StatusBar
         @JvmInline value class ChargingCurrentOffset(val value: Int) : StatusBar
-        @JvmInline value class NetworkSpeedLayout(val value: Int) : StatusBar
+        data class NetWorkSpeedChange(val value: NetWorkSpeed) : StatusBar
         @JvmInline value class AlignContentToTop(val value: Boolean) : StatusBar
-
-        @JvmInline value class ShowNetworkSpeedArrows(val value: Boolean) : StatusBar
-
-        @JvmInline value class NetworkSpeedMarker(val value: Int) : StatusBar
-
-        @JvmInline value class NetworkSpeedUnit(val value: Int) : StatusBar
-
-        @JvmInline value class NetworkSpeedTextSize(val value: Float) : StatusBar
-
-        @JvmInline value class NetworkSpeedMarkerSize(val value: Float) : StatusBar
-
-        @JvmInline value class NetworkSpeedMarkerGap(val value: Float) : StatusBar
-
-        @JvmInline value class NetworkSpeedLineSpacing(val value: Float) : StatusBar
-        @JvmInline value class NetworkSpeedThreshold(val value: Int) : StatusBar
-        @JvmInline value class StatusBarClockFormat(val value: String) : StatusBar
+        @JvmInline value class ShowColoredNotificationIcons(val value: Boolean) : StatusBar        @JvmInline value class StatusBarClockFormat(val value: String) : StatusBar
         @JvmInline value class StatusBarClockTextScale(val value: Float) : StatusBar
         @JvmInline value class StatusBarLeftPaddingDp(val value: Float) : StatusBar
         @JvmInline value class StatusBarMaxNotificationIcons(val value: Int) : StatusBar
-        @JvmInline value class StatusBarRightPaddingDp(val value: Float) : StatusBar
-        @JvmInline value class SupportRealTimeNetworkSpeed(val value: Boolean) : StatusBar
-        @JvmInline value class UpdateStatusBarClockEverySecond(val value: Boolean) : StatusBar
+        @JvmInline value class StatusBarRightPaddingDp(val value: Float) : StatusBar        @JvmInline value class UpdateStatusBarClockEverySecond(val value: Boolean) : StatusBar
     }
 
     sealed interface QS : SystemUIEvent {
@@ -1366,6 +1443,12 @@ sealed interface SystemUIEvent {
         @JvmInline value class SetQsClockMonospaced(val value: Boolean) : QS
         @JvmInline value class ShowTraditionalChineseDateOnQS(val value: Boolean) : QS
         @JvmInline value class TurnOn5gQsTile(val value: Boolean) : QS
+        @JvmInline value class HideQuickQsTiles(val value: Boolean) : QS
+        @JvmInline value class HideAudioEraserBanner(val value: Boolean) : QS
+        @JvmInline value class QuickQsTileCount(val value: Int) : QS
+        @JvmInline value class DisableHighBrightnessDialog(val value: Boolean) : QS
+        @JvmInline value class OpenCalendarWhenTappingDate(val value: Boolean) : QS
+        @JvmInline value class OpenClockWhenTappingTime(val value: Boolean) : QS
     }
 
     sealed interface AOD : SystemUIEvent {
@@ -1376,6 +1459,7 @@ sealed interface SystemUIEvent {
         @JvmInline value class EdgeLightingDoubleTapToOpenApp(val value: Boolean) : AOD
         @JvmInline value class EdgeLightingShowBrightWhenOffScreen(val value: Boolean) : AOD
         @JvmInline value class HideAODChargingInfo(val value: Boolean) : AOD
+        @JvmInline value class RemoveAODBrightnessLimit(val value: Boolean) : AOD
     }
 
     sealed interface MusicWaves : SystemUIEvent {
@@ -1410,6 +1494,8 @@ sealed interface SystemUIEvent {
         @JvmInline value class PowerMenuActions(val value: List<PowerMenuAction>) : Other
         @JvmInline value class UseBreezyWeather(val value: Boolean) : Other
         @JvmInline value class HideLockscreenEmergencyButton(val value: Boolean) : Other
+        @JvmInline value class AllowLowBatteryFlashlight(val value: Boolean) : Other
+        @JvmInline value class DeferFaceUnlockUntilSwipe(val value: Boolean) : Other
     }
 }
 
@@ -1444,22 +1530,14 @@ fun SettingViewModel.onSystemUIEvent(event: SystemUIEvent) {
                 is SystemUIEvent.StatusBar.ShowChargingCurrent -> systemUI.statusBar.copy(showChargingCurrent = event.value)
                 is SystemUIEvent.StatusBar.SuppressSlowCharging -> systemUI.statusBar.copy(suppressSlowCharging = event.value)
                 is SystemUIEvent.StatusBar.ChargingCurrentOffset -> systemUI.statusBar.copy(chargingCurrentOffsetMa = event.value)
-                is SystemUIEvent.StatusBar.NetworkSpeedLayout -> systemUI.statusBar.copy(networkSpeedLayout = event.value)
-                is SystemUIEvent.StatusBar.ShowNetworkSpeedArrows -> systemUI.statusBar.copy(showNetworkSpeedArrows = event.value)
-                is SystemUIEvent.StatusBar.NetworkSpeedMarker -> systemUI.statusBar.copy(networkSpeedMarker = event.value)
-                is SystemUIEvent.StatusBar.NetworkSpeedUnit -> systemUI.statusBar.copy(networkSpeedUnit = event.value)
-                is SystemUIEvent.StatusBar.NetworkSpeedTextSize -> systemUI.statusBar.copy(networkSpeedTextSizeSp = event.value)
-                is SystemUIEvent.StatusBar.NetworkSpeedMarkerSize -> systemUI.statusBar.copy(networkSpeedMarkerSizeSp = event.value)
-                is SystemUIEvent.StatusBar.NetworkSpeedMarkerGap -> systemUI.statusBar.copy(networkSpeedMarkerGap = event.value)
-                is SystemUIEvent.StatusBar.NetworkSpeedLineSpacing -> systemUI.statusBar.copy(networkSpeedLineSpacingDp = event.value)
-                is SystemUIEvent.StatusBar.NetworkSpeedThreshold -> systemUI.statusBar.copy(networkSpeedThreshold = event.value)
+                is SystemUIEvent.StatusBar.NetWorkSpeedChange -> systemUI.statusBar.copy(networkSpeed = event.value)
                 is SystemUIEvent.StatusBar.StatusBarClockFormat -> systemUI.statusBar.copy(statusBarClockFormat = event.value)
                 is SystemUIEvent.StatusBar.StatusBarClockTextScale -> systemUI.statusBar.copy(statusBarClockTextScale = event.value)
                 is SystemUIEvent.StatusBar.StatusBarLeftPaddingDp -> systemUI.statusBar.copy(statusBarLeftPaddingDp = event.value)
                 is SystemUIEvent.StatusBar.StatusBarMaxNotificationIcons -> systemUI.statusBar.copy(statusBarMaxNotificationIcons = event.value)
                 is SystemUIEvent.StatusBar.StatusBarRightPaddingDp -> systemUI.statusBar.copy(statusBarRightPaddingDp = event.value)
-                is SystemUIEvent.StatusBar.SupportRealTimeNetworkSpeed -> systemUI.statusBar.copy(supportRealTimeNetworkSpeed = event.value)
                 is SystemUIEvent.StatusBar.AlignContentToTop -> systemUI.statusBar.copy(alignStatusBarContentToTop = event.value)
+                is SystemUIEvent.StatusBar.ShowColoredNotificationIcons -> systemUI.statusBar.copy(showColoredNotificationIcons = event.value)
                 is SystemUIEvent.StatusBar.UpdateStatusBarClockEverySecond -> systemUI.statusBar.copy(updateStatusBarClockEverySecond = event.value)
             }))
             is SystemUIEvent.QS -> preference.copy(systemUI = systemUI.copy(qs = when (event) {
@@ -1482,6 +1560,13 @@ fun SettingViewModel.onSystemUIEvent(event: SystemUIEvent) {
                 is SystemUIEvent.QS.SetQsClockMonospaced -> systemUI.qs.copy(setQsClockMonospaced = event.value)
                 is SystemUIEvent.QS.ShowTraditionalChineseDateOnQS -> systemUI.qs.copy(showTraditionalChineseDateOnQS = event.value)
                 is SystemUIEvent.QS.TurnOn5gQsTile -> systemUI.qs.copy(turnOn5gQsTile = event.value)
+                is SystemUIEvent.QS.TurnOn5gQsTile -> systemUI.qs.copy(turnOn5gQsTile = event.value)
+                is SystemUIEvent.QS.HideQuickQsTiles -> systemUI.qs.copy(hideQuickQsTiles = event.value)
+                is SystemUIEvent.QS.HideAudioEraserBanner -> systemUI.qs.copy(hideAudioEraserBanner = event.value)
+                is SystemUIEvent.QS.QuickQsTileCount -> systemUI.qs.copy(quickQsTileCount = event.value)
+                is SystemUIEvent.QS.DisableHighBrightnessDialog -> systemUI.qs.copy(disableHighBrightnessDialog = event.value)
+                is SystemUIEvent.QS.OpenCalendarWhenTappingDate -> systemUI.qs.copy(openCalendarWhenTappingDate = event.value)
+                is SystemUIEvent.QS.OpenClockWhenTappingTime -> systemUI.qs.copy(openClockWhenTappingTime = event.value)
             }))
             is SystemUIEvent.AOD -> preference.copy(systemUI = systemUI.copy(aod = when (event) {
                 is SystemUIEvent.AOD.AODLockSupportLunar -> systemUI.aod.copy(aodLockSupportLunar = event.value)
@@ -1491,6 +1576,8 @@ fun SettingViewModel.onSystemUIEvent(event: SystemUIEvent) {
                 is SystemUIEvent.AOD.HideAODChargingInfo -> systemUI.aod.copy(hideAODChargingInfo = event.value)
                 is SystemUIEvent.AOD.EdgeLightingDoubleTapToOpenApp -> systemUI.aod.copy(edgeLightingDoubleTapToOpenApp = event.value)
                 is SystemUIEvent.AOD.EdgeLightingShowBrightWhenOffScreen -> systemUI.aod.copy(edgeLightingShowBrightWhenOffScreen = event.value)
+                is SystemUIEvent.AOD.EdgeLightingShowBrightWhenOffScreen -> systemUI.aod.copy(edgeLightingShowBrightWhenOffScreen = event.value)
+                is SystemUIEvent.AOD.RemoveAODBrightnessLimit -> systemUI.aod.copy(removeAODBrightnessLimit = event.value)
             }))
             is SystemUIEvent.MusicWaves -> preference.copy(systemUI = systemUI.copy(musicWaves = when (event) {
                 is SystemUIEvent.MusicWaves.CustomizeMusicWaves -> systemUI.musicWaves.copy(customizeMusicWaves = event.value)
@@ -1525,6 +1612,9 @@ fun SettingViewModel.onSystemUIEvent(event: SystemUIEvent) {
                 is SystemUIEvent.Other.PowerMenuActions -> systemUI.other.copy(powerMenuActions = event.value)
                 is SystemUIEvent.Other.UseBreezyWeather -> systemUI.other.copy(useBreezyWeather = event.value)
                 is SystemUIEvent.Other.HideLockscreenEmergencyButton -> systemUI.other.copy(hideLockscreenEmergencyButton = event.value)
+                is SystemUIEvent.Other.HideLockscreenEmergencyButton -> systemUI.other.copy(hideLockscreenEmergencyButton = event.value)
+                is SystemUIEvent.Other.AllowLowBatteryFlashlight -> systemUI.other.copy(allowLowBatteryFlashlight = event.value)
+                is SystemUIEvent.Other.DeferFaceUnlockUntilSwipe -> systemUI.other.copy(deferFaceUnlockUntilSwipe = event.value)
             }))
         }
     }

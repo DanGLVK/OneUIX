@@ -30,7 +30,9 @@ data class Preference(
         val whitelistGmsFromMARsAdjustRestrictionMatch: Boolean = false,
         val grantGmsExactAlarm: Boolean = false,
         val enableMARsAlarmLogging: Boolean = false,
+        val disableLowBatteryDimming: Boolean = false,
         val disableFlagSecure: Boolean = false,
+                val removeAasaInstallRestriction: Boolean = false,
     )
 
     @Serializable
@@ -50,6 +52,7 @@ data class Preference(
     ) {
         @Serializable
         data class StatusBar(
+            val networkSpeed: NetWorkSpeed = NetWorkSpeed(),
             val modifyStatusBarLeftPadding: Boolean = false,
             val statusBarLeftPaddingDp: Float = 0f,
             val modifyStatusBarRightPadding: Boolean = false,
@@ -64,16 +67,6 @@ data class Preference(
             val addBatteryLevelText: Boolean = false,
             val hideBatteryLevelTextPercentageSign: Boolean = false,
             val hideBatteryLevelTextChargingIcon: Boolean = false,
-            val supportRealTimeNetworkSpeed: Boolean = true,
-            val networkSpeedLayout: Int = 0,
-            val showNetworkSpeedArrows: Boolean = true,
-            val networkSpeedMarker: Int = 0,
-            val networkSpeedUnit: Int = 0,
-            val networkSpeedTextSizeSp: Float = 0f,
-            val networkSpeedMarkerSizeSp: Float = 0f,
-            val networkSpeedMarkerGap: Float = 1f,
-            val networkSpeedLineSpacingDp: Float = 0f,
-            val networkSpeedThreshold: Int = 0,
             val setStatusBarClockFormat: Boolean = false,
             val statusBarClockFormat: String = "HH:mm",
             val setStatusBarClockTextScale: Boolean = false,
@@ -85,6 +78,7 @@ data class Preference(
             val doubleTapStatusBarToSleep: Boolean = false,
             val modifyStatusBarMaxNotificationIcons: Boolean = false,
             val statusBarMaxNotificationIcons: Int = 4,
+            val showColoredNotificationIcons: Boolean = false,
             val setCustomCarrierName: Boolean = false,
             val customCarrierName: String = "",
             val hideLockscreenStatusBar: Boolean = false,
@@ -94,13 +88,64 @@ data class Preference(
             val showChargingCurrent: Boolean = false,
             val suppressSlowCharging: Boolean = false,
             val chargingCurrentOffsetMa: Int = 0,
-        )
+        ) {
+            @Serializable
+            data class NetWorkSpeed(
+                val supportRealTime: Boolean = true,
+                val layout: Layout = Layout.SYSTEM,
+                val showArrows: Boolean = true,
+                val marker: Marker = Marker.ARROW,
+                val unit: Unit = Unit.BYTES_BINARY,
+                val showPerSecond: Boolean = true,
+                val textSizeSp: Float = 0f,
+                val markerSizeSp: Float = 0f,
+                val markerGap: Float = 1f,
+                val lineSpacingDp: Float = 0f,
+                val threshold: Int = 0,
+                val refreshInterval: RefreshInterval = RefreshInterval.ONE_SECOND,
+                val paddingEndDp: Float = 0f,
+            ) {
+                enum class Layout { SYSTEM, SPLIT_HORIZONTAL, SPLIT_VERTICAL, ACTIVE_DIRECTION }
+
+                enum class Marker(val up: String, val down: String) {
+                    ARROW("↑", "↓"),
+                    TRIANGLE("▲", "▼"),
+                    OUTLINE_TRIANGLE("△", "▽"),
+                    OUTLINE_ARROW("⇧", "⇩"),
+                    DASHED_ARROW("⇡", "⇣"),
+                    CHEVRON("⌃", "⌄"),
+                    BOTH_DIRECTIONS("↕", "↕"),
+                    ASCII("^", "v"),
+                    BLOCK_ARROW("⬆", "⬇"),
+                }
+
+                enum class Unit(val bits: Boolean, val base: Int, val kiloPrefix: String) {
+                    BYTES_BINARY(false, 1024, "K"),
+                    BYTES_DECIMAL(false, 1000, "K"),
+                    BITS_DECIMAL(true, 1000, "Kb"),
+                    BITS_BINARY(true, 1024, "Kib"),
+                }
+
+                enum class RefreshInterval(val milliseconds: Long) {
+                    QUARTER_SECOND(250),
+                    HALF_SECOND(500),
+                    ONE_SECOND(1000),
+                    TWO_SECONDS(2000),
+                    THREE_SECONDS(3000),
+                    FOUR_SECONDS(4000),
+                    FIVE_SECONDS(5000),
+                }
+            }
+        }
 
         @Serializable
         data class QS(
+            val quickQsTileCount: Int = 0,
             val setQsClockMonospaced: Boolean = false,
+            val hideQuickQsTiles: Boolean = false,
             val hideDeviceControlQsTile: Boolean = false,
             val hideSmartViewQsTile: Boolean = false,
+            val hideAudioEraserBanner: Boolean = false,
             val turnOn5gQsTile: Boolean = false,
             val hideQsBarMediaPlayer: Boolean = false,
             val hideQsBarNearbyDevicesAndDeviceControl: Boolean = false,
@@ -109,6 +154,9 @@ data class Preference(
             val hideQsBarSmartViewAndModes: Boolean = false,
             val alwaysExpandQsTileChunk: Boolean = false,
             val alwaysShowTimeDateOnQs: Boolean = false,
+            val openCalendarWhenTappingDate: Boolean = false,
+            val openClockWhenTappingTime: Boolean = false,
+            val disableHighBrightnessDialog: Boolean = false,
             val addBrightnessProgressToQsBar: Boolean = false,
             val addVolumeProgressToQsBar: Boolean = false,
             val showTraditionalChineseDateOnQS: Boolean = false,
@@ -122,6 +170,7 @@ data class Preference(
 
         @Serializable
         data class AOD(
+            val wallpaperOnly: Boolean = false,
             val hideAODStatusBar: Boolean = false,
             val hideAODChargingInfo: Boolean = false,
             val aodLockSupportLunar: Boolean = false,
@@ -130,6 +179,7 @@ data class Preference(
             val removeWidgetBackgrounds: Boolean = false,
             val edgeLightingDoubleTapToOpenApp: Boolean = false,
             val edgeLightingShowBrightWhenOffScreen: Boolean = false,
+            val removeAODBrightnessLimit: Boolean = false,
         )
 
         @Serializable
@@ -159,6 +209,8 @@ data class Preference(
         data class Other(
             val hideLockscreenEmergencyButton: Boolean = false,
             val disableScreenshotCaptureSound: Boolean = false,
+            val allowLowBatteryFlashlight: Boolean = false,
+            val deferFaceUnlockUntilSwipe: Boolean = false,
             val customPowerMenu: Boolean = false,
             val powerMenuActions: List<PowerMenuAction> = PowerMenuAction.defaultPreferences(),
             // Custom
@@ -211,8 +263,11 @@ data class Preference(
         val supportBixbyCustomWakeup: Boolean = false,
         val bypassBixbyWakeWordRestrictions: Boolean = false,
         val blockGalaxyStoreAds: Boolean = true,
+        val hideGalaxyStoreDiscover: Boolean = false,
+        val hideGalaxyStoreBenefits: Boolean = false,
         val setGalaxyStoreSimOperator: Boolean = false,
         val galaxyStoreSimOperator: String = "",
+        val fixMyFilesNetworkStorage: Boolean = false,
         val makeAllUserAppsAvailable: Boolean = true,
         val setWeatherProviderCN: Boolean = false,
         val showMemoryUsageInRecents: Boolean = false,
@@ -234,12 +289,17 @@ data class Preference(
         val supportAllNotesFeatures: Boolean = true,
         val enableChineseHolidayDisplay: Boolean = false,
         val supportBlockMessage: Boolean = true,
+        val unlockRcs: Boolean = false,
         val setThemeTrialNeverExpired: Boolean = true,
+        val setThemeStoreSimOperator: Boolean = false,
+        val themeStoreSimOperator: String = "",
         val spoofBrowserCountryCodeToUS: Boolean = false,
         val noAIWatermark: Boolean = true,
         val hideSamsungHealthDiscover: Boolean = false,
         val bypassHealthMonitorCountryCheck: Boolean = false,
         val useSPenGoogleTranslate: Boolean = false,
+        val mediaPagePackage: String = "",
+        val embedAppInMediaPage: Boolean = false,
         val hideAppsSearchBar: Boolean = false,
         val removeShortcutBadge: Boolean = false,
         val hidePageIndicator: Boolean = false,

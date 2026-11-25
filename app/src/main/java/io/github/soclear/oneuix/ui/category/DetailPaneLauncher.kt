@@ -16,6 +16,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
@@ -26,10 +27,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import io.github.soclear.oneuix.R
+import io.github.soclear.oneuix.common.Package
 import io.github.soclear.oneuix.common.Preference
 import io.github.soclear.oneuix.ui.SettingViewModel
 import io.github.soclear.oneuix.ui.component.OneUILayout
 import io.github.soclear.oneuix.ui.component.SelectItem
+import io.github.soclear.oneuix.ui.component.ForceStopApp
 import io.github.soclear.oneuix.ui.component.SwitchItem
 import kotlin.math.roundToInt
 
@@ -43,6 +46,8 @@ fun DetailPaneLauncher(
         title = stringResource(id = R.string.launcher),
         modifier = modifier
     ) {
+        ForceStopApp(Package.LAUNCHER)
+        MediaPageSettings(uiState, onEvent)
         Button(
             modifier = Modifier
                 .fillMaxWidth()
@@ -287,10 +292,9 @@ fun DetailPaneLauncher(
             )
             AnimatedVisibility(uiState.modifyDockBottomPadding) {
                 Slider(
-                    value = padding,
+                    state = rememberSliderState(trackRange = 0f..100f).apply { value = padding },
                     onValueChange = { padding = it },
                     modifier = Modifier.padding(horizontal = 16.dp),
-                    valueRange = 0f..100f,
                     onValueChangeFinished = { onEvent(LauncherEvent.DockBottomPaddingDp(padding)) }
                 )
             }
@@ -299,6 +303,12 @@ fun DetailPaneLauncher(
 }
 
 sealed interface LauncherEvent {
+    @JvmInline
+    value class EmbedAppInMediaPage(val value: Boolean) : LauncherEvent
+
+    @JvmInline
+    value class MediaPagePackage(val value: String) : LauncherEvent
+
     @JvmInline
     value class ModifyDockBottomPadding(val value: Boolean) : LauncherEvent
 
@@ -348,6 +358,14 @@ sealed interface LauncherEvent {
 fun SettingViewModel.onLauncherEvent(event: LauncherEvent) {
     updateData { preference ->
         when (event) {
+            is LauncherEvent.EmbedAppInMediaPage -> preference.copy(
+                other = preference.other.copy(embedAppInMediaPage = event.value)
+            )
+
+            is LauncherEvent.MediaPagePackage -> preference.copy(
+                other = preference.other.copy(mediaPagePackage = event.value)
+            )
+
             is LauncherEvent.ModifyDockBottomPadding -> preference.copy(
                 other = preference.other.copy(modifyDockBottomPadding = event.value)
             )

@@ -9,6 +9,7 @@ object Package {
     const val BREEZY_WEATHER = "org.breezyweather"
     const val CALENDAR = "com.samsung.android.calendar"
     const val CAMERA = "com.sec.android.app.camera"
+    const val CLOCK = "com.sec.android.app.clockpackage"
     const val DIALER = "com.samsung.android.dialer"
     const val DUAL_APP = "com.samsung.android.da.daagent"
     const val GALLERY = "com.sec.android.gallery3d"
@@ -18,6 +19,7 @@ object Package {
     const val LAUNCHER = "com.sec.android.app.launcher"
     const val MDEC_SERVICE = "com.samsung.android.mdecservice"
     const val MESSAGING = "com.samsung.android.messaging"
+    const val MY_FILES = "com.sec.android.app.myfiles"
     const val NFC = "com.android.nfc"
     const val NOTES = "com.samsung.android.app.notes"
     const val PHOTO_RETOUCHING = "com.sec.android.mimage.photoretouching"
@@ -28,6 +30,7 @@ object Package {
     const val SYSTEMUI = "com.android.systemui"
     const val TELEPHONYUI = "com.samsung.android.app.telephonyui"
     const val THEME_CENTER = "com.samsung.android.themecenter"
+    const val THEME_STORE = "com.samsung.android.themestore"
     const val TRANSLATION = "com.samsung.android.service.airviewdictionary"
     const val AIRVIEW_DICTIONARY = TRANSLATION
     const val WATCH_MANAGER = "com.samsung.android.app.watchmanager"

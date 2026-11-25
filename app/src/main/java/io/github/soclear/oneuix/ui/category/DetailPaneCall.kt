@@ -14,8 +14,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import io.github.soclear.oneuix.R
+import io.github.soclear.oneuix.common.Package
 import io.github.soclear.oneuix.common.Preference
 import io.github.soclear.oneuix.ui.SettingViewModel
+import io.github.soclear.oneuix.ui.component.ForceStopApp
 import io.github.soclear.oneuix.ui.component.OneUILayout
 import io.github.soclear.oneuix.ui.component.SwitchItem
 import java.text.Collator
@@ -37,6 +39,7 @@ fun DetailPaneCall(
             modifier = Modifier.fillMaxWidth()
         ) {
             Column {
+                ForceStopApp(Package.DIALER, Package.INCALLUI, Package.TELEPHONYUI, Package.MDEC_SERVICE)
                 val items = mutableListOf<Pair<String, @Composable () -> Unit>>()
 
                 items.add(stringResource(id = R.string.isOpStyleCHN_title) to {
@@ -80,6 +83,7 @@ fun DetailPaneCall(
                     SwitchItem(
                         icon = ImageVector.vectorResource(id = R.drawable.call_recording),
                         title = stringResource(id = R.string.supportVoiceCallRecording_title),
+                        summary = stringResource(id = R.string.supportVoiceCallRecording_summary),
                         checked = uiState.supportVoiceCallRecording,
                         onCheckedChange = { onEvent(CallEvent.SupportVoiceCallRecording(it)) }
                     )
@@ -98,6 +102,7 @@ fun DetailPaneCall(
                 }
             }
         }
+
     }
 }
 

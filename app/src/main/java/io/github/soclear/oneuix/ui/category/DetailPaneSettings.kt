@@ -14,9 +14,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import io.github.soclear.oneuix.R
+import io.github.soclear.oneuix.common.Package
 import io.github.soclear.oneuix.common.Preference
 import io.github.soclear.oneuix.ui.SettingViewModel
 import io.github.soclear.oneuix.ui.component.OneUILayout
+import io.github.soclear.oneuix.ui.component.ForceStopApp
 import io.github.soclear.oneuix.ui.component.SwitchItem
 import java.text.Collator
 
@@ -37,6 +39,7 @@ fun DetailPaneSettings(
             modifier = Modifier.fillMaxWidth()
         ) {
             Column {
+                ForceStopApp(Package.SETTINGS, Package.SM_CN)
                 val items = mutableListOf<Pair<String, @Composable () -> Unit>>()
 
                 items.add(stringResource(id = R.string.showForcePeakRefreshRatePreference_title) to {

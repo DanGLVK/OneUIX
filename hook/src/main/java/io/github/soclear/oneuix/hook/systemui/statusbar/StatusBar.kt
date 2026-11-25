@@ -1,14 +1,21 @@
-package io.github.soclear.oneuix.hook.systemui
+package io.github.soclear.oneuix.hook.systemui.statusbar
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.os.BatteryManager
+import android.graphics.BlendMode
+import android.graphics.Canvas
+import android.graphics.ColorFilter
+import android.graphics.drawable.Drawable
+import android.graphics.drawable.DrawableWrapper
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
+import android.service.notification.StatusBarNotification
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.MotionEvent
@@ -18,11 +25,14 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import io.github.libxposed.api.XposedModule
+import io.github.libxposed.api.XposedModuleInterface
 import io.github.soclear.oneuix.common.ONE_UI_VERSION
 import io.github.soclear.oneuix.common.Package
+import io.github.soclear.oneuix.hook.util.afterAttach
 import io.github.soclear.oneuix.hook.util.afterAttachTry
 import io.github.soclear.oneuix.hook.util.reflect
 import io.github.soclear.oneuix.hook.util.xlog
+import java.lang.reflect.Modifier
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import kotlin.math.roundToInt
@@ -48,32 +58,22 @@ object StatusBar {
 
     context(xposedModule: XposedModule)
     fun setStatusBarPaddingDp(left: Float?, right: Float?) = afterAttachTry(left != null || right != null) {
-        // One UI 8.5 picks the IndicatorGardenAlgorithm implementation from the display's
-        // cutout type (IndicatorGardenAlgorithmFactory.makeAlgorithm):
-        //   CenterCutout          -> center hole-punch displays
-        //   NoCutout              -> no cutout (tablets, ...)
-        //   SidelingCenterCutout  -> fold inner display / Sideling layout
-        // Each of them overrides the side padding calculation, so all three must be patched.
-        val classNames = listOf(
-            "com.android.systemui.statusbar.phone.IndicatorGardenAlgorithmCenterCutout",
-            "com.android.systemui.statusbar.phone.IndicatorGardenAlgorithmNoCutout",
-            "com.android.systemui.statusbar.phone.IndicatorGardenAlgorithmSidelingCenterCutout",
-        )
-        val targets = buildList {
-            if (left != null) add("calculateLeftPadding" to left)
-            if (right != null) add("calculateRightPadding" to right)
+        val classes = listOf(
+            "IndicatorGardenAlgorithmCenterCutout",
+            "IndicatorGardenAlgorithmNoCutout",
+            "IndicatorGardenAlgorithmSidelingCenterCutout"
+        ).mapNotNull { name ->
+            runCatching { classLoader.loadClass("com.android.systemui.statusbar.phone.$name") }.getOrNull()
         }
-        targets.forEach { (methodName, dp) ->
-            classNames.forEach { className ->
-                try {
-                    val method = classLoader.loadClass(className).getDeclaredMethod(methodName)
-                    xposedModule.hook(method).intercept { chain ->
-                        val inputProperties = chain.thisObject.reflect["inputProperties"]
-                        val density = inputProperties?.reflect?.get("density") as? Float ?: 1f
-                        (dp * density).roundToInt()
-                    }
-                } catch (_: Throwable) {
-                    // Algorithm class not present on this ROM variant; skip it.
+        for ((name, padding) in listOf("calculateLeftPadding" to left, "calculateRightPadding" to right)) {
+            if (padding == null) continue
+            classes.mapNotNull { clazz ->
+                runCatching { clazz.getMethod(name) }.getOrNull()
+            }.distinct().forEach { method ->
+                xposedModule.hook(method).intercept { chain ->
+                    val inputProperties = chain.thisObject.reflect["inputProperties"]
+                    val density = inputProperties?.reflect?.get("density") as? Float ?: 1f
+                    (padding * density).roundToInt()
                 }
             }
         }
@@ -109,6 +109,23 @@ object StatusBar {
             }
             return@afterAttachTry
         }
+        if (ONE_UI_VERSION >= 70000) {
+            val drawableClass = classLoader.loadClass("com.android.systemui.battery.SamsungBatteryMeterDrawable")
+            xposedModule.hook(drawableClass.getDeclaredMethod("draw", Canvas::class.java)).intercept { chain ->
+                val drawable = chain.thisObject as Drawable
+                val canvas = chain.args[0] as Canvas
+                val saveCount = canvas.save()
+                try {
+                    canvas.scale(
+                        drawable.bounds.width().toFloat() / drawable.intrinsicWidth,
+                        drawable.bounds.height().toFloat() / drawable.intrinsicHeight
+                    )
+                    chain.proceed()
+                } finally {
+                    canvas.restoreToCount(saveCount)
+                }
+            }
+        }
         val clazz = classLoader.loadClass("com.android.systemui.battery.BatteryMeterView")
         val method = clazz.getDeclaredMethod("scaleBatteryMeterViewsLegacy")
         xposedModule.hook(method).intercept { chain ->
@@ -116,6 +133,7 @@ object StatusBar {
             try {
                 val mBatteryIconView = chain.thisObject.reflect["mBatteryIconView"] as? ImageView
                 if (mBatteryIconView != null) {
+                    mBatteryIconView.scaleType = ImageView.ScaleType.FIT_XY
                     mBatteryIconView.layoutParams = mBatteryIconView.layoutParams.apply {
                         if (widthScale != null) {
                             width = (width * widthScale).roundToInt()
@@ -252,7 +270,7 @@ object StatusBar {
                         view.setTextSize(TypedValue.COMPLEX_UNIT_PX, view.textSize * scale)
                     }
                     pending[view] = task
-                    // One UI 9 posts its size update; scale afterwards, once per pending update.
+                    // One UI 9 posts its size update; scale afterward, once per pending update.
                     view.post(task)
                 } catch (t: Throwable) {
                     xlog(t)
@@ -496,6 +514,192 @@ object StatusBar {
                     result
                 }
             }
+    }
+
+    @SuppressLint("DiscouragedApi")
+    context(xposedModule: XposedModule)
+    fun showColoredNotificationIcons() = afterAttachTry {
+        class ColoredNotificationIcon(icon: Drawable, private val size: Int) : DrawableWrapper(icon) {
+            override fun getIntrinsicWidth() = size
+            override fun getIntrinsicHeight() = size
+            override fun setColorFilter(colorFilter: ColorFilter?) = Unit
+            override fun setTintList(tint: ColorStateList?) = Unit
+            override fun setTintBlendMode(blendMode: BlendMode?) = Unit
+        }
+
+        val containerId = resources.getIdentifier("notificationIcons", "id", Package.SYSTEMUI)
+        val iconSizeId = resources.getIdentifier("status_bar_icon_size", "dimen", Package.SYSTEMUI)
+        if (containerId == 0 || iconSizeId == 0) return@afterAttachTry
+
+        val iconView = classLoader.loadClass("com.android.systemui.statusbar.StatusBarIconView")
+        val getIcon = iconView.reflect.findMethodExact("getIcon", "com.android.internal.statusbar.StatusBarIcon")
+        xposedModule.hook(getIcon).intercept { chain ->
+            val view = chain.thisObject as ImageView
+            if ((view.parent as? View)?.id != containerId) return@intercept chain.proceed()
+            val notification = view.reflect.getAs<StatusBarNotification>("mNotification")
+                ?: return@intercept chain.proceed()
+            val app = notification.reflect.call("getPackageContext", view.context) as? Context
+                ?: return@intercept chain.proceed()
+            val info = app.applicationInfo
+            if (info.packageName != notification.packageName || info.icon == 0) return@intercept chain.proceed()
+            val icon = app.packageManager.getDrawable(info.packageName, info.icon, info)
+                ?: return@intercept chain.proceed()
+            ColoredNotificationIcon(icon, view.resources.getDimensionPixelSize(iconSizeId))
+        }
+
+        // One UI 9 already reloads the drawable after adding the view.
+        if (ONE_UI_VERSION >= 90000) return@afterAttachTry
+        val container = classLoader.loadClass("com.android.systemui.statusbar.phone.NotificationIconContainer")
+        xposedModule.hook(container.getDeclaredMethod("onViewAdded", View::class.java)).intercept { chain ->
+            val result = chain.proceed()
+            val view = chain.args[0]
+            if ((chain.thisObject as View).id == containerId && iconView.isInstance(view) &&
+                (view as ImageView).drawable !is ColoredNotificationIcon
+            ) {
+                view.reflect.call("updateDrawable", true)
+            }
+            result
+        }
+    }
+
+    context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
+    fun setStatusBarMaxNotificationIcons(max: Int) = afterAttach {
+        if (param.packageName != Package.SYSTEMUI ||
+            max < 0 ||
+            Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM
+        ) return@afterAttach
+
+        if (ONE_UI_VERSION >= 80500) {
+            setLockscreenMaxNotificationIcons(max)
+            try {
+                val notificationIconContainerClass = param.classLoader
+                    .loadClass("com.android.systemui.statusbar.phone.NotificationIconContainer")
+                xposedModule.hook(
+                    notificationIconContainerClass.getDeclaredMethod(
+                        "shouldForceOverflow",
+                        Int::class.javaPrimitiveType,
+                        Float::class.javaPrimitiveType,
+                        Int::class.javaPrimitiveType
+                    )
+                ).intercept { chain ->
+                    val newArgs = chain.args.toTypedArray()
+                    newArgs[2] = max
+                    chain.proceed(newArgs)
+                }
+            } catch (t: Throwable) {
+                xlog(t)
+            }
+
+            try {
+                param.classLoader
+                    .loadClass("com.android.systemui.statusbar.notification.icon.ui.viewmodel.NotificationIconContainerStatusBarViewModel")
+                    .declaredConstructors
+                    .forEach {
+                        xposedModule.hook(it).intercept { chain ->
+                            val result = chain.proceed()
+                            chain.thisObject.reflect["maxIcons"] = Int.MAX_VALUE
+                            result
+                        }
+                    }
+            } catch (t: Throwable) {
+                xlog(t)
+            }
+            return@afterAttach
+        }
+        try {
+            val notificationIconContainerClass = param.classLoader
+                .loadClass("com.android.systemui.statusbar.phone.NotificationIconContainer")
+            xposedModule.hook(
+                notificationIconContainerClass.getDeclaredMethod(
+                    "shouldForceOverflow",
+                    Int::class.javaPrimitiveType,
+                    Int::class.javaPrimitiveType,
+                    Float::class.javaPrimitiveType,
+                    Int::class.javaPrimitiveType
+                )
+            ).intercept { chain ->
+                val newArgs = chain.args.toTypedArray()
+                newArgs[3] = max
+                chain.proceed(newArgs)
+            }
+
+            xposedModule.hook(
+                notificationIconContainerClass.getDeclaredMethod("initResources")
+            ).intercept { chain ->
+                val result = chain.proceed()
+                chain.thisObject.reflect["mMaxStaticIcons"] = Int.MAX_VALUE
+                result
+            }
+        } catch (t: Throwable) {
+            xlog(t)
+        }
+    }
+
+    context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
+    private fun setLockscreenMaxNotificationIcons(max: Int) {
+        try {
+            val hookedLoaders = mutableSetOf<ClassLoader>()
+            xposedModule.hook(
+                param.classLoader
+                    .loadClass("com.android.systemui.facewidget.plugin.FaceWidgetNotificationControllerWrapper")
+                    .getDeclaredMethod(
+                        "initPlugin",
+                        param.classLoader.loadClass("com.android.systemui.plugins.keyguardstatusview.PluginNotificationController"),
+                        Context::class.java
+                    )
+            ).intercept { chain ->
+                val result = chain.proceed()
+                val loader = (chain.args[1] as? Context)?.classLoader ?: return@intercept result
+                if (loader in hookedLoaders) return@intercept result
+                try {
+                    val controllerClass = loader
+                        .loadClass("com.samsung.android.app.facewidget.nio.FaceWidgetKeyguardNIOController")
+                        .superclass ?: return@intercept result
+                    // The base controller is obfuscated; its icon update signature is not.
+                    val updateIcons = controllerClass.declaredMethods.single {
+                        Modifier.isStatic(it.modifiers) && it.returnType == Void.TYPE &&
+                                it.parameterTypes.contentEquals(arrayOf(controllerClass, ArrayList::class.java))
+                    }
+                    val containerField = controllerClass.getDeclaredField("mNotificationContainer")
+                        .apply { isAccessible = true }
+                    val thresholdField = controllerClass.getDeclaredField("mLockStarThreshold")
+                        .apply { isAccessible = true }
+                    val activeContainer = ThreadLocal<Any>()
+                    val getType = loader
+                        .loadClass("com.samsung.android.uniform.widget.notification.NotificationIconsOnlyContainer")
+                        .getDeclaredMethod("getNIOType")
+                    xposedModule.hook(getType).intercept { typeChain ->
+                        val type = typeChain.proceed()
+                        if (activeContainer.get() === typeChain.thisObject) 5 else type
+                    }
+                    xposedModule.hook(updateIcons).intercept update@{ updateChain ->
+                        val controller = updateChain.args[0] ?: return@update updateChain.proceed()
+                        val container = containerField.get(controller)
+                        val type = container?.reflect?.call("getNIOType")
+                        // Keep the dot and preview styles intact. Only borrow LockStar's
+                        // configurable cap while rendering icons, never change the real type.
+                        if (type != 0 && type != 2 && type != 3 && type != 5) {
+                            return@update updateChain.proceed()
+                        }
+                        val threshold = thresholdField.getInt(controller)
+                        thresholdField.setInt(controller, max)
+                        activeContainer.set(container)
+                        try {
+                            updateChain.proceed()
+                        } finally {
+                            activeContainer.remove()
+                            thresholdField.setInt(controller, threshold)
+                        }
+                    }
+                    hookedLoaders.add(loader)
+                } catch (t: Throwable) {
+                    xlog(t)
+                }
+                result
+            }
+        } catch (t: Throwable) {
+            xlog(t)
+        }
     }
 
     context(xposedModule: XposedModule)

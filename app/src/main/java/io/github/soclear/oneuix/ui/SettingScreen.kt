@@ -31,6 +31,7 @@ import io.github.soclear.oneuix.ui.category.DetailPaneCamera
 import io.github.soclear.oneuix.ui.category.DetailPaneHooks
 import io.github.soclear.oneuix.ui.category.DetailPaneDualApp
 import io.github.soclear.oneuix.ui.category.DetailPaneGalaxyStore
+import io.github.soclear.oneuix.ui.category.DetailPaneMyFiles
 import io.github.soclear.oneuix.ui.category.DetailPaneGallery
 import io.github.soclear.oneuix.ui.category.DetailPaneSamsungHealth
 import io.github.soclear.oneuix.ui.category.DetailPaneHealthMonitor
@@ -47,6 +48,7 @@ import io.github.soclear.oneuix.ui.category.DetailPaneSketchBook
 import io.github.soclear.oneuix.ui.category.DetailPaneSettings
 import io.github.soclear.oneuix.ui.category.DetailPaneSystemUI
 import io.github.soclear.oneuix.ui.category.DetailPaneThemeCenter
+import io.github.soclear.oneuix.ui.category.DetailPaneThemeStore
 import io.github.soclear.oneuix.ui.category.DetailPaneVideo
 import io.github.soclear.oneuix.ui.category.DetailPaneWatchManager
 import io.github.soclear.oneuix.ui.category.DetailPaneWeather
@@ -62,6 +64,7 @@ import io.github.soclear.oneuix.ui.category.onCallEvent
 import io.github.soclear.oneuix.ui.category.onCameraEvent
 import io.github.soclear.oneuix.ui.category.onDualAppEvent
 import io.github.soclear.oneuix.ui.category.onGalaxyStoreEvent
+import io.github.soclear.oneuix.ui.category.onMyFilesEvent
 import io.github.soclear.oneuix.ui.category.onGalleryEvent
 import io.github.soclear.oneuix.ui.category.onSamsungHealthEvent
 import io.github.soclear.oneuix.ui.category.onHealthMonitorEvent
@@ -76,6 +79,7 @@ import io.github.soclear.oneuix.ui.category.onSettingsEvent
 import io.github.soclear.oneuix.ui.category.onSketchBookEvent
 import io.github.soclear.oneuix.ui.category.onSystemUIEvent
 import io.github.soclear.oneuix.ui.category.onThemeCenterEvent
+import io.github.soclear.oneuix.ui.category.onThemeStoreEvent
 import io.github.soclear.oneuix.ui.category.onVideoEvent
 import io.github.soclear.oneuix.ui.category.onWatchManagerEvent
 import io.github.soclear.oneuix.ui.category.onWeatherEvent
@@ -244,6 +248,11 @@ fun SettingScreen(viewModel: SettingViewModel, modifier: Modifier = Modifier) {
                             onEvent = viewModel::onMessagingEvent
                         )
 
+                        Category.MyFiles -> DetailPaneMyFiles(
+                            uiState = preference.other,
+                            onEvent = viewModel::onMyFilesEvent
+                        )
+
                         Category.NFC -> DetailPaneNFC(
                             onNavigateToNfcCards = {
                                 navigateToExtra(SettingDestination.Extra.NfcCards)
@@ -273,6 +282,11 @@ fun SettingScreen(viewModel: SettingViewModel, modifier: Modifier = Modifier) {
                         Category.ThemeCenter -> DetailPaneThemeCenter(
                             uiState = preference.other,
                             onEvent = viewModel::onThemeCenterEvent
+                        )
+
+                        Category.ThemeStore -> DetailPaneThemeStore(
+                            uiState = preference.other,
+                            onEvent = viewModel::onThemeStoreEvent
                         )
 
                         Category.Video -> DetailPaneVideo(

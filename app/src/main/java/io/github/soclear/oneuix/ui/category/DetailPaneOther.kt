@@ -1,14 +1,29 @@
 package io.github.soclear.oneuix.ui.category
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
 import io.github.soclear.oneuix.R
 import io.github.soclear.oneuix.common.Preference
 import io.github.soclear.oneuix.ui.SettingViewModel
+import io.github.soclear.oneuix.ui.component.OneUILayout
 import io.github.soclear.oneuix.ui.component.SwitchItem
+import android.app.WallpaperManager
+import android.content.Intent
 
 @Composable
 fun DetailPaneOther(
@@ -18,33 +33,60 @@ fun DetailPaneOther(
     onNavigateToScreenshotDetectionApps: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    PackagePane(modifier) {
-        SwitchItem(
-            icon = ImageVector.vectorResource(R.drawable.format_letter_spacing),
-            title = stringResource(R.string.disableWritingToolkit_title),
-            summary = stringResource(R.string.app_picker_selected_count, uiState.disableWritingToolkitPackages.size) +
-                "\n" + stringResource(R.string.disableWritingToolkit_summary),
-            clickable = true,
-            onClick = onNavigateToWritingToolkitApps,
-            checked = uiState.disableWritingToolkit,
-            onCheckedChange = {
-                onEvent(OtherEvent.DisableWritingToolkit(it))
-                if (it && uiState.disableWritingToolkitPackages.isEmpty()) onNavigateToWritingToolkitApps()
+    val context = LocalContext.current
+    OneUILayout(
+        title = stringResource(id = R.string.other),
+        modifier = modifier
+    ) {
+        Surface(
+            shape = RoundedCornerShape(28.dp),
+            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column {
+                SwitchItem(
+                    icon = ImageVector.vectorResource(R.drawable.format_letter_spacing),
+                    title = stringResource(R.string.disableWritingToolkit_title),
+                    summary = stringResource(R.string.app_picker_selected_count, uiState.disableWritingToolkitPackages.size) +
+                        "\n" + stringResource(R.string.disableWritingToolkit_summary),
+                    clickable = true,
+                    onClick = onNavigateToWritingToolkitApps,
+                    checked = uiState.disableWritingToolkit,
+                    onCheckedChange = {
+                        onEvent(OtherEvent.DisableWritingToolkit(it))
+                        if (it && uiState.disableWritingToolkitPackages.isEmpty()) onNavigateToWritingToolkitApps()
+                    }
+                )
+                SwitchItem(
+                    icon = ImageVector.vectorResource(R.drawable.screenshot),
+                    title = stringResource(R.string.hideScreenshotDetection_title),
+                    summary = stringResource(R.string.app_picker_selected_count, uiState.hideScreenshotDetectionPackages.size) +
+                        "\n" + stringResource(R.string.hideScreenshotDetection_summary),
+                    clickable = true,
+                    onClick = onNavigateToScreenshotDetectionApps,
+                    checked = uiState.hideScreenshotDetection,
+                    onCheckedChange = {
+                        onEvent(OtherEvent.HideScreenshotDetection(it))
+                        if (it && uiState.hideScreenshotDetectionPackages.isEmpty()) onNavigateToScreenshotDetectionApps()
+                    }
+                )
+                ListItem(
+                    modifier = Modifier.clickable(role = Role.Button) {
+                        runCatching {
+                            context.startActivity(Intent(WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER))
+                        }
+                    },
+                    leadingContent = {
+                        Icon(
+                            ImageVector.vectorResource(R.drawable.wallpaper_live),
+                            stringResource(R.string.openLiveWallpaperChooser_title)
+                        )
+                    }
+                ) {
+                    Text(stringResource(R.string.openLiveWallpaperChooser_title))
+                }
             }
-        )
-        SwitchItem(
-            icon = ImageVector.vectorResource(R.drawable.screenshot),
-            title = stringResource(R.string.hideScreenshotDetection_title),
-            summary = stringResource(R.string.app_picker_selected_count, uiState.hideScreenshotDetectionPackages.size) +
-                "\n" + stringResource(R.string.hideScreenshotDetection_summary),
-            clickable = true,
-            onClick = onNavigateToScreenshotDetectionApps,
-            checked = uiState.hideScreenshotDetection,
-            onCheckedChange = {
-                onEvent(OtherEvent.HideScreenshotDetection(it))
-                if (it && uiState.hideScreenshotDetectionPackages.isEmpty()) onNavigateToScreenshotDetectionApps()
-            }
-        )
+        }
     }
 }
 
