@@ -414,7 +414,7 @@
     <string name="hook_tech_enableNotificationExpansionAnimation">Modifica CentralSurfacesImpl.shouldAnimateLaunch para forçar a animação de expansão.</string>
     <string name="hook_tech_hideAODStatusBar">Modifica com.android.systemui.battery.BatteryMeterViewController.onViewAttached para ocultar ícones no AOD.</string>
     <string name="hook_tech_hideBatteryPercentageSign">Altera status_bar_settings_battery_meter_format para %d para remover o símbolo.</string>
-    <string name="hook_tech_hideCutoutInReversePortrait">Limpa as margens de segurança e os retângulos de recorte na construção do DisplayCutout, e ignora Display.getCutout / DisplayCutout.getCutoutPath em retrato invertido.</string>
+    <string name="hook_tech_hideCutoutInReversePortrait">Intercepta as margens de segurança, os retângulos de recorte e o caminho do recorte do DisplayCutout apenas com a tela a 180°.</string>
     <string name="hook_tech_hideDeviceControlQsTile">Modifica com.android.systemui.qs.QSTileHost.createTile para impedir a criação do botão.</string>
     <string name="hook_tech_hideQsBarMediaPlayer">Modifica QSMediaPlayerBar.inflateViews para remover o painel de mídia.</string>
     <string name="hook_tech_hideQsBarNearbyDevicesAndDeviceControl">Modifica BottomLargeTileBar e LargeTileBar para ocultar as barras de controle.</string>

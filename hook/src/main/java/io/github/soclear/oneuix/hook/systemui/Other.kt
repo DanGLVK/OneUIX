@@ -9,6 +9,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Rect
+import android.hardware.display.DisplayManager
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -88,179 +89,87 @@ object Other {
     }
 
     context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)
-    fun hideCutoutInReversePortrait() {
-        try {
-            val rotation180 = 2 // Surface.ROTATION_180
-            val displayCutoutClass = android.view.DisplayCutout::class.java
-            val noCutout = runCatching {
-                displayCutoutClass.getDeclaredField("NO_CUTOUT").apply { isAccessible = true }.get(null)
-            }.getOrNull()
-            val parserInfoField = runCatching {
-                displayCutoutClass.getDeclaredField("mCutoutPathParserInfo")
-                    .apply { isAccessible = true }
-            }.getOrNull()
-            val parserInfoClass = runCatching {
-                Class.forName(
-                    "android.view.DisplayCutout\$CutoutPathParserInfo",
-                    false,
-                    displayCutoutClass.classLoader
-                )
-            }.getOrNull()
-            val rotationField = parserInfoClass?.let { clazz ->
-                runCatching {
-                    clazz.getDeclaredField("mRotation").apply { isAccessible = true }
-                }.getOrNull()
-            }
-            val safeInsetsField = runCatching {
-                displayCutoutClass.getDeclaredField("mSafeInsets").apply { isAccessible = true }
-            }.getOrNull()
-            val boundsField = runCatching {
-                displayCutoutClass.getDeclaredField("mBounds").apply { isAccessible = true }
-            }.getOrNull()
-            val rectsField = runCatching {
-                Class.forName(
-                    "android.view.DisplayCutout\$Bounds",
-                    false,
-                    displayCutoutClass.classLoader
-                ).getDeclaredField("mRects").apply { isAccessible = true }
-            }.getOrNull()
-            val neutralizeLogged = AtomicBoolean(false)
+    fun hideCutoutInReversePortrait() = afterAttachTry {
+        val cutoutClass = android.view.DisplayCutout::class.java
+        val noCutout = runCatching {
+            cutoutClass.getDeclaredField("NO_CUTOUT").apply { isAccessible = true }.get(null)
+        }.getOrNull()
+        // Updated once per display change; the hooks below only read it.
+        val reversePortrait = AtomicBoolean(false)
 
-            fun isReversePortrait(cutout: Any?): Boolean {
-                val parserInfo = runCatching { parserInfoField?.get(cutout) }.getOrNull()
-                    ?: return false
-                return runCatching { rotationField?.getInt(parserInfo) }.getOrNull() == rotation180
-            }
-
-            // mSafeInsets and mBounds are final references, but their Rect contents are
-            // mutable. Emptying them once per instance covers every accessor (safe
-            // insets, bounding rects, getBoundingRects, isEmpty, isBoundsEmpty, ...)
-            // without a reflection round-trip on each getter call.
-            fun emptyCutout(cutout: Any?) {
-                if (!isReversePortrait(cutout)) return
-                try {
-                    (safeInsetsField?.get(cutout) as? Rect)?.setEmpty()
-                    val rects = boundsField?.get(cutout)?.let { rectsField?.get(it) } as? Array<*>
-                    rects?.forEach { (it as? Rect)?.setEmpty() }
-                    if (neutralizeLogged.compareAndSet(false, true)) {
-                        xlog("hideCutout: cutout neutralized in reverse portrait")
-                    }
-                } catch (t: Throwable) {
-                    xlog(t)
-                }
-            }
-
-            // Every construction path (parcel read, constructDisplayCutout, Builder,
-            // getRotated, the public ctors) ends up in a constructor of this class, so
-            // hook all of them and normalize the instance afterwards.
-            var ctorCount = 0
-            val ctorHooked = runCatching {
-                displayCutoutClass.declaredConstructors.forEach { ctor ->
-                    xposedModule.hook(ctor).intercept { chain ->
-                        val result = chain.proceed()
-                        emptyCutout(chain.thisObject)
-                        result
-                    }
-                    ctorCount++
-                }
-                true
-            }.getOrElse { t ->
-                xlog("hideCutout: ctor hook unavailable, using accessors: $t")
-                false
-            }
-
-            if (ctorHooked) {
-                xlog("hideCutout: $ctorCount DisplayCutout constructors hooked")
-
-                // getSafeInsetTop() gates the garden's getHasCutoutForIndicator() and
-                // getBoundingRectTop() sizes the center container, so keep those two as
-                // a guaranteed path in case a constructor call site is inlined past the
-                // hook.
-                listOf("getSafeInsetTop", "getBoundingRectTop").forEach { name ->
-                    runCatching {
-                        xposedModule.hook(displayCutoutClass.getDeclaredMethod(name)).intercept { chain ->
-                            if (!isReversePortrait(chain.thisObject)) {
-                                chain.proceed()
-                            } else if (name == "getSafeInsetTop") {
-                                0
-                            } else {
-                                Rect()
-                            }
-                        }
-                    }.onFailure { xlog(it) }
-                }
-            } else {
-                // Full accessor fallback for builds whose constructors cannot be hooked.
-                val overrides = mapOf<String, Any>(
-                    "getSafeInsetTop" to 0,
-                    "getSafeInsetBottom" to 0,
-                    "getSafeInsetLeft" to 0,
-                    "getSafeInsetRight" to 0,
-                    "getSafeInsets" to Rect(),
-                    "getBoundingRectTop" to Rect(),
-                    "getBoundingRectBottom" to Rect(),
-                    "getBoundingRectLeft" to Rect(),
-                    "getBoundingRectRight" to Rect(),
-                    "getBoundingRects" to emptyList<Rect>(),
-                    "getWaterfallInsets" to android.graphics.Insets.NONE,
-                    "isEmpty" to true,
-                    "isBoundsEmpty" to true,
-                )
-                overrides.forEach { (name, value) ->
-                    try {
-                        xposedModule.hook(displayCutoutClass.getDeclaredMethod(name)).intercept { chain ->
-                            if (isReversePortrait(chain.thisObject)) value else chain.proceed()
-                        }
-                    } catch (t: Throwable) {
-                        xlog(t)
-                    }
-                }
-                try {
-                    xposedModule.hook(
-                        displayCutoutClass.getDeclaredMethod(
-                            "getRotated",
-                            Int::class.javaPrimitiveType,
-                            Int::class.javaPrimitiveType,
-                            Int::class.javaPrimitiveType,
-                            Int::class.javaPrimitiveType
-                        )
-                    ).intercept { chain ->
-                        if ((chain.args[3] as? Int) == rotation180) noCutout else chain.proceed()
-                    }
-                } catch (t: Throwable) {
-                    xlog(t)
-                }
-            }
-
-            // The decor paints the black notch overlay from getCutoutPath(); both
-            // ScreenDecorations and DisplayCutoutBaseView null-check it, so returning
-            // null here removes the overlay in reverse portrait as well.
+        // Constant answers while the display is upside down. No reflection and no
+        // parser-info lookup on the hot path - just an AtomicBoolean read.
+        val overrides: Map<String, () -> Any?> = mapOf(
+            "getSafeInsetTop" to { 0 },
+            "getSafeInsetBottom" to { 0 },
+            "getSafeInsetLeft" to { 0 },
+            "getSafeInsetRight" to { 0 },
+            "getSafeInsets" to { Rect() },
+            "getBoundingRectTop" to { Rect() },
+            "getBoundingRectBottom" to { Rect() },
+            "getBoundingRectLeft" to { Rect() },
+            "getBoundingRectRight" to { Rect() },
+            "getBoundingRects" to { emptyList<Rect>() },
+            "getBoundingRectsAll" to { emptyArray<Rect>() },
+            "getWaterfallInsets" to { android.graphics.Insets.NONE },
+            "isEmpty" to { true },
+            "isBoundsEmpty" to { true },
+            // The decor paints the black notch overlay from this path.
+            "getCutoutPath" to { null },
+        )
+        var hooked = 0
+        overrides.forEach { (name, value) ->
             runCatching {
-                xposedModule.hook(displayCutoutClass.getDeclaredMethod("getCutoutPath"))
-                    .intercept { chain ->
-                        if (isReversePortrait(chain.thisObject)) null else chain.proceed()
-                    }
-            }.onFailure { xlog(it) }
-
-            // Display.getCutout() feeds the keyguard status bar height (waterfall
-            // insets) and SysUICutoutProvider, which build their own state from it.
-            try {
-                val getCutoutMethod = android.view.Display::class.java.getDeclaredMethod("getCutout")
-                xposedModule.hook(getCutoutMethod).intercept { chain ->
-                    val result = chain.proceed()
-                    val display = chain.thisObject as? Display
-                    if (result != null && display?.rotation == rotation180) {
-                        noCutout ?: result
-                    } else {
-                        result
-                    }
+                xposedModule.hook(cutoutClass.getDeclaredMethod(name)).intercept { chain ->
+                    if (reversePortrait.get()) value() else chain.proceed()
                 }
-            } catch (t: Throwable) {
-                xlog(t)
-            }
-        } catch (t: Throwable) {
-            xlog(t)
+                hooked++
+            }.onFailure { xlog("hideCutout: cannot hook $name: $it") }
         }
+
+        fun update() {
+            val displayManager = runCatching {
+                getSystemService(DisplayManager::class.java)
+            }.getOrNull()
+            val rotation = runCatching {
+                displayManager?.getDisplay(Display.DEFAULT_DISPLAY)?.rotation
+            }.getOrNull() ?: 0
+            val now = rotation == 2 // Surface.ROTATION_180
+            if (reversePortrait.compareAndSet(!now, now)) {
+                xlog("hideCutout: reverse portrait ${if (now) "on" else "off"}")
+            }
+        }
+
+        // Display.getCutout() also feeds the keyguard status bar height (waterfall
+        // insets) and SysUICutoutProvider. Refresh the flag here as a fallback in case
+        // the display listener could not be registered.
+        runCatching {
+            xposedModule.hook(android.view.Display::class.java.getDeclaredMethod("getCutout"))
+                .intercept { chain ->
+                    update()
+                    val result = chain.proceed()
+                    if (reversePortrait.get() && result != null) noCutout ?: result else result
+                }
+        }.onFailure { xlog(it) }
+
+        val displayManager = runCatching {
+            getSystemService(DisplayManager::class.java)
+        }.getOrNull()
+        runCatching {
+            displayManager?.registerDisplayListener(
+                object : DisplayManager.DisplayListener {
+                    override fun onDisplayAdded(displayId: Int) = Unit
+                    override fun onDisplayRemoved(displayId: Int) = Unit
+                    override fun onDisplayChanged(displayId: Int) {
+                        if (displayId == Display.DEFAULT_DISPLAY) update()
+                    }
+                },
+                Handler(Looper.getMainLooper())
+            )
+        }.onFailure { xlog(it) }
+        update()
+
+        xlog("hideCutout: $hooked cutout accessors installed")
     }
 
     context(xposedModule: XposedModule, param: XposedModuleInterface.PackageReadyParam)

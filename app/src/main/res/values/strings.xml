@@ -506,7 +506,7 @@
     <string name="hook_tech_enableNotificationExpansionAnimation">Hooks: NotificationEffect.launchPendingIntent (ghosted morph controller + dismissing-keyguard launch).</string>
     <string name="hook_tech_hideAODStatusBar">Hooks: com.android.systemui.battery.BatteryMeterViewController.onViewAttached.</string>
     <string name="hook_tech_hideBatteryPercentageSign">Action: Replaces status_bar_settings_battery_meter_format with %d.</string>
-    <string name="hook_tech_hideCutoutInReversePortrait">Hooks DisplayCutout\'s constructor to empty the safe insets and bounding rects, and Display.getCutout / DisplayCutout.getCutoutPath in reverse portrait.</string>
+    <string name="hook_tech_hideCutoutInReversePortrait">Hooks DisplayCutout\'s safe insets, bounding rects and cutout path only while the display is rotated 180°.</string>
     <string name="hook_tech_hideDeviceControlQsTile">Hooks: com.android.systemui.qs.QSTileHost.createTile.</string>
     <string name="hook_tech_hideQsBarMediaPlayer">Hooks: QSMediaPlayerBar.inflateViews.</string>
     <string name="hook_tech_hideQsBarNearbyDevicesAndDeviceControl">Hooks: BottomLargeTileBar and LargeTileBar (showBar/updateLayout).</string>
