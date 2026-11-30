@@ -487,7 +487,7 @@
     <string name="hook_tech_enableNotificationExpansionAnimation">修改 CentralSurfacesImpl.shouldAnimateLaunch 以强制执行展开动画。</string>
     <string name="hook_tech_hideAODStatusBar">修改 com.android.systemui.battery.BatteryMeterViewController.onViewAttached 以在 AOD 上隐藏图标。</string>
     <string name="hook_tech_hideBatteryPercentageSign">将 status_bar_settings_battery_meter_format 修改为 %d 以移除符号。</string>
-    <string name="hook_tech_hideCutoutInReversePortrait">修改 android.view.Display.getCutout 和 DisplayCutout.getRotated 以忽略挖孔。</string>
+    <string name="hook_tech_hideCutoutInReversePortrait">在 DisplayCutout 构造时清空安全区与边界矩形，并在倒置竖屏下忽略 Display.getCutout 与 DisplayCutout.getCutoutPath。</string>
     <string name="hook_tech_hideDeviceControlQsTile">修改 com.android.systemui.qs.QSTileHost.createTile 以阻止创建按钮。</string>
     <string name="hook_tech_hideQsBarMediaPlayer">修改 QSMediaPlayerBar.inflateViews 以移除媒体面板。</string>
     <string name="hook_tech_hideQsBarNearbyDevicesAndDeviceControl">修改 BottomLargeTileBar 和 LargeTileBar 以隐藏控制栏。</string>
