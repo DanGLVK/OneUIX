@@ -111,6 +111,20 @@ object Other {
                     clazz.getDeclaredField("mRotation").apply { isAccessible = true }
                 }.getOrNull()
             }
+            val safeInsetsField = runCatching {
+                displayCutoutClass.getDeclaredField("mSafeInsets").apply { isAccessible = true }
+            }.getOrNull()
+            val boundsField = runCatching {
+                displayCutoutClass.getDeclaredField("mBounds").apply { isAccessible = true }
+            }.getOrNull()
+            val rectsField = runCatching {
+                Class.forName(
+                    "android.view.DisplayCutout\$Bounds",
+                    false,
+                    displayCutoutClass.classLoader
+                ).getDeclaredField("mRects").apply { isAccessible = true }
+            }.getOrNull()
+            val neutralizeLogged = AtomicBoolean(false)
 
             fun isReversePortrait(cutout: Any?): Boolean {
                 val parserInfo = runCatching { parserInfoField?.get(cutout) }.getOrNull()
@@ -119,47 +133,103 @@ object Other {
             }
 
             // mSafeInsets and mBounds are final references, but their Rect contents are
-            // mutable. Every constructor path (parcel read, constructDisplayCutout,
-            // Builder, getRotated) funnels through this private constructor, so emptying
-            // the rects once here makes all accessors report "no cutout" (safe insets,
-            // bounding rects, getBoundingRects, isEmpty, ...) with no per-call reflection.
-            val ctorHooked = runCatching {
-                val boundsClass = Class.forName(
-                    "android.view.DisplayCutout\$Bounds",
-                    false,
-                    displayCutoutClass.classLoader
-                )
-                val primary = displayCutoutClass.getDeclaredConstructor(
-                    Rect::class.java,
-                    android.graphics.Insets::class.java,
-                    boundsClass,
-                    parserInfoClass ?: error("CutoutPathParserInfo missing"),
-                    IntArray::class.java
-                )
-                val rectsField = boundsClass.getDeclaredField("mRects").apply { isAccessible = true }
-                xposedModule.hook(primary).intercept { chain ->
-                    val safeInsets = chain.args[0] as? Rect
-                    val bounds = chain.args[2]
-                    val parserInfo = chain.args[3]
-                    val rotation = runCatching {
-                        if (parserInfo == null) null else rotationField?.getInt(parserInfo)
-                    }.getOrNull()
-                    if (rotation != rotation180) return@intercept chain.proceed()
-
-                    val result = chain.proceed()
-                    try {
-                        safeInsets?.setEmpty()
-                        val rects = bounds?.let { rectsField.get(it) } as? Array<*>
-                        rects?.forEach { (it as? Rect)?.setEmpty() }
-                    } catch (t: Throwable) {
-                        xlog(t)
+            // mutable. Emptying them once per instance covers every accessor (safe
+            // insets, bounding rects, getBoundingRects, isEmpty, isBoundsEmpty, ...)
+            // without a reflection round-trip on each getter call.
+            fun emptyCutout(cutout: Any?) {
+                if (!isReversePortrait(cutout)) return
+                try {
+                    (safeInsetsField?.get(cutout) as? Rect)?.setEmpty()
+                    val rects = boundsField?.get(cutout)?.let { rectsField?.get(it) } as? Array<*>
+                    rects?.forEach { (it as? Rect)?.setEmpty() }
+                    if (neutralizeLogged.compareAndSet(false, true)) {
+                        xlog("hideCutout: cutout neutralized in reverse portrait")
                     }
-                    result
+                } catch (t: Throwable) {
+                    xlog(t)
+                }
+            }
+
+            // Every construction path (parcel read, constructDisplayCutout, Builder,
+            // getRotated, the public ctors) ends up in a constructor of this class, so
+            // hook all of them and normalize the instance afterwards.
+            var ctorCount = 0
+            val ctorHooked = runCatching {
+                displayCutoutClass.declaredConstructors.forEach { ctor ->
+                    xposedModule.hook(ctor).intercept { chain ->
+                        val result = chain.proceed()
+                        emptyCutout(chain.thisObject)
+                        result
+                    }
+                    ctorCount++
                 }
                 true
             }.getOrElse { t ->
-                xlog("hideCutout: DisplayCutout ctor hook unavailable, using accessors: $t")
+                xlog("hideCutout: ctor hook unavailable, using accessors: $t")
                 false
+            }
+
+            if (ctorHooked) {
+                xlog("hideCutout: $ctorCount DisplayCutout constructors hooked")
+
+                // getSafeInsetTop() gates the garden's getHasCutoutForIndicator() and
+                // getBoundingRectTop() sizes the center container, so keep those two as
+                // a guaranteed path in case a constructor call site is inlined past the
+                // hook.
+                listOf("getSafeInsetTop", "getBoundingRectTop").forEach { name ->
+                    runCatching {
+                        xposedModule.hook(displayCutoutClass.getDeclaredMethod(name)).intercept { chain ->
+                            if (!isReversePortrait(chain.thisObject)) {
+                                chain.proceed()
+                            } else if (name == "getSafeInsetTop") {
+                                0
+                            } else {
+                                Rect()
+                            }
+                        }
+                    }.onFailure { xlog(it) }
+                }
+            } else {
+                // Full accessor fallback for builds whose constructors cannot be hooked.
+                val overrides = mapOf<String, Any>(
+                    "getSafeInsetTop" to 0,
+                    "getSafeInsetBottom" to 0,
+                    "getSafeInsetLeft" to 0,
+                    "getSafeInsetRight" to 0,
+                    "getSafeInsets" to Rect(),
+                    "getBoundingRectTop" to Rect(),
+                    "getBoundingRectBottom" to Rect(),
+                    "getBoundingRectLeft" to Rect(),
+                    "getBoundingRectRight" to Rect(),
+                    "getBoundingRects" to emptyList<Rect>(),
+                    "getWaterfallInsets" to android.graphics.Insets.NONE,
+                    "isEmpty" to true,
+                    "isBoundsEmpty" to true,
+                )
+                overrides.forEach { (name, value) ->
+                    try {
+                        xposedModule.hook(displayCutoutClass.getDeclaredMethod(name)).intercept { chain ->
+                            if (isReversePortrait(chain.thisObject)) value else chain.proceed()
+                        }
+                    } catch (t: Throwable) {
+                        xlog(t)
+                    }
+                }
+                try {
+                    xposedModule.hook(
+                        displayCutoutClass.getDeclaredMethod(
+                            "getRotated",
+                            Int::class.javaPrimitiveType,
+                            Int::class.javaPrimitiveType,
+                            Int::class.javaPrimitiveType,
+                            Int::class.javaPrimitiveType
+                        )
+                    ).intercept { chain ->
+                        if ((chain.args[3] as? Int) == rotation180) noCutout else chain.proceed()
+                    }
+                } catch (t: Throwable) {
+                    xlog(t)
+                }
             }
 
             // The decor paints the black notch overlay from getCutoutPath(); both
@@ -184,50 +254,6 @@ object Other {
                     } else {
                         result
                     }
-                }
-            } catch (t: Throwable) {
-                xlog(t)
-            }
-
-            if (ctorHooked) return
-
-            // Safety net for builds whose DisplayCutout constructor changed. Costlier
-            // (a reflection round-trip per getter call), so only used as a fallback.
-            val overrides = mapOf<String, Any>(
-                "getSafeInsetTop" to 0,
-                "getSafeInsetBottom" to 0,
-                "getSafeInsetLeft" to 0,
-                "getSafeInsetRight" to 0,
-                "getSafeInsets" to Rect(),
-                "getBoundingRectTop" to Rect(),
-                "getBoundingRectBottom" to Rect(),
-                "getBoundingRectLeft" to Rect(),
-                "getBoundingRectRight" to Rect(),
-                "getBoundingRects" to emptyList<Rect>(),
-                "getWaterfallInsets" to android.graphics.Insets.NONE,
-                "isEmpty" to true,
-                "isBoundsEmpty" to true,
-            )
-            overrides.forEach { (name, value) ->
-                try {
-                    xposedModule.hook(displayCutoutClass.getDeclaredMethod(name)).intercept { chain ->
-                        if (isReversePortrait(chain.thisObject)) value else chain.proceed()
-                    }
-                } catch (t: Throwable) {
-                    xlog(t)
-                }
-            }
-            try {
-                xposedModule.hook(
-                    displayCutoutClass.getDeclaredMethod(
-                        "getRotated",
-                        Int::class.javaPrimitiveType,
-                        Int::class.javaPrimitiveType,
-                        Int::class.javaPrimitiveType,
-                        Int::class.javaPrimitiveType
-                    )
-                ).intercept { chain ->
-                    if ((chain.args[3] as? Int) == rotation180) noCutout else chain.proceed()
                 }
             } catch (t: Throwable) {
                 xlog(t)
