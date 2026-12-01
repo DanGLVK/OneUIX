@@ -121,11 +121,29 @@ APKs in the repo root are not SystemUI):
 - `/system/system_ext/priv-app/SystemUI/SystemUI.apk`
 - `/system/framework/framework.jar` (for `android.widget.TextView`,
   `android.view.DisplayCutout`)
+
+```sh
+cd /tmp/opencode
+adb -s RQ8R500MELL pull /system/system_ext/priv-app/SystemUI/SystemUI.apk
+adb -s RQ8R500MELL pull /system/framework/framework.jar
+apktool d -f -r -o sysui SystemUI.apk
+apktool d -f -r -o fw framework.jar
+```
+
+The smali is split across `smali/`, `smali_classes2/`, ... — use
+`grep -rn` / `find` across all of them. Keep tooling under `/tmp/opencode`.
+
 - Classes:
   - `com.android.systemui.statusbar.phone.KeyguardIndicationTextView`
     (`onFinishInflate`, `switchIndication`, `setNextIndication`,
     `clearMessages`) — `setNextIndication()` is the only place the text is set
     once per message.
+  - Callers of `switchIndication` / `setNextIndication` (grep the smali for
+    `KeyguardIndicationTextView;->switchIndication`): the keyguard indication
+    controller (`KeyguardIndicationController` / `KeyguardStatusViewController`
+    / `KeyguardIndicationArea` area) decides when the charging text is set and
+    with which string — this is where the "%"-or-not and the timing question is
+    answered.
   - `com.android.systemui.keyguard.KeyguardIndication`,
     the keyguard indication controller that builds the charging text.
   - AOD plugin (loaded into SystemUI via `FaceWidgetContainerWrapper.initPlugin`):
@@ -188,6 +206,26 @@ is set, so the watcher is the only thing that re-appends after the text arrives;
 if it does not fire, or its filters reject the text, the suffix is overwritten.
 
 What to do:
+0. Read the SystemUI code itself, not just the repo. Pull and decompile from the
+   device:
+
+     cd /tmp/opencode
+     adb -s RQ8R500MELL pull /system/system_ext/priv-app/SystemUI/SystemUI.apk
+     adb -s RQ8R500MELL pull /system/framework/framework.jar
+     apktool d -f -r -o sysui SystemUI.apk
+     apktool d -f -r -o fw framework.jar
+
+   Smali is split across sysui/smali, sysui/smali_classes2, ... Then read:
+   - com.android.systemui.statusbar.phone.KeyguardIndicationTextView
+     (onFinishInflate, switchIndication, setNextIndication, clearMessages)
+   - the callers of switchIndication (grep for
+     KeyguardIndicationTextView;->switchIndication) to see when and with what
+     string the charging text is set
+   - com.samsung.android.sdk.clockface.rule.ViewTextBatteryRule.onApply
+   - the AOD plugin class that owns getBatteryTextView, plus the layout id
+     common_charging_info_remaining_time_text_view in
+     com.samsung.android.app.aodservice
+   - com.android.systemui.battery.BatteryMeterView (status bar, not keyguard)
 1. Reproduce with logging. Add one-shot logs to the watcher (did it fire, what
    text, which filter rejected it, did appendCurrent write) and to the install
    hooks. Confirm "charging current hooks registered" in logcat after the module
