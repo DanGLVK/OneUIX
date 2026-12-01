@@ -780,15 +780,22 @@ object StatusBar {
     fun showChargingCurrent(offsetMa: Int = 0) = afterAttachTry {
         try {
             // Remaining-time view by resource id (stable across AOD updates,
-            // unlike sibling order).
+            // unlike sibling order). Resolved once: the id lookup would otherwise
+            // run on every call.
+            var aodTimeViewId = -1
             fun findAodTimeView(anchor: View): TextView? {
-                val id = runCatching {
-                    anchor.resources.getIdentifier(
-                        "common_charging_info_remaining_time_text_view",
-                        "id",
-                        "com.samsung.android.app.aodservice"
-                    )
-                }.getOrNull()?.takeIf { it != 0 } ?: return null
+                var id = aodTimeViewId
+                if (id <= 0) {
+                    id = runCatching {
+                        anchor.resources.getIdentifier(
+                            "common_charging_info_remaining_time_text_view",
+                            "id",
+                            "com.samsung.android.app.aodservice"
+                        )
+                    }.getOrDefault(0)
+                    if (id == 0) return null
+                    aodTimeViewId = id
+                }
                 var p = anchor.parent as? View
                 repeat(6) {
                     val group = p as? ViewGroup ?: return null
@@ -874,6 +881,39 @@ object StatusBar {
                 }
             }
 
+            // Attach once per view. The watcher fires only when that view's text
+            // actually changes, so unrelated text sets never reach this feature.
+            val watchedViews =
+                java.util.Collections.synchronizedMap(java.util.WeakHashMap<TextView, Boolean>())
+            fun watchText(view: TextView, requirePercent: Boolean = true, force: Boolean = false) {
+                if (watchedViews.containsKey(view)) return
+                watchedViews[view] = true
+                view.addTextChangedListener(object : android.text.TextWatcher {
+                    override fun beforeTextChanged(
+                        s: CharSequence?,
+                        start: Int,
+                        count: Int,
+                        after: Int,
+                    ) = Unit
+
+                    override fun onTextChanged(
+                        s: CharSequence?,
+                        start: Int,
+                        before: Int,
+                        count: Int,
+                    ) = Unit
+
+                    override fun afterTextChanged(s: android.text.Editable?) {
+                        val text = s?.toString() ?: return
+                        if (text.isEmpty()) return
+                        if (requirePercent && text.indexOf('%') < 0) return
+                        if (CURRENT_SUFFIX.containsMatchIn(text)) return
+                        // Never re-enter setText from inside the watcher.
+                        view.post { runCatching { appendCurrent(view, force = force) } }
+                    }
+                })
+            }
+
             val viewClass = runCatching {
                 classLoader.loadClass(
                     "com.android.systemui.statusbar.phone.KeyguardIndicationTextView"
@@ -896,6 +936,7 @@ object StatusBar {
                         try {
                             if (result == true) {
                                 val tv = chain.args[0] as? TextView
+                                tv?.let(::watchText)
                                 val off = tv?.context?.getSystemService(PowerManager::class.java)
                                     ?.let { !it.isInteractive } ?: false
                                 if (!off) {
@@ -953,6 +994,9 @@ object StatusBar {
                                                             }
                                                     }.getOrNull() ?: return@intercept r2
                                                     findAodTimeView(batteryView)?.let {
+                                                        // Estimated-time text has no '%', and is
+                                                        // appended to unconditionally.
+                                                        watchText(it, requirePercent = false, force = true)
                                                         appendCurrent(it, 30, true)
                                                     }
                                                 } catch (t: Throwable) {
@@ -995,29 +1039,23 @@ object StatusBar {
                     }
             }
 
-            // AOD battery text lives in plugin-loaded views: catch any
-            // % text set on them regardless of view class or caller.
-            // Samsung sets indication text via switchIndication, not setText.
-            // Belt and braces: also catch plain text sets on the indication
-            // views themselves (no stack walk, just a type check).
+            // The indication view writes its text once per indication. Watch that
+            // view instead of hooking TextView.setText process-wide, which would
+            // deoptimize a method every text set in SystemUI goes through.
             runCatching {
-                val setText = android.widget.TextView::class.java.getDeclaredMethod(
-                    "setText", CharSequence::class.java,
-                    android.widget.TextView.BufferType::class.java
-                )
-                xposedModule.hook(setText).intercept { chain ->
+                xposedModule.hook(viewClass.getDeclaredMethod("onFinishInflate")).intercept { chain ->
                     val result = chain.proceed()
                     try {
-                        val v = chain.thisObject as? TextView
-                        if (v != null && viewClass.isInstance(v)) {
-                            appendCurrent(v)
-                        }
+                        (chain.thisObject as? TextView)?.let(::watchText)
                     } catch (t: Throwable) {
                         xlog(t)
                     }
                     result
                 }
-            }
+            }.onFailure { xlog(it) }
+
+            // Samsung sets indication text via switchIndication, not setText; keep
+            // it as a class-specific trigger.
             runCatching {
                 val indicationClass = classLoader.loadClass(
                     "com.android.systemui.keyguard.KeyguardIndication"
@@ -1028,38 +1066,16 @@ object StatusBar {
                 xposedModule.hook(switchMethod).intercept { chain ->
                     val result = chain.proceed()
                     try {
-                        (chain.thisObject as? TextView)?.let(::appendCurrent)
-                    } catch (t: Throwable) {
-                        xlog(t)
-                    }
-                    result
-                }
-            }
-            // Doze/AOD fallback: whatever view shows a % text while the screen
-            // is off and charging gets the value. Screen-on paths above stay
-            // precise; this only fires when nothing else could own the text.
-            runCatching {
-                val setText = android.widget.TextView::class.java.getDeclaredMethod(
-                    "setText", CharSequence::class.java,
-                    android.widget.TextView.BufferType::class.java
-                )
-                xposedModule.hook(setText).intercept { chain ->
-                    val result = chain.proceed()
-                    try {
-                        val v = chain.thisObject as? TextView ?: return@intercept result
-                        val pm = v.context.getSystemService(PowerManager::class.java)
-                            ?: return@intercept result
-                        if (pm.isInteractive) return@intercept result
-                        // Put the value under the estimated time view only.
-                        findAodTimeView(v)?.let {
-                            appendCurrent(it, 30, true)
+                        (chain.thisObject as? TextView)?.let {
+                            watchText(it)
+                            appendCurrent(it)
                         }
                     } catch (t: Throwable) {
                         xlog(t)
                     }
                     result
                 }
-            }
+            }.onFailure { xlog(it) }
             xlog("charging current hooks registered")
         } catch (t: Throwable) {
             xlog(t)
