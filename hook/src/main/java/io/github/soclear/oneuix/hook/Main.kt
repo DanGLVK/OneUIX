@@ -21,16 +21,28 @@ import io.github.soclear.oneuix.hook.util.addAssetPath
 import io.github.soclear.oneuix.hook.util.setSimOperator
 import io.github.soclear.oneuix.hook.systemui.Other as SystemUIOther
 import io.github.soclear.oneuix.hook.util.xlog
+import android.util.Log
 
 class Main : XposedModule() {
     private var processName = ""
+
+    // The framework can dispatch PackageReady more than once for the same package
+    // in one process (e.g. from createOrUpdateClassLoaderLocked). Hooks are not
+    // idempotent, so only the first dispatch is handled; a later one would
+    // double-hook everything that still resolves and fail on a transitional
+    // classloader for the rest.
+    private val readyPackages = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
 
     override fun onModuleLoaded(param: XposedModuleInterface.ModuleLoadedParam) {
         processName = param.processName
     }
 
     override fun onPackageReady(param: XposedModuleInterface.PackageReadyParam) = with(param) {
-        xlog("onPackageReady pkg=$packageName process=$processName first=$isFirstPackage")
+        if (!readyPackages.add("$processName:$packageName")) {
+            xlog("onPackageReady skipped (already handled) pkg=$packageName process=$processName", priority = Log.DEBUG)
+            return@with
+        }
+        xlog("onPackageReady pkg=$packageName process=$processName first=$isFirstPackage", priority = Log.DEBUG)
         // if (!isFirstPackage) return@with
         val preference = PreferenceProvider.loadPreference() ?: return@with
 

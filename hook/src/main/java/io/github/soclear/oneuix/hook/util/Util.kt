@@ -112,7 +112,7 @@ context(xposedModule: XposedModule)
 fun xlog(
     message: Any?,
     throwable: Throwable? = null,
-    priority: Int = Log.ERROR
+    priority: Int = Log.INFO
 ) {
     val moduleTag = "[OneUIX]"
     val topBorder = "┌────────────────────────────────────────────────────────"
@@ -133,6 +133,11 @@ fun xlog(
         message is Throwable -> message
         else -> null
     }
+    // 异常永远是 ERROR；普通信息沿用调用方给的级别（默认 INFO）。
+    val level = if (actualThrowable != null) Log.ERROR else priority
+    // 缺少可选目标类是可预期的，只打一行，不打堆栈。
+    val expectedMissing = actualThrowable is ClassNotFoundException ||
+            actualThrowable is NoClassDefFoundError
 
     val sb = StringBuilder().apply {
         append("\n").append(moduleTag).append(" ").append(topBorder).append("\n")
@@ -155,8 +160,8 @@ fun xlog(
             }
         }
 
-        // 打印堆栈
-        if (actualThrowable != null) {
+        // 打印堆栈（缺少可选类的异常只保留一行摘要）
+        if (actualThrowable != null && !expectedMissing) {
             actualThrowable.stackTrace.take(15).forEach { frame ->
                 append(moduleTag).append(" ").append(linePrefix).append("    at ").append(frame).append("\n")
             }
@@ -169,9 +174,9 @@ fun xlog(
     }
 
     // tag 必须为 null，确保 Vector/LSPosed 守护进程的白名单能正常收集到 modules 日志
-    if (actualThrowable != null) {
-        xposedModule.log(priority, null, sb.toString(), actualThrowable)
+    if (actualThrowable != null && !expectedMissing) {
+        xposedModule.log(level, null, sb.toString(), actualThrowable)
     } else {
-        xposedModule.log(priority, null, sb.toString())
+        xposedModule.log(level, null, sb.toString())
     }
 }

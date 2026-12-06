@@ -2,6 +2,8 @@ package io.github.soclear.oneuix.hook.systemui.statusbar
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.os.BatteryManager
@@ -742,8 +744,6 @@ object StatusBar {
     // something the docs state). CURRENT_NOW is only a fallback when the average is
     // unsupported or outside the plausible range.
     private const val CURRENT_UNIT = "mA"
-    private const val MIN_PLAUSIBLE_UA = 10_000L      // 10 mA
-    private const val MAX_PLAUSIBLE_UA = 20_000_000L  // 20 A
     private val CURRENT_SUFFIX = Regex("\\n\\d+ ${CURRENT_UNIT}$")
     private val CURRENT_PROPERTIES = intArrayOf(
         BatteryManager.BATTERY_PROPERTY_CURRENT_AVERAGE,
@@ -760,14 +760,15 @@ object StatusBar {
 
     /**
      * Magnitude of the battery current in microamperes, or null if no reading
-     * is available at all. Prefers plausible values but displays rather than
-     * hides: mA-range readings pass through, larger ones scale as microamperes.
+     * is available at all. Prefers non-zero readings (falling back to 0 when
+     * valid) and scales mA-range values to microamperes.
      */
     private fun readChargingUa(bm: BatteryManager, onReject: (String) -> Unit): Long? {
         val readings = CURRENT_PROPERTIES.map { prop ->
             prop to runCatching { bm.getIntProperty(prop) }.getOrNull()
         }
-        val valid = readings.firstOrNull { (_, raw) -> raw != null && raw != Int.MIN_VALUE }
+        val valid = readings.firstOrNull { (_, raw) -> raw != null && raw != Int.MIN_VALUE && raw != 0 }
+            ?: readings.firstOrNull { (_, raw) -> raw != null && raw != Int.MIN_VALUE }
         if (valid == null) {
             onReject("all unsupported")
             return null
@@ -776,25 +777,71 @@ object StatusBar {
         return if (a < 20000) a * 1000L else a
     }
 
+    private fun isChargingOrPlugged(bm: BatteryManager, isPlugged: () -> Boolean): Boolean {
+        if (bm.isCharging) return true
+        val status = runCatching {
+            bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_STATUS)
+        }.getOrNull()
+        if (status == BatteryManager.BATTERY_STATUS_CHARGING ||
+            status == BatteryManager.BATTERY_STATUS_FULL
+        ) {
+            return true
+        }
+        // Battery status / isCharging can flap between 2 and 3 while plugged in
+        // on Samsung devices; fall back to cached ACTION_BATTERY_CHANGED plugged state.
+        return isPlugged()
+    }
+
     context(xposedModule: XposedModule)
     fun showChargingCurrent(offsetMa: Int = 0) = afterAttachTry {
         try {
+            val oneShotLogs = java.util.Collections.synchronizedSet(mutableSetOf<String>())
+            fun logOnce(key: String, msg: String) {
+                if (oneShotLogs.add(key)) xlog("charging current: $msg")
+            }
+
+            // Cache plugged state via a single sticky receiver on Application context
+            // so appendCurrent never performs binder IPC on the UI thread.
+            val cachedPlugged = java.util.concurrent.atomic.AtomicBoolean(false)
+            val batteryFilter = IntentFilter(Intent.ACTION_BATTERY_CHANGED)
+            val initialBattery = runCatching {
+                registerReceiver(
+                    object : android.content.BroadcastReceiver() {
+                        override fun onReceive(ctx: Context?, intent: Intent?) {
+                            cachedPlugged.set(
+                                (intent?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0) != 0
+                            )
+                        }
+                    },
+                    batteryFilter
+                )
+            }.getOrNull()
+            cachedPlugged.set(
+                (initialBattery?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0) != 0
+            )
+
             // Remaining-time view by resource id (stable across AOD updates,
             // unlike sibling order). Resolved once: the id lookup would otherwise
             // run on every call.
             var aodTimeViewId = -1
+            fun resolveAodTimeViewId(res: android.content.res.Resources): Int {
+                if (aodTimeViewId > 0) return aodTimeViewId
+                val id = runCatching {
+                    res.getIdentifier(
+                        "common_charging_info_remaining_time_text_view",
+                        "id",
+                        "com.samsung.android.app.aodservice"
+                    )
+                }.getOrDefault(0)
+                if (id > 0) aodTimeViewId = id
+                return id
+            }
+
             fun findAodTimeView(anchor: View): TextView? {
-                var id = aodTimeViewId
-                if (id <= 0) {
-                    id = runCatching {
-                        anchor.resources.getIdentifier(
-                            "common_charging_info_remaining_time_text_view",
-                            "id",
-                            "com.samsung.android.app.aodservice"
-                        )
-                    }.getOrDefault(0)
-                    if (id == 0) return null
-                    aodTimeViewId = id
+                val id = resolveAodTimeViewId(anchor.resources)
+                if (id <= 0) return null
+                if (anchor is ViewGroup) {
+                    anchor.findViewById<TextView>(id)?.let { return it }
                 }
                 var p = anchor.parent as? View
                 repeat(6) {
@@ -833,25 +880,36 @@ object StatusBar {
                         currentLoops.remove(view)
                         return
                     }
-                    if (!bm.isCharging) {
-                        // A full battery reports isCharging=false while still
-                        // plugged; keep showing (trickle) instead of silence.
+                    if (!isChargingOrPlugged(bm) { cachedPlugged.get() }) {
                         val status = runCatching {
                             bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_STATUS)
                         }.getOrNull()
-                        if (status != BatteryManager.BATTERY_STATUS_FULL) {
-                            currentLoops.remove(view)
-                            return
-                        }
-                    }
-                    val cur = view.text?.toString()
-                    if (cur == null) {
+                        logOnce(
+                            "gate",
+                            "gate rejected (force=$force isCharging=${bm.isCharging} status=$status plugged=${cachedPlugged.get()})"
+                        )
                         currentLoops.remove(view)
                         return
                     }
+                    val curText = view.text
+                    if (curText == null) {
+                        currentLoops.remove(view)
+                        return
+                    }
+                    val cur = curText.toString()
                     // Strip our own stale suffix so system text updates are picked up.
                     val stripped = cur.replace(CURRENT_SUFFIX, "")
+                    if (stripped.isEmpty()) {
+                        if (force) {
+                            // watchText will re-trigger when non-empty text arrives.
+                            currentLoops.remove(view)
+                        } else {
+                            reschedule(retriesLeft - 1, 500)
+                        }
+                        return
+                    }
                     if (!force && !stripped.contains("%")) {
+                        logOnce("append-no-pct", "append skipped (no '%'): '${stripped.take(40)}'")
                         reschedule(retriesLeft - 1, 500)
                         return
                     }
@@ -872,7 +930,18 @@ object StatusBar {
                             lastCurrentLogBase = stripped
                             xlog("charging current: $ma $CURRENT_UNIT on '${stripped.take(40)}'")
                         }
-                        view.text = want
+                        val suffixMatch = CURRENT_SUFFIX.find(cur)
+                        val nextText: CharSequence = if (curText is android.text.Spanned) {
+                            android.text.SpannableStringBuilder(curText).apply {
+                                if (suffixMatch != null) {
+                                    delete(suffixMatch.range.first, length)
+                                }
+                                append("\n$ma $CURRENT_UNIT")
+                            }
+                        } else {
+                            want
+                        }
+                        view.text = nextText
                     }
                     reschedule(8)
                 } catch (t: Throwable) {
@@ -885,9 +954,15 @@ object StatusBar {
             // actually changes, so unrelated text sets never reach this feature.
             val watchedViews =
                 java.util.Collections.synchronizedMap(java.util.WeakHashMap<TextView, Boolean>())
-            fun watchText(view: TextView, requirePercent: Boolean = true, force: Boolean = false) {
+            fun watchText(
+                view: TextView,
+                requirePercent: Boolean = true,
+                force: Boolean = false,
+                source: String = "unknown",
+            ) {
                 if (watchedViews.containsKey(view)) return
                 watchedViews[view] = true
+                logOnce("watch:$source:$force", "watcher attached via $source (force=$force)")
                 view.addTextChangedListener(object : android.text.TextWatcher {
                     override fun beforeTextChanged(
                         s: CharSequence?,
@@ -906,8 +981,18 @@ object StatusBar {
                     override fun afterTextChanged(s: android.text.Editable?) {
                         val text = s?.toString() ?: return
                         if (text.isEmpty()) return
-                        if (requirePercent && text.indexOf('%') < 0) return
+                        if (requirePercent && text.indexOf('%') < 0) {
+                            logOnce(
+                                "watcher-no-pct:$source",
+                                "watcher($source) skipped (no '%'): '${text.take(40)}'"
+                            )
+                            return
+                        }
                         if (CURRENT_SUFFIX.containsMatchIn(text)) return
+                        logOnce(
+                            "watcher-hit:$source",
+                            "watcher($source) matched: '${text.take(40)}'"
+                        )
                         // Never re-enter setText from inside the watcher.
                         view.post { runCatching { appendCurrent(view, force = force) } }
                     }
@@ -922,6 +1007,36 @@ object StatusBar {
 
             var clockRulePluginHooked = false
             var aodBatteryHooked = false
+            val hookedChargingInfoClasses = java.util.Collections.synchronizedSet(mutableSetOf<Class<*>>())
+
+            fun hookChargingInfoView(loader: ClassLoader, tag: String) {
+                runCatching {
+                    val infoClass = loader.loadClass(
+                        "com.samsung.android.uniform.widget.charginginfo.ChargingInfoView"
+                    )
+                    if (!hookedChargingInfoClasses.add(infoClass)) return
+                    xposedModule.hook(infoClass.getDeclaredMethod("onFinishInflate")).intercept { chain ->
+                        val result = chain.proceed()
+                        try {
+                            val root = chain.thisObject as? View
+                            if (root != null) {
+                                findAodTimeView(root)?.let { tv ->
+                                    watchText(tv, requirePercent = false, force = true, source = "ChargingInfoView/$tag")
+                                    if (!tv.text.isNullOrEmpty()) {
+                                        appendCurrent(tv, 30, true)
+                                    }
+                                } ?: logOnce("aod-time-missing:$tag", "ChargingInfoView($tag) time view not found")
+                            }
+                        } catch (t: Throwable) {
+                            xlog(t)
+                        }
+                        result
+                    }
+                    xlog("charging current: ChargingInfoView hooked ($tag)")
+                }.onFailure {
+                    xlog("charging current: ChargingInfoView MISSING ($tag): $it")
+                }
+            }
 
             fun hookClockRule(loader: ClassLoader, tag: String) {
                 runCatching {
@@ -936,7 +1051,7 @@ object StatusBar {
                         try {
                             if (result == true) {
                                 val tv = chain.args[0] as? TextView
-                                tv?.let(::watchText)
+                                tv?.let { watchText(it, source = "ViewTextBatteryRule/$tag") }
                                 val off = tv?.context?.getSystemService(PowerManager::class.java)
                                     ?.let { !it.isInteractive } ?: false
                                 if (!off) {
@@ -956,6 +1071,29 @@ object StatusBar {
 
             hookClockRule(classLoader, "systemui")
 
+            // Hook PluginAODManager.setAODPlugin so ChargingInfoView is hooked as soon as
+            // the AOD plugin loads (even before FaceWidgetContainerWrapper.initPlugin).
+            runCatching {
+                val pluginAodManager = classLoader.loadClass(
+                    "com.android.systemui.doze.PluginAODManager"
+                )
+                val pluginAodInterface = classLoader.loadClass(
+                    "com.android.systemui.plugins.aod.PluginAOD"
+                )
+                xposedModule.hook(
+                    pluginAodManager.getDeclaredMethod("setAODPlugin", pluginAodInterface)
+                ).intercept { chain ->
+                    try {
+                        chain.args.getOrNull(0)?.javaClass?.classLoader?.let { loader ->
+                            hookChargingInfoView(loader, "PluginAOD")
+                        }
+                    } catch (t: Throwable) {
+                        xlog(t)
+                    }
+                    chain.proceed()
+                }
+            }.onFailure { xlog("charging current: PluginAODManager hook failed: $it") }
+
             // The clockpack/AOD renderers arrive with the facewidget plugin,
             // long after process start. Hook the rule then too.
             runCatching {
@@ -968,35 +1106,41 @@ object StatusBar {
                         xposedModule.hook(method).intercept { chain ->
                             val result = chain.proceed()
                             try {
-                                if (!clockRulePluginHooked) {
-                                    clockRulePluginHooked = true
-                                    (chain.args.getOrNull(0)?.javaClass?.classLoader)?.let {
-                                        hookClockRule(it, "plugin")
+                                val pluginLoader = chain.args.getOrNull(0)?.javaClass?.classLoader
+                                if (pluginLoader != null) {
+                                    if (!clockRulePluginHooked) {
+                                        clockRulePluginHooked = true
+                                        hookClockRule(pluginLoader, "plugin")
+                                        hookChargingInfoView(pluginLoader, "FaceWidget")
                                     }
-                                }
-                                if (!aodBatteryHooked) {
-                                    aodBatteryHooked = true
-                                    // AOD battery view: the % TextView is framework-owned
-                                    // (loader gates can never match it), so resolve the
-                                    // owning class via DexKit (owns getBatteryTextView)
-                                    // and hook its stable setBatteryLevel entry, plus
-                                    // the BatteryData updater when present.
-                                    val pluginLoader = chain.args.getOrNull(0)?.javaClass?.classLoader
-                                    if (pluginLoader != null) {
-                                        fun hookBatteryUpdate(method: java.lang.reflect.Method) {
-                                            xposedModule.hook(method).intercept { c2 ->
+                                    if (!aodBatteryHooked) {
+                                        aodBatteryHooked = true
+                                        // AOD battery view: the % TextView is framework-owned
+                                        // (loader gates can never match it), so resolve the
+                                        // owning class via DexKit (owns getBatteryTextView &
+                                        // setBatteryLevel) and hook its stable setBatteryLevel
+                                        // entry plus the BatteryData updater when present.
+                                        fun hookBatteryUpdate(m: java.lang.reflect.Method) {
+                                            xposedModule.hook(m).intercept { c2 ->
                                                 val r2 = c2.proceed()
                                                 try {
                                                     val batteryView = runCatching {
-                                                        method.declaringClass.cast(chain.thisObject)
+                                                        m.declaringClass.cast(c2.thisObject)
                                                             ?.let {
                                                                 it.reflect.call("getBatteryTextView") as? TextView
                                                             }
+                                                    }.onFailure {
+                                                        logOnce("aod-bv-err:${m.name}", "hookBatteryUpdate(${m.name}) failed: $it")
                                                     }.getOrNull() ?: return@intercept r2
                                                     findAodTimeView(batteryView)?.let {
                                                         // Estimated-time text has no '%', and is
                                                         // appended to unconditionally.
-                                                        watchText(it, requirePercent = false, force = true)
+                                                        watchText(
+                                                            it,
+                                                            requirePercent = false,
+                                                            force = true,
+                                                            source = "AODBattery/${m.name}",
+                                                        )
                                                         appendCurrent(it, 30, true)
                                                     }
                                                 } catch (t: Throwable) {
@@ -1006,30 +1150,49 @@ object StatusBar {
                                             }
                                         }
                                         runCatching {
+                                            // DexKit's native library is not loaded by SystemUI itself.
+                                            System.loadLibrary("dexkit")
                                             org.luckypray.dexkit.DexKitBridge.create(pluginLoader, true).use { bridge ->
                                                 val found = bridge.findClass {
                                                     matcher {
                                                         methods {
                                                             add { name = "getBatteryTextView" }
+                                                            add { name = "setBatteryLevel" }
                                                         }
                                                     }
                                                 }
-                                                xlog("charging current: AOD battery owner candidates=${found.size}")
-                                                val viewClass = found.singleOrNull()?.let { pluginLoader.loadClass(it.name) }
-                                                    ?: return@use
-                                                viewClass.declaredMethods
-                                                    .filter { m ->
-                                                        (m.name == "setBatteryLevel" &&
-                                                            m.parameterCount == 1 &&
-                                                            m.parameterTypes[0] == Int::class.javaPrimitiveType) ||
-                                                            (m.parameterCount == 1 &&
-                                                                (m.parameterTypes[0].name?.contains("BatteryData") == true))
-                                                    }
-                                                    .forEach(::hookBatteryUpdate)
-                                                xlog("charging current: AOD battery updater hooked")
+                                                xlog("charging current: AOD battery owner candidates=${found.size} (${found.joinToString { it.name }})")
+                                                val ownerClasses = found.mapNotNull {
+                                                    runCatching { pluginLoader.loadClass(it.name) }.getOrNull()
+                                                }.filter { cls ->
+                                                    runCatching {
+                                                        val getter = cls.getDeclaredMethod("getBatteryTextView")
+                                                        TextView::class.java.isAssignableFrom(getter.returnType)
+                                                    }.getOrDefault(false)
+                                                }
+                                                if (ownerClasses.isEmpty()) {
+                                                    xlog("charging current: no AOD battery owner class survived filter")
+                                                    return@use
+                                                }
+                                                var totalUpdaters = 0
+                                                ownerClasses.forEach { ownerClass ->
+                                                    val updaters = ownerClass.declaredMethods
+                                                        .filter { m ->
+                                                            (m.name == "setBatteryLevel" &&
+                                                                m.parameterCount == 1 &&
+                                                                m.parameterTypes[0] == Int::class.javaPrimitiveType) ||
+                                                                (m.parameterCount == 1 &&
+                                                                    m.parameterTypes[0].name.contains("BatteryData"))
+                                                        }
+                                                    updaters.forEach(::hookBatteryUpdate)
+                                                    totalUpdaters += updaters.size
+                                                }
+                                                xlog("charging current: AOD battery updater hooked (classes=${ownerClasses.size}, methods=$totalUpdaters)")
                                             }
+                                        }.onFailure {
+                                            xlog("charging current: AOD battery DexKit failed: $it")
                                         }
-                                }
+                                    }
                                 }
                             } catch (t: Throwable) {
                                 xlog(t)
@@ -1046,7 +1209,9 @@ object StatusBar {
                 xposedModule.hook(viewClass.getDeclaredMethod("onFinishInflate")).intercept { chain ->
                     val result = chain.proceed()
                     try {
-                        (chain.thisObject as? TextView)?.let(::watchText)
+                        (chain.thisObject as? TextView)?.let {
+                            watchText(it, source = "onFinishInflate")
+                        }
                     } catch (t: Throwable) {
                         xlog(t)
                     }
@@ -1054,8 +1219,9 @@ object StatusBar {
                 }
             }.onFailure { xlog(it) }
 
-            // Samsung sets indication text via switchIndication, not setText; keep
-            // it as a class-specific trigger.
+            // Samsung sets indication text via switchIndication, which animates out and
+            // later commits the text in setNextIndication(). Hook both class-specific
+            // methods so we catch programmatically constructed views too.
             runCatching {
                 val indicationClass = classLoader.loadClass(
                     "com.android.systemui.keyguard.KeyguardIndication"
@@ -1067,7 +1233,7 @@ object StatusBar {
                     val result = chain.proceed()
                     try {
                         (chain.thisObject as? TextView)?.let {
-                            watchText(it)
+                            watchText(it, source = "switchIndication")
                             appendCurrent(it)
                         }
                     } catch (t: Throwable) {
@@ -1076,6 +1242,23 @@ object StatusBar {
                     result
                 }
             }.onFailure { xlog(it) }
+
+            runCatching {
+                val nextMethod = viewClass.getDeclaredMethod("setNextIndication")
+                xposedModule.hook(nextMethod).intercept { chain ->
+                    val result = chain.proceed()
+                    try {
+                        (chain.thisObject as? TextView)?.let {
+                            watchText(it, source = "setNextIndication")
+                            appendCurrent(it)
+                        }
+                    } catch (t: Throwable) {
+                        xlog(t)
+                    }
+                    result
+                }
+            }.onFailure { xlog(it) }
+
             xlog("charging current hooks registered")
         } catch (t: Throwable) {
             xlog(t)
