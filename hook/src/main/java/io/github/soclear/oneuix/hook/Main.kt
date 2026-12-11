@@ -20,8 +20,6 @@ import io.github.soclear.oneuix.hook.util.PreferenceProvider
 import io.github.soclear.oneuix.hook.util.addAssetPath
 import io.github.soclear.oneuix.hook.util.setSimOperator
 import io.github.soclear.oneuix.hook.systemui.Other as SystemUIOther
-import io.github.soclear.oneuix.hook.util.xlog
-import android.util.Log
 
 class Main : XposedModule() {
     private var processName = ""
@@ -38,11 +36,9 @@ class Main : XposedModule() {
     }
 
     override fun onPackageReady(param: XposedModuleInterface.PackageReadyParam) = with(param) {
-        if (!readyPackages.add("$processName:$packageName")) {
-            xlog("onPackageReady skipped (already handled) pkg=$packageName process=$processName", priority = Log.DEBUG)
-            return@with
-        }
-        xlog("onPackageReady pkg=$packageName process=$processName first=$isFirstPackage", priority = Log.DEBUG)
+        // Silent on purpose: system_server dispatches this for every package it
+        // loads, so logging it here floods the module log.
+        if (!readyPackages.add("$processName:$packageName")) return@with
         // if (!isFirstPackage) return@with
         val preference = PreferenceProvider.loadPreference() ?: return@with
 
