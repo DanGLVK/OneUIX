@@ -8,7 +8,6 @@ import io.github.soclear.oneuix.hook.launcher.MediaPage
 import io.github.soclear.oneuix.hook.systemui.AOD
 import io.github.soclear.oneuix.hook.systemui.EdgeLighting
 import io.github.soclear.oneuix.hook.systemui.SystemLeaks
-import io.github.soclear.oneuix.hook.systemui.VolumeFix
 import io.github.soclear.oneuix.hook.systemui.statusbar.ESIM
 import io.github.soclear.oneuix.hook.systemui.statusbar.HideBatteryIcon
 import io.github.soclear.oneuix.hook.systemui.Notification
@@ -319,9 +318,9 @@ class Main : XposedModule() {
             }
 
             Package.SYSTEMUI if (processName == Package.SYSTEMUI) -> {
-                // Always-on fix: BT volume UI lag (binder storm + spring fighting
-                // finger). No toggle on purpose.
-                VolumeFix.apply()
+                // VolumeFix disabled: the volume-panel classes it targets no longer
+                // exist on this SystemUI build (every class logged MISSING), so it is
+                // a no-op that only costs hook resolution. Kept as a source file.
                 // Always-on SystemUI leak fixes (separate hook, no toggle).
                 SystemLeaks.apply()
 
