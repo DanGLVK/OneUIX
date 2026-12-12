@@ -1033,8 +1033,12 @@ object StatusBar {
                         result
                     }
                     xlog("charging current: ChargingInfoView hooked ($tag)")
-                }.onFailure {
-                    xlog("charging current: ChargingInfoView MISSING ($tag): $it")
+                }.onFailure { t ->
+                    // The container class lives in the clock/AOD plugin on this
+                    // build; a miss on the base classloader is expected.
+                    if (t !is ClassNotFoundException && t !is NoClassDefFoundError) {
+                        xlog("charging current: ChargingInfoView MISSING ($tag): $t")
+                    }
                 }
             }
 
@@ -1064,8 +1068,14 @@ object StatusBar {
                         result
                     }
                     xlog("charging current: clock rule hooked ($tag)")
-                }.onFailure {
-                    xlog("charging current: clock rule MISSING ($tag): $it")
+                }.onFailure { t ->
+                    // ViewTextBatteryRule is not part of this build's SystemUI
+                    // (One UI 8); the plugin path (FaceWidget/AOD) covers the
+                    // battery text. An expected absence is not a failure, so
+                    // this stays silent instead of logging an ERROR box.
+                    if (t !is ClassNotFoundException && t !is NoClassDefFoundError) {
+                        xlog("charging current: clock rule MISSING ($tag): $t")
+                    }
                 }
             }
 
