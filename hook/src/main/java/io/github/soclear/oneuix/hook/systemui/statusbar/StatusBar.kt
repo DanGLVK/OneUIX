@@ -750,7 +750,9 @@ object StatusBar {
         BatteryManager.BATTERY_PROPERTY_CURRENT_NOW,
     )
 
-    private var lastCurrentLogBase: String? = null
+    // One confirmation line per process; the base text changes every minute
+    // (countdown), so logging per distinct text bloats the module log.
+    private var loggedAppend = false
     private var lastRejectLog: String? = null
 
     // At most one refresh loop per view: every append used to spawn a loop
@@ -926,8 +928,8 @@ object StatusBar {
                     val ma = maxOf(0, (ua / 1000.0).roundToInt() + offsetMa)
                     val want = "$stripped\n$ma $CURRENT_UNIT"
                     if (cur != want) {
-                        if (lastCurrentLogBase != stripped) {
-                            lastCurrentLogBase = stripped
+                        if (!loggedAppend) {
+                            loggedAppend = true
                             xlog("charging current: $ma $CURRENT_UNIT on '${stripped.take(40)}'")
                         }
                         val suffixMatch = CURRENT_SUFFIX.find(cur)
