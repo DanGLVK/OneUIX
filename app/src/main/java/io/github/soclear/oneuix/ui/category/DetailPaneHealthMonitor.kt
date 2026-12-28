@@ -18,6 +18,7 @@ import io.github.soclear.oneuix.ui.SettingViewModel
 import io.github.soclear.oneuix.ui.component.OneUILayout
 import io.github.soclear.oneuix.ui.component.ForceStopApp
 import io.github.soclear.oneuix.ui.component.SwitchItem
+import io.github.soclear.oneuix.ui.component.OneUICard
 
 @Composable
 fun DetailPaneHealthMonitor(
@@ -29,21 +30,15 @@ fun DetailPaneHealthMonitor(
         title = stringResource(id = R.string.health_monitor),
         modifier = modifier
     ) {
-        Surface(
-            shape = RoundedCornerShape(28.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column {
-                ForceStopApp(Package.HEALTH_MONITOR)
-                SwitchItem(
-                    icon = ImageVector.vectorResource(id = R.drawable.health_metrics),
-                    title = stringResource(id = R.string.bypassHealthMonitorCountryCheck_title),
-                    summary = stringResource(id = R.string.bypassHealthMonitorCountryCheck_summary),
-                    checked = uiState.bypassHealthMonitorCountryCheck,
-                    onCheckedChange = { onEvent(HealthMonitorEvent.BypassHealthMonitorCountryCheck(it)) }
-                )
-            }
+        OneUICard {
+            ForceStopApp(Package.HEALTH_MONITOR)
+            SwitchItem(
+                icon = ImageVector.vectorResource(id = R.drawable.health_metrics),
+                title = stringResource(id = R.string.bypassHealthMonitorCountryCheck_title),
+                summary = stringResource(id = R.string.bypassHealthMonitorCountryCheck_summary),
+                checked = uiState.bypassHealthMonitorCountryCheck,
+                onCheckedChange = { onEvent(HealthMonitorEvent.BypassHealthMonitorCountryCheck(it)) }
+            )
         }
     }
 }

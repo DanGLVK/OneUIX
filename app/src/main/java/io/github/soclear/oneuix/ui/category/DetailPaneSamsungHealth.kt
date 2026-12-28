@@ -5,6 +5,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
+import io.github.soclear.oneuix.ui.component.OneUIPackagePane
 import io.github.soclear.oneuix.R
 import io.github.soclear.oneuix.common.Package
 import io.github.soclear.oneuix.common.Preference
@@ -18,7 +19,10 @@ fun DetailPaneSamsungHealth(
     onEvent: (SamsungHealthEvent) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    PackagePane(modifier) {
+    OneUIPackagePane(
+        title = stringResource(id = R.string.samsung_health),
+        modifier = modifier
+    ) {
         ForceStopApp(Package.HEALTH)
         SwitchItem(
             icon = ImageVector.vectorResource(id = R.drawable.health_metrics),

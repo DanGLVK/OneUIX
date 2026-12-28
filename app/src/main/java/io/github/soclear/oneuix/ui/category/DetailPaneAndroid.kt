@@ -34,6 +34,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
+import io.github.soclear.oneuix.ui.component.OneUICardDivider
 import io.github.soclear.oneuix.R
 import io.github.soclear.oneuix.common.Preference
 import io.github.soclear.oneuix.ui.SettingViewModel
@@ -42,6 +43,7 @@ import io.github.soclear.oneuix.ui.component.SwitchItem
 import java.text.Collator
 import kotlin.math.roundToInt
 import io.github.soclear.oneuix.common.R as CommonR
+import io.github.soclear.oneuix.ui.component.OneUICard
 
 @Composable
 fun DetailPaneAndroid(
@@ -54,265 +56,255 @@ fun DetailPaneAndroid(
         title = stringResource(R.string.android_system),
         modifier = modifier
     ) {
-        Surface(
-            shape = RoundedCornerShape(28.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column {
-                Spacer(modifier = Modifier.height(30.dp))
-                Button(
-                    modifier = Modifier.align(Alignment.CenterHorizontally),
-                    onClick = {
-                        runCatching { ProcessBuilder("su", "-c", "setprop ctl.restart zygote").start() }
-                    }
-                ) {
-                    Text(text = stringResource(CommonR.string.softReboot))
+        OneUICard {
+            Spacer(modifier = Modifier.height(30.dp))
+            Button(
+                modifier = Modifier.align(Alignment.CenterHorizontally),
+                onClick = {
+                    runCatching { ProcessBuilder("su", "-c", "setprop ctl.restart zygote").start() }
                 }
-                Spacer(modifier = Modifier.height(16.dp))
-                val items = mutableListOf<Pair<String, @Composable () -> Unit>>()
+            ) {
+                Text(text = stringResource(CommonR.string.softReboot))
+            }
+            Spacer(modifier = Modifier.height(16.dp))
+            val items = mutableListOf<Pair<String, @Composable () -> Unit>>()
 
-                items.add(
-                    stringResource(id = R.string.disablePinVerifyPer72h_title) to {
-                        SwitchItem(
-                            icon = ImageVector.vectorResource(id = R.drawable.lock_clock),
-                            title = stringResource(id = R.string.disablePinVerifyPer72h_title),
-                            checked = uiState.disablePinVerifyPer72h,
-                            onCheckedChange = { onEvent(AndroidEvent.DisablePinVerifyPer72h(it)) }
-                        )
-                    }
-                )
-
-                items.add(
-                    stringResource(id = R.string.modifyMaxNeverKilledAppNum_title) to {
-                        var max by remember { mutableIntStateOf(uiState.maxNeverKilledAppNum) }
-                        var expanded by rememberSaveable { mutableStateOf(false) }
-
-                        Column {
-                            SwitchItem(
-                                title = stringResource(id = R.string.modifyMaxNeverKilledAppNum_title),
-                                modifier = Modifier.animateContentSize(),
-                                summary = if (uiState.modifyMaxNeverKilledAppNum) max.toString() else null,
-                                icon = ImageVector.vectorResource(id = R.drawable.apps),
-                                clickable = true,
-                                onClick = { expanded = !expanded },
-                                checked = uiState.modifyMaxNeverKilledAppNum,
-                                onCheckedChange = {
-                                    if (it && max == 5) {
-                                        expanded = true
-                                    } else if (!it) {
-                                        expanded = false
-                                    }
-                                    onEvent(AndroidEvent.ModifyMaxNeverKilledAppNum(it))
-                                }
-                            )
-
-                            AnimatedVisibility(expanded && uiState.modifyMaxNeverKilledAppNum) {
-                                Slider(
-                                    value = max.toFloat(),
-                                    onValueChange = { max = it.roundToInt() },
-                                    modifier = Modifier.padding(
-                                        start = 32.dp,
-                                        end = 32.dp,
-                                        bottom = 16.dp
-                                    ),
-                                    valueRange = 5f..30f,
-                                    steps = 24,
-                                    onValueChangeFinished = {
-                                        onEvent(AndroidEvent.MaxNeverKilledAppNum(max))
-                                    }
-                                )
-                            }
-                        }
-                    }
-                )
-
-                items.add(
-                    stringResource(id = R.string.setBlockableNotificationChannel_title) to {
-                        SwitchItem(
-                            icon = ImageVector.vectorResource(id = R.drawable.notifications),
-                            title = stringResource(id = R.string.setBlockableNotificationChannel_title),
-                            summary = stringResource(id = R.string.setBlockableNotificationChannel_summary),
-                            checked = uiState.setBlockableNotificationChannel,
-                            onCheckedChange = { onEvent(AndroidEvent.SetBlockableNotificationChannel(it)) }
-                        )
-                    }
-                )
-
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
-                    items.add(
-                        stringResource(id = R.string.supportAppJumpBlock_title) to {
-                            SwitchItem(
-                                icon = ImageVector.vectorResource(id = R.drawable.block),
-                                title = stringResource(id = R.string.supportAppJumpBlock_title),
-                                summary = stringResource(id = R.string.supportAppJumpBlock_summary),
-                                checked = uiState.supportAppJumpBlock,
-                                onCheckedChange = { onEvent(AndroidEvent.SupportAppJumpBlock(it)) }
-                            )
-                        }
+            items.add(
+                stringResource(id = R.string.disablePinVerifyPer72h_title) to {
+                    SwitchItem(
+                        icon = ImageVector.vectorResource(id = R.drawable.lock_clock),
+                        title = stringResource(id = R.string.disablePinVerifyPer72h_title),
+                        checked = uiState.disablePinVerifyPer72h,
+                        onCheckedChange = { onEvent(AndroidEvent.DisablePinVerifyPer72h(it)) }
                     )
                 }
+            )
 
-                items.add(
-                    stringResource(id = R.string.allowAllRotation_title) to {
+            items.add(
+                stringResource(id = R.string.modifyMaxNeverKilledAppNum_title) to {
+                    var max by remember { mutableIntStateOf(uiState.maxNeverKilledAppNum) }
+                    var expanded by rememberSaveable { mutableStateOf(false) }
+
+                    Column {
                         SwitchItem(
-                            icon = ImageVector.vectorResource(id = R.drawable.expand),
-                            title = stringResource(id = R.string.allowAllRotation_title),
-                            summary = stringResource(id = R.string.allowAllRotation_summary),
-                            checked = uiState.allowAllRotation,
-                            onCheckedChange = { onEvent(AndroidEvent.AllowAllRotation(it)) }
+                            title = stringResource(id = R.string.modifyMaxNeverKilledAppNum_title),
+                            modifier = Modifier.animateContentSize(),
+                            summary = if (uiState.modifyMaxNeverKilledAppNum) max.toString() else null,
+                            icon = ImageVector.vectorResource(id = R.drawable.apps),
+                            clickable = true,
+                            onClick = { expanded = !expanded },
+                            checked = uiState.modifyMaxNeverKilledAppNum,
+                            onCheckedChange = {
+                                if (it && max == 5) {
+                                    expanded = true
+                                } else if (!it) {
+                                    expanded = false
+                                }
+                                onEvent(AndroidEvent.ModifyMaxNeverKilledAppNum(it))
+                            }
                         )
-                    }
-                )
 
-                items.add(
-                    stringResource(id = R.string.liftFcmNetworkLimit_title) to {
-                        SwitchItem(
-                            icon = ImageVector.vectorResource(id = R.drawable.google_play),
-                            title = stringResource(id = R.string.liftFcmNetworkLimit_title),
-                            summary = stringResource(id = R.string.liftFcmNetworkLimit_summary),
-                            checked = uiState.liftFcmNetworkLimit,
-                            onCheckedChange = { onEvent(AndroidEvent.LiftFcmNetworkLimit(it)) }
-                        )
-                    }
-                )
-
-                items.add(
-                    stringResource(id = R.string.disableScreenWakeOnPowerUnplugged_title) to {
-                        SwitchItem(
-                            icon = ImageVector.vectorResource(id = R.drawable.mobile_screensaver),
-                            title = stringResource(id = R.string.disableScreenWakeOnPowerUnplugged_title),
-                            checked = uiState.disableScreenWakeOnPowerUnplugged,
-                            onCheckedChange = { onEvent(AndroidEvent.DisableScreenWakeOnPowerUnplugged(it)) }
-                        )
-                    }
-                )
-
-                items.add(
-                    stringResource(id = R.string.disableMARsAdjustRestrictionMatch_title) to {
-                        SwitchItem(
-                            icon = ImageVector.vectorResource(id = R.drawable.block),
-                            title = stringResource(id = R.string.disableMARsAdjustRestrictionMatch_title),
-                            summary = stringResource(id = R.string.disableMARsAdjustRestrictionMatch_summary),
-                            checked = uiState.disableMARsAdjustRestrictionMatch,
-                            onCheckedChange = { onEvent(AndroidEvent.DisableMARsAdjustRestrictionMatch(it)) }
-                        )
-                    }
-                )
-
-                items.add(
-                    stringResource(id = R.string.whitelistGmsFromMARsAdjustRestrictionMatch_title) to {
-                        SwitchItem(
-                            icon = ImageVector.vectorResource(id = R.drawable.google_play),
-                            title = stringResource(id = R.string.whitelistGmsFromMARsAdjustRestrictionMatch_title),
-                            summary = stringResource(id = R.string.whitelistGmsFromMARsAdjustRestrictionMatch_summary),
-                            checked = uiState.whitelistGmsFromMARsAdjustRestrictionMatch,
-                            onCheckedChange = { onEvent(AndroidEvent.WhitelistGmsFromMARsAdjustRestrictionMatch(it)) }
-                        )
-                    }
-                )
-
-                items.add(
-                    stringResource(id = R.string.grantGmsExactAlarm_title) to {
-                        SwitchItem(
-                            icon = ImageVector.vectorResource(id = R.drawable.lock_clock),
-                            title = stringResource(id = R.string.grantGmsExactAlarm_title),
-                            summary = stringResource(id = R.string.grantGmsExactAlarm_summary),
-                            checked = uiState.grantGmsExactAlarm,
-                            onCheckedChange = { onEvent(AndroidEvent.GrantGmsExactAlarm(it)) }
-                        )
-                    }
-                )
-
-                items.add(
-                    stringResource(id = R.string.enableMARsAlarmLogging_title) to {
-                        SwitchItem(
-                            icon = ImageVector.vectorResource(id = R.drawable.notes),
-                            title = stringResource(id = R.string.enableMARsAlarmLogging_title),
-                            summary = stringResource(id = R.string.enableMARsAlarmLogging_summary),
-                            checked = uiState.enableMARsAlarmLogging,
-                            onCheckedChange = { onEvent(AndroidEvent.EnableMARsAlarmLogging(it)) }
-                        )
-                    }
-                )
-
-                items.add(
-                    stringResource(id = R.string.disableWritingToolkitGlobally_title) to {
-                        SwitchItem(
-                            icon = ImageVector.vectorResource(id = R.drawable.format_letter_spacing),
-                            title = stringResource(id = R.string.disableWritingToolkitGlobally_title),
-                            summary = stringResource(id = R.string.disableWritingToolkitGlobally_summary),
-                            checked = uiState.disableWritingToolkitGlobally,
-                            onCheckedChange = { onEvent(AndroidEvent.DisableWritingToolkitGlobally(it)) }
-                        )
-                    }
-                )
-
-                items.add(
-                    stringResource(id = R.string.disableLowBatteryDimming_title) to {
-                        val context = LocalContext.current
-                        val hasNativeAutoDim = remember {
-                            Settings.Global.getString(context.contentResolver, "auto_dim_screen") != null
-                        }
-                        if (!hasNativeAutoDim) {
-                            SwitchItem(
-                                icon = ImageVector.vectorResource(id = R.drawable.light_mode),
-                                title = stringResource(id = R.string.disableLowBatteryDimming_title),
-                                summary = stringResource(id = R.string.disableLowBatteryDimming_summary),
-                                checked = uiState.disableLowBatteryDimming,
-                                onCheckedChange = { onEvent(AndroidEvent.DisableLowBatteryDimming(it)) }
+                        AnimatedVisibility(expanded && uiState.modifyMaxNeverKilledAppNum) {
+                            Slider(
+                                value = max.toFloat(),
+                                onValueChange = { max = it.roundToInt() },
+                                modifier = Modifier.padding(
+                                    start = 32.dp,
+                                    end = 32.dp,
+                                    bottom = 16.dp
+                                ),
+                                valueRange = 5f..30f,
+                                steps = 24,
+                                onValueChangeFinished = {
+                                    onEvent(AndroidEvent.MaxNeverKilledAppNum(max))
+                                }
                             )
                         }
                     }
-                )
+                }
+            )
 
+            items.add(
+                stringResource(id = R.string.setBlockableNotificationChannel_title) to {
+                    SwitchItem(
+                        icon = ImageVector.vectorResource(id = R.drawable.notifications),
+                        title = stringResource(id = R.string.setBlockableNotificationChannel_title),
+                        summary = stringResource(id = R.string.setBlockableNotificationChannel_summary),
+                        checked = uiState.setBlockableNotificationChannel,
+                        onCheckedChange = { onEvent(AndroidEvent.SetBlockableNotificationChannel(it)) }
+                    )
+                }
+            )
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
                 items.add(
-                    stringResource(id = R.string.disableFlagSecure_title) to {
+                    stringResource(id = R.string.supportAppJumpBlock_title) to {
                         SwitchItem(
-                            icon = ImageVector.vectorResource(id = R.drawable.screenshot),
-                            title = stringResource(id = R.string.disableFlagSecure_title),
-                            summary = stringResource(id = R.string.disableFlagSecure_summary),
-                            checked = uiState.disableFlagSecure,
-                            onCheckedChange = { onEvent(AndroidEvent.DisableFlagSecure(it)) }
+                            icon = ImageVector.vectorResource(id = R.drawable.block),
+                            title = stringResource(id = R.string.supportAppJumpBlock_title),
+                            summary = stringResource(id = R.string.supportAppJumpBlock_summary),
+                            checked = uiState.supportAppJumpBlock,
+                            onCheckedChange = { onEvent(AndroidEvent.SupportAppJumpBlock(it)) }
                         )
                     }
                 )
+            }
 
-                items.add(
-                    stringResource(id = R.string.removeAasaInstallRestriction_title) to {
+            items.add(
+                stringResource(id = R.string.allowAllRotation_title) to {
+                    SwitchItem(
+                        icon = ImageVector.vectorResource(id = R.drawable.expand),
+                        title = stringResource(id = R.string.allowAllRotation_title),
+                        summary = stringResource(id = R.string.allowAllRotation_summary),
+                        checked = uiState.allowAllRotation,
+                        onCheckedChange = { onEvent(AndroidEvent.AllowAllRotation(it)) }
+                    )
+                }
+            )
+
+            items.add(
+                stringResource(id = R.string.liftFcmNetworkLimit_title) to {
+                    SwitchItem(
+                        icon = ImageVector.vectorResource(id = R.drawable.google_play),
+                        title = stringResource(id = R.string.liftFcmNetworkLimit_title),
+                        summary = stringResource(id = R.string.liftFcmNetworkLimit_summary),
+                        checked = uiState.liftFcmNetworkLimit,
+                        onCheckedChange = { onEvent(AndroidEvent.LiftFcmNetworkLimit(it)) }
+                    )
+                }
+            )
+
+            items.add(
+                stringResource(id = R.string.disableScreenWakeOnPowerUnplugged_title) to {
+                    SwitchItem(
+                        icon = ImageVector.vectorResource(id = R.drawable.mobile_screensaver),
+                        title = stringResource(id = R.string.disableScreenWakeOnPowerUnplugged_title),
+                        checked = uiState.disableScreenWakeOnPowerUnplugged,
+                        onCheckedChange = { onEvent(AndroidEvent.DisableScreenWakeOnPowerUnplugged(it)) }
+                    )
+                }
+            )
+
+            items.add(
+                stringResource(id = R.string.disableMARsAdjustRestrictionMatch_title) to {
+                    SwitchItem(
+                        icon = ImageVector.vectorResource(id = R.drawable.block),
+                        title = stringResource(id = R.string.disableMARsAdjustRestrictionMatch_title),
+                        summary = stringResource(id = R.string.disableMARsAdjustRestrictionMatch_summary),
+                        checked = uiState.disableMARsAdjustRestrictionMatch,
+                        onCheckedChange = { onEvent(AndroidEvent.DisableMARsAdjustRestrictionMatch(it)) }
+                    )
+                }
+            )
+
+            items.add(
+                stringResource(id = R.string.whitelistGmsFromMARsAdjustRestrictionMatch_title) to {
+                    SwitchItem(
+                        icon = ImageVector.vectorResource(id = R.drawable.google_play),
+                        title = stringResource(id = R.string.whitelistGmsFromMARsAdjustRestrictionMatch_title),
+                        summary = stringResource(id = R.string.whitelistGmsFromMARsAdjustRestrictionMatch_summary),
+                        checked = uiState.whitelistGmsFromMARsAdjustRestrictionMatch,
+                        onCheckedChange = { onEvent(AndroidEvent.WhitelistGmsFromMARsAdjustRestrictionMatch(it)) }
+                    )
+                }
+            )
+
+            items.add(
+                stringResource(id = R.string.grantGmsExactAlarm_title) to {
+                    SwitchItem(
+                        icon = ImageVector.vectorResource(id = R.drawable.lock_clock),
+                        title = stringResource(id = R.string.grantGmsExactAlarm_title),
+                        summary = stringResource(id = R.string.grantGmsExactAlarm_summary),
+                        checked = uiState.grantGmsExactAlarm,
+                        onCheckedChange = { onEvent(AndroidEvent.GrantGmsExactAlarm(it)) }
+                    )
+                }
+            )
+
+            items.add(
+                stringResource(id = R.string.enableMARsAlarmLogging_title) to {
+                    SwitchItem(
+                        icon = ImageVector.vectorResource(id = R.drawable.notes),
+                        title = stringResource(id = R.string.enableMARsAlarmLogging_title),
+                        summary = stringResource(id = R.string.enableMARsAlarmLogging_summary),
+                        checked = uiState.enableMARsAlarmLogging,
+                        onCheckedChange = { onEvent(AndroidEvent.EnableMARsAlarmLogging(it)) }
+                    )
+                }
+            )
+
+            items.add(
+                stringResource(id = R.string.disableWritingToolkitGlobally_title) to {
+                    SwitchItem(
+                        icon = ImageVector.vectorResource(id = R.drawable.format_letter_spacing),
+                        title = stringResource(id = R.string.disableWritingToolkitGlobally_title),
+                        summary = stringResource(id = R.string.disableWritingToolkitGlobally_summary),
+                        checked = uiState.disableWritingToolkitGlobally,
+                        onCheckedChange = { onEvent(AndroidEvent.DisableWritingToolkitGlobally(it)) }
+                    )
+                }
+            )
+
+            items.add(
+                stringResource(id = R.string.disableLowBatteryDimming_title) to {
+                    val context = LocalContext.current
+                    val hasNativeAutoDim = remember {
+                        Settings.Global.getString(context.contentResolver, "auto_dim_screen") != null
+                    }
+                    if (!hasNativeAutoDim) {
                         SwitchItem(
-                            icon = ImageVector.vectorResource(id = R.drawable.lock_open),
-                            title = stringResource(id = R.string.removeAasaInstallRestriction_title),
-                            summary = stringResource(id = R.string.removeAasaInstallRestriction_summary),
-                            checked = uiState.removeAasaInstallRestriction,
-                            onCheckedChange = { onEvent(AndroidEvent.RemoveAasaInstallRestriction(it)) }
+                            icon = ImageVector.vectorResource(id = R.drawable.light_mode),
+                            title = stringResource(id = R.string.disableLowBatteryDimming_title),
+                            summary = stringResource(id = R.string.disableLowBatteryDimming_summary),
+                            checked = uiState.disableLowBatteryDimming,
+                            onCheckedChange = { onEvent(AndroidEvent.DisableLowBatteryDimming(it)) }
                         )
                     }
-                )
+                }
+            )
 
-                items.add(
-                    stringResource(id = R.string.disableSafeMediaVolume_title) to {
-                        SwitchItem(
-                            icon = ImageVector.vectorResource(id = R.drawable.music_note),
-                            title = stringResource(id = R.string.disableSafeMediaVolume_title),
-                            summary = stringResource(id = R.string.disableSafeMediaVolume_summary),
-                            checked = uiState.disableSafeMediaVolume,
-                            onCheckedChange = { onEvent(AndroidEvent.DisableSafeMediaVolume(it)) }
-                        )
-                    }
-                )
+            items.add(
+                stringResource(id = R.string.disableFlagSecure_title) to {
+                    SwitchItem(
+                        icon = ImageVector.vectorResource(id = R.drawable.screenshot),
+                        title = stringResource(id = R.string.disableFlagSecure_title),
+                        summary = stringResource(id = R.string.disableFlagSecure_summary),
+                        checked = uiState.disableFlagSecure,
+                        onCheckedChange = { onEvent(AndroidEvent.DisableFlagSecure(it)) }
+                    )
+                }
+            )
 
-                items.sortWith { a, b -> collator.compare(a.first, b.first) }
+            items.add(
+                stringResource(id = R.string.removeAasaInstallRestriction_title) to {
+                    SwitchItem(
+                        icon = ImageVector.vectorResource(id = R.drawable.lock_open),
+                        title = stringResource(id = R.string.removeAasaInstallRestriction_title),
+                        summary = stringResource(id = R.string.removeAasaInstallRestriction_summary),
+                        checked = uiState.removeAasaInstallRestriction,
+                        onCheckedChange = { onEvent(AndroidEvent.RemoveAasaInstallRestriction(it)) }
+                    )
+                }
+            )
 
-                items.forEachIndexed { index, item ->
-                    item.second()
-                    if (index < items.size - 1) {
-                        HorizontalDivider(
-                            modifier = Modifier.padding(horizontal = 16.dp),
-                            thickness = 0.5.dp,
-                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-                        )
-                    }
+            items.add(
+                stringResource(id = R.string.disableSafeMediaVolume_title) to {
+                    SwitchItem(
+                        icon = ImageVector.vectorResource(id = R.drawable.music_note),
+                        title = stringResource(id = R.string.disableSafeMediaVolume_title),
+                        summary = stringResource(id = R.string.disableSafeMediaVolume_summary),
+                        checked = uiState.disableSafeMediaVolume,
+                        onCheckedChange = { onEvent(AndroidEvent.DisableSafeMediaVolume(it)) }
+                    )
+                }
+            )
+
+            items.sortWith { a, b -> collator.compare(a.first, b.first) }
+
+            items.forEachIndexed { index, item ->
+                item.second()
+                if (index < items.size - 1) {
+                    OneUICardDivider()
                 }
             }
         }

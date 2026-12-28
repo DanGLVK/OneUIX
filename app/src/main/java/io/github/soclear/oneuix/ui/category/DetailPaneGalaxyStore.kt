@@ -5,6 +5,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
+import io.github.soclear.oneuix.ui.component.OneUICardDivider
+import io.github.soclear.oneuix.ui.component.OneUIPackagePane
 import io.github.soclear.oneuix.R
 import io.github.soclear.oneuix.common.Package
 import io.github.soclear.oneuix.common.Preference
@@ -19,7 +21,10 @@ fun DetailPaneGalaxyStore(
     onEvent: (GalaxyStoreEvent) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    PackagePane(modifier) {
+    OneUIPackagePane(
+        title = stringResource(id = R.string.galaxy_store),
+        modifier = modifier
+    ) {
         ForceStopApp(Package.STORE)
         SwitchItem(
             icon = ImageVector.vectorResource(id = R.drawable.ad_off),
@@ -28,18 +33,21 @@ fun DetailPaneGalaxyStore(
             checked = uiState.blockGalaxyStoreAds,
             onCheckedChange = { onEvent(GalaxyStoreEvent.BlockGalaxyStoreAds(it)) }
         )
+        OneUICardDivider()
         SwitchItem(
             icon = ImageVector.vectorResource(R.drawable.ad_off),
             title = stringResource(R.string.hideGalaxyStoreDiscover_title),
             checked = uiState.hideGalaxyStoreDiscover,
             onCheckedChange = { onEvent(GalaxyStoreEvent.HideDiscover(it)) }
         )
+        OneUICardDivider()
         SwitchItem(
             icon = ImageVector.vectorResource(R.drawable.ad_off),
             title = stringResource(R.string.hideGalaxyStoreBenefits_title),
             checked = uiState.hideGalaxyStoreBenefits,
             onCheckedChange = { onEvent(GalaxyStoreEvent.HideBenefits(it)) }
         )
+        OneUICardDivider()
         SimOperatorItem(
             title = stringResource(R.string.galaxyStoreRegion_title),
             checked = uiState.setGalaxyStoreSimOperator,

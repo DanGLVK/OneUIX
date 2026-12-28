@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
+import io.github.soclear.oneuix.ui.component.OneUICardDivider
 import kotlin.math.roundToInt
 import io.github.soclear.oneuix.R
 import io.github.soclear.oneuix.common.Package
@@ -29,6 +30,7 @@ import io.github.soclear.oneuix.ui.SettingViewModel
 import io.github.soclear.oneuix.ui.component.OneUILayout
 import io.github.soclear.oneuix.ui.component.ForceStopApp
 import io.github.soclear.oneuix.ui.component.SwitchItem
+import io.github.soclear.oneuix.ui.component.OneUICard
 
 @Composable
 fun DetailPaneWeather(
@@ -40,56 +42,38 @@ fun DetailPaneWeather(
         title = stringResource(id = R.string.weather),
         modifier = modifier
     ) {
-        Surface(
-            shape = RoundedCornerShape(28.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column {
-                ForceStopApp(Package.WEATHER)
-                SwitchItem(
-                    icon = ImageVector.vectorResource(id = R.drawable.partly_cloudy_day),
-                    title = stringResource(id = R.string.setWeatherProviderCN_title),
-                    checked = uiState.setWeatherProviderCN,
-                    onCheckedChange = { onEvent(WeatherEvent.SetWeatherProviderCN(it)) }
-                )
-            }
-        }
-        HorizontalDivider(
-            modifier = Modifier.padding(horizontal = 16.dp),
-            thickness = 0.5.dp,
-            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-        )
-        Surface(
-            shape = RoundedCornerShape(28.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column {
-                SwitchItem(
-                    icon = ImageVector.vectorResource(id = R.drawable.format_size),
-                    title = stringResource(id = R.string.weatherWidgetTextSize_title),
-                    checked = uiState.weatherWidgetTextScale.isNotEmpty(),
-                    onCheckedChange = { onEvent(WeatherEvent.SetWeatherWidgetTextSizeVisible(it)) }
-                )
-                AnimatedVisibility(visible = uiState.weatherWidgetTextScale.isNotEmpty()) {
-                    Column {
-                        Text(
-                            text = stringResource(id = R.string.weatherWidgetTextSize_summary),
-                            modifier = Modifier.padding(start = 72.dp, end = 24.dp, bottom = 4.dp),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+        OneUICard {
+            ForceStopApp(Package.WEATHER)
+            SwitchItem(
+                icon = ImageVector.vectorResource(id = R.drawable.partly_cloudy_day),
+                title = stringResource(id = R.string.setWeatherProviderCN_title),
+                checked = uiState.setWeatherProviderCN,
+                onCheckedChange = { onEvent(WeatherEvent.SetWeatherProviderCN(it)) }
+            )
+            OneUICardDivider()
+            SwitchItem(
+                icon = ImageVector.vectorResource(id = R.drawable.format_size),
+                title = stringResource(id = R.string.weatherWidgetTextSize_title),
+                checked = uiState.weatherWidgetTextScale.isNotEmpty(),
+                onCheckedChange = { onEvent(WeatherEvent.SetWeatherWidgetTextSizeVisible(it)) }
+            )
+            AnimatedVisibility(visible = uiState.weatherWidgetTextScale.isNotEmpty()) {
+                Column {
+                    Text(
+                        text = stringResource(id = R.string.weatherWidgetTextSize_summary),
+                        modifier = Modifier.padding(start = 72.dp, end = 24.dp, bottom = 4.dp),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                    )
+                    WeatherWidgetText.allKeys.forEach { key ->
+                        WidgetTextSizeSlider(
+                            key = key,
+                            percent = uiState.weatherWidgetTextScale[key]
+                                ?: WeatherWidgetText.DEFAULT_SCALE,
+                            onPercentChange = {
+                                onEvent(WeatherEvent.SetWeatherWidgetTextScale(key, it))
+                            }
                         )
-                        WeatherWidgetText.allKeys.forEach { key ->
-                            WidgetTextSizeSlider(
-                                key = key,
-                                percent = uiState.weatherWidgetTextScale[key]
-                                    ?: WeatherWidgetText.DEFAULT_SCALE,
-                                onPercentChange = {
-                                    onEvent(WeatherEvent.SetWeatherWidgetTextScale(key, it))
-                                }
-                            )
-                        }
                     }
                 }
             }

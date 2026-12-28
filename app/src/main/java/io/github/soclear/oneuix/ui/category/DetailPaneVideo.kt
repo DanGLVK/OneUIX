@@ -18,6 +18,7 @@ import io.github.soclear.oneuix.ui.SettingViewModel
 import io.github.soclear.oneuix.ui.component.OneUILayout
 import io.github.soclear.oneuix.ui.component.ForceStopApp
 import io.github.soclear.oneuix.ui.component.SwitchItem
+import io.github.soclear.oneuix.ui.component.OneUICard
 
 @Composable
 fun DetailPaneVideo(
@@ -29,21 +30,15 @@ fun DetailPaneVideo(
         title = stringResource(id = R.string.video),
         modifier = modifier
     ) {
-        Surface(
-            shape = RoundedCornerShape(28.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column {
-                ForceStopApp(Package.VIDEO)
-                SwitchItem(
-                    icon = ImageVector.vectorResource(id = R.drawable.fast_forward),
-                    title = stringResource(id = R.string.showMorePlaybackSpeeds_title),
-                    summary = stringResource(id = R.string.showMorePlaybackSpeeds_summary),
-                    checked = uiState.showMorePlaybackSpeeds,
-                    onCheckedChange = { onEvent(VideoEvent.ShowMorePlaybackSpeeds(it)) }
-                )
-            }
+        OneUICard {
+            ForceStopApp(Package.VIDEO)
+            SwitchItem(
+                icon = ImageVector.vectorResource(id = R.drawable.fast_forward),
+                title = stringResource(id = R.string.showMorePlaybackSpeeds_title),
+                summary = stringResource(id = R.string.showMorePlaybackSpeeds_summary),
+                checked = uiState.showMorePlaybackSpeeds,
+                onCheckedChange = { onEvent(VideoEvent.ShowMorePlaybackSpeeds(it)) }
+            )
         }
     }
 }

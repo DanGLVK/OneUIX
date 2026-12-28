@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
+import io.github.soclear.oneuix.ui.component.OneUICardDivider
 import io.github.soclear.oneuix.R
 import io.github.soclear.oneuix.common.Package
 import io.github.soclear.oneuix.common.Preference
@@ -21,6 +22,7 @@ import io.github.soclear.oneuix.ui.component.OneUILayout
 import io.github.soclear.oneuix.ui.component.ForceStopApp
 import io.github.soclear.oneuix.ui.component.SelectItem
 import io.github.soclear.oneuix.ui.component.SwitchItem
+import io.github.soclear.oneuix.ui.component.OneUICard
 
 private const val WATCH_PAIRING_MODE_CN = 1
 
@@ -34,51 +36,37 @@ fun DetailPaneWatchManager(
         title = stringResource(id = R.string.watch_pairing),
         modifier = modifier
     ) {
-        Surface(
-            shape = RoundedCornerShape(28.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column {
-                ForceStopApp(Package.WATCH_MANAGER)
-                SelectItem(
-                    icon = ImageVector.vectorResource(id = R.drawable.watch_pairing),
-                    title = stringResource(id = R.string.watchPairing_connectionMode_title),
-                    summary = stringResource(id = R.string.watchPairing_connectionMode_summary),
-                    entries = listOf(
-                        stringResource(id = R.string.watchPairing_mode_none),
-                        stringResource(id = R.string.watchPairing_mode_wearos_cn),
-                        stringResource(id = R.string.watchPairing_mode_wearos_global)
-                    ),
-                    selectedIndex = uiState.watchPairingConnectionMode,
-                    onSelectedIndexChange = { onEvent(WatchManagerEvent.WatchPairingConnectionMode(it)) }
-                )
-                HorizontalDivider(
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                    thickness = 0.5.dp,
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-                )
+        OneUICard {
+            ForceStopApp(Package.WATCH_MANAGER)
+            SelectItem(
+                icon = ImageVector.vectorResource(id = R.drawable.watch_pairing),
+                title = stringResource(id = R.string.watchPairing_connectionMode_title),
+                summary = stringResource(id = R.string.watchPairing_connectionMode_summary),
+                entries = listOf(
+                    stringResource(id = R.string.watchPairing_mode_none),
+                    stringResource(id = R.string.watchPairing_mode_wearos_cn),
+                    stringResource(id = R.string.watchPairing_mode_wearos_global)
+                ),
+                selectedIndex = uiState.watchPairingConnectionMode,
+                onSelectedIndexChange = { onEvent(WatchManagerEvent.WatchPairingConnectionMode(it)) }
+            )
+            OneUICardDivider()
+            SwitchItem(
+                icon = ImageVector.vectorResource(id = R.drawable.lock_open),
+                title = stringResource(id = R.string.bypassWatchPairingRegionCheck_title),
+                summary = stringResource(id = R.string.bypassWatchPairingRegionCheck_summary),
+                checked = uiState.bypassWatchPairingRegionCheck,
+                onCheckedChange = { onEvent(WatchManagerEvent.BypassWatchPairingRegionCheck(it)) }
+            )
+            if (uiState.watchPairingConnectionMode == WATCH_PAIRING_MODE_CN) {
+                OneUICardDivider()
                 SwitchItem(
-                    icon = ImageVector.vectorResource(id = R.drawable.lock_open),
-                    title = stringResource(id = R.string.bypassWatchPairingRegionCheck_title),
-                    summary = stringResource(id = R.string.bypassWatchPairingRegionCheck_summary),
-                    checked = uiState.bypassWatchPairingRegionCheck,
-                    onCheckedChange = { onEvent(WatchManagerEvent.BypassWatchPairingRegionCheck(it)) }
+                    icon = ImageVector.vectorResource(id = R.drawable.google_play),
+                    title = stringResource(id = R.string.supplementChinaWearOsGms_title),
+                    summary = stringResource(id = R.string.supplementChinaWearOsGms_summary),
+                    checked = uiState.supplementChinaWearOsGms,
+                    onCheckedChange = { onEvent(WatchManagerEvent.SupplementChinaWearOsGms(it)) }
                 )
-                if (uiState.watchPairingConnectionMode == WATCH_PAIRING_MODE_CN) {
-                    HorizontalDivider(
-                        modifier = Modifier.padding(horizontal = 16.dp),
-                        thickness = 0.5.dp,
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-                    )
-                    SwitchItem(
-                        icon = ImageVector.vectorResource(id = R.drawable.google_play),
-                        title = stringResource(id = R.string.supplementChinaWearOsGms_title),
-                        summary = stringResource(id = R.string.supplementChinaWearOsGms_summary),
-                        checked = uiState.supplementChinaWearOsGms,
-                        onCheckedChange = { onEvent(WatchManagerEvent.SupplementChinaWearOsGms(it)) }
-                    )
-                }
             }
         }
     }

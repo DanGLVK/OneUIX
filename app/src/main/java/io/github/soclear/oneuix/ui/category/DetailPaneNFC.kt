@@ -10,13 +10,17 @@ import io.github.soclear.oneuix.R
 import io.github.soclear.oneuix.common.Package
 import io.github.soclear.oneuix.ui.SettingViewModel
 import io.github.soclear.oneuix.ui.component.ForceStopApp
+import io.github.soclear.oneuix.ui.component.OneUIPackagePane
 
 @Composable
 fun DetailPaneNFC(
     onNavigateToNfcCards: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    PackagePane(modifier) {
+    OneUIPackagePane(
+        title = stringResource(id = R.string.nfc),
+        modifier = modifier
+    ) {
         ForceStopApp(Package.NFC)
         ListItem(
             supportingContent = { Text(stringResource(R.string.nfc_filter_summary)) },

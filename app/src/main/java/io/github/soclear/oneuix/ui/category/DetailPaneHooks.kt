@@ -27,6 +27,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.soclear.oneuix.R
 import io.github.soclear.oneuix.ui.component.OneUILayout
+import io.github.soclear.oneuix.ui.component.OneUISection
+import io.github.soclear.oneuix.ui.component.OneUICardDivider
 
 data class FeatureHookInfo(
     val titleRes: Int,
@@ -306,31 +308,12 @@ fun HookSection(
     features: List<FeatureHookInfo>,
     onFeatureClick: (FeatureHookInfo) -> Unit
 ) {
-    Column(modifier = Modifier.padding(bottom = 24.dp)) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(bottom = 8.dp, start = 8.dp)
-        )
-        Surface(
-            shape = RoundedCornerShape(20.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column {
-                val sortedFeatures = features.map { it to stringResource(it.titleRes) }.sortedBy { it.second }
-                sortedFeatures.forEachIndexed { index, (feature, _) ->
-                    HookItem(feature, onFeatureClick)
-                    if (index < sortedFeatures.size - 1) {
-                        HorizontalDivider(
-                            modifier = Modifier.padding(horizontal = 16.dp),
-                            thickness = 0.5.dp,
-                            color = MaterialTheme.colorScheme.outlineVariant
-                        )
-                    }
-                }
+    OneUISection(title = title) {
+        val sortedFeatures = features.map { it to stringResource(it.titleRes) }.sortedBy { it.second }
+        sortedFeatures.forEachIndexed { index, (feature, _) ->
+            HookItem(feature, onFeatureClick)
+            if (index < sortedFeatures.size - 1) {
+                OneUICardDivider()
             }
         }
     }

@@ -43,6 +43,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
+import io.github.soclear.oneuix.ui.component.OneUICardDivider
 import io.github.soclear.oneuix.R
 import io.github.soclear.oneuix.common.R as CommonR
 import io.github.soclear.oneuix.common.ONE_UI_VERSION
@@ -57,6 +58,8 @@ import java.text.Collator
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import kotlin.math.roundToInt
+import io.github.soclear.oneuix.ui.component.OneUISection
+import io.github.soclear.oneuix.ui.component.SettingsRow
 
 private const val ESIM_ADAPTER_SIM_BOTH = 2
 
@@ -95,1215 +98,1160 @@ fun DetailPaneSystemUI(
         }
 
         // Status Bar Section
-        DividerText(R.string.status_bar)
-        Surface(
-            shape = RoundedCornerShape(28.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column {
-                val items = mutableListOf<Pair<String, @Composable () -> Unit>>()
+        OneUISection(R.string.status_bar) {
+            val items = mutableListOf<Pair<String, @Composable () -> Unit>>()
 
-                items.add(stringResource(id = R.string.addBatteryLevelText_title) to {
-                    Column {
-                        SwitchItem(
-                            icon = ImageVector.vectorResource(id = R.drawable.battery),
-                            title = stringResource(id = R.string.addBatteryLevelText_title),
-                            summary = stringResource(id = R.string.addBatteryLevelText_summary),
-                            checked = uiState.statusBar.addBatteryLevelText,
-                            onCheckedChange = { onEvent(SystemUIEvent.StatusBar.AddBatteryLevelText(it)) }
-                        )
-                        AnimatedVisibility(uiState.statusBar.addBatteryLevelText) {
-                            Column(modifier = Modifier.padding(bottom = 16.dp)) {
-                                SwitchItem(
-                                    title = stringResource(id = R.string.hideBatteryLevelTextPercentageSign_title),
-                                    checked = uiState.statusBar.hideBatteryLevelTextPercentageSign,
-                                    onCheckedChange = { onEvent(SystemUIEvent.StatusBar.HideBatteryLevelTextPercentageSign(it)) },
-                                    modifier = Modifier.padding(start = 32.dp)
-                                )
-                                SwitchItem(
-                                    title = stringResource(id = R.string.hideBatteryLevelTextChargingIcon_title),
-                                    checked = uiState.statusBar.hideBatteryLevelTextChargingIcon,
-                                    onCheckedChange = { onEvent(SystemUIEvent.StatusBar.HideBatteryLevelTextChargingIcon(it)) },
-                                    modifier = Modifier.padding(start = 32.dp)
-                                )
-                            }
-                        }
-                    }
-                })
-
-                items.add(stringResource(id = R.string.doubleTapStatusBarToSleep_title) to {
-                    SwitchItem(
-                        icon = ImageVector.vectorResource(id = R.drawable.mobile_screensaver),
-                        title = stringResource(id = R.string.doubleTapStatusBarToSleep_title),
-                        checked = uiState.statusBar.doubleTapStatusBarToSleep,
-                        onCheckedChange = { onEvent(SystemUIEvent.StatusBar.DoubleTapStatusBarToSleep(it)) }
-                    )
-                })
-
-                items.add(stringResource(id = R.string.hideBatteryIcon_title) to {
+            items.add(stringResource(id = R.string.addBatteryLevelText_title) to {
+                Column {
                     SwitchItem(
                         icon = ImageVector.vectorResource(id = R.drawable.battery),
-                        title = stringResource(id = R.string.hideBatteryIcon_title),
-                        summary = stringResource(id = R.string.hideBatteryIcon_summary),
-                        checked = uiState.statusBar.hideBatteryIcon,
-                        onCheckedChange = { onEvent(SystemUIEvent.StatusBar.HideBatteryIcon(it)) }
+                        title = stringResource(id = R.string.addBatteryLevelText_title),
+                        summary = stringResource(id = R.string.addBatteryLevelText_summary),
+                        checked = uiState.statusBar.addBatteryLevelText,
+                        onCheckedChange = { onEvent(SystemUIEvent.StatusBar.AddBatteryLevelText(it)) }
                     )
-                })
-
-                if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                    items.add(stringResource(id = R.string.hideBatteryPercentageSign_title) to {
-                        SwitchItem(
-                            icon = ImageVector.vectorResource(id = R.drawable.battery),
-                            title = stringResource(id = R.string.hideBatteryPercentageSign_title),
-                            summary = stringResource(id = R.string.hideBatteryPercentageSign_summary),
-                            checked = uiState.statusBar.hideBatteryPercentageSign,
-                            onCheckedChange = { onEvent(SystemUIEvent.StatusBar.HideBatteryPercentageSign(it)) }
-                        )
-                    })
+                    AnimatedVisibility(uiState.statusBar.addBatteryLevelText) {
+                        Column(modifier = Modifier.padding(bottom = 16.dp)) {
+                            SwitchItem(
+                                title = stringResource(id = R.string.hideBatteryLevelTextPercentageSign_title),
+                                checked = uiState.statusBar.hideBatteryLevelTextPercentageSign,
+                                onCheckedChange = { onEvent(SystemUIEvent.StatusBar.HideBatteryLevelTextPercentageSign(it)) },
+                                modifier = Modifier.padding(start = 32.dp)
+                            )
+                            SwitchItem(
+                                title = stringResource(id = R.string.hideBatteryLevelTextChargingIcon_title),
+                                checked = uiState.statusBar.hideBatteryLevelTextChargingIcon,
+                                onCheckedChange = { onEvent(SystemUIEvent.StatusBar.HideBatteryLevelTextChargingIcon(it)) },
+                                modifier = Modifier.padding(start = 32.dp)
+                            )
+                        }
+                    }
                 }
+            })
 
-                items.add(stringResource(id = R.string.hideLockscreenStatusBar_title) to {
-                    SwitchItem(
-                        icon = ImageVector.vectorResource(id = R.drawable.mobile_screensaver),
-                        title = stringResource(id = R.string.hideLockscreenStatusBar_title),
-                        checked = uiState.statusBar.hideLockscreenStatusBar,
-                        onCheckedChange = { onEvent(SystemUIEvent.StatusBar.HideLockscreenStatusBar(it)) }
-                    )
-                })
+            items.add(stringResource(id = R.string.doubleTapStatusBarToSleep_title) to {
+                SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.mobile_screensaver),
+                    title = stringResource(id = R.string.doubleTapStatusBarToSleep_title),
+                    checked = uiState.statusBar.doubleTapStatusBarToSleep,
+                    onCheckedChange = { onEvent(SystemUIEvent.StatusBar.DoubleTapStatusBarToSleep(it)) }
+                )
+            })
 
-                items.add(stringResource(id = R.string.hideSecureFolderStatusBarIcon_title) to {
-                    SwitchItem(
-                        icon = ImageVector.vectorResource(id = R.drawable.folder_managed),
-                        title = stringResource(id = R.string.hideSecureFolderStatusBarIcon_title),
-                        checked = uiState.statusBar.hideSecureFolderStatusBarIcon,
-                        onCheckedChange = { onEvent(SystemUIEvent.StatusBar.HideSecureFolderStatusBarIcon(it)) }
-                    )
-                })
+            items.add(stringResource(id = R.string.hideBatteryIcon_title) to {
+                SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.battery),
+                    title = stringResource(id = R.string.hideBatteryIcon_title),
+                    summary = stringResource(id = R.string.hideBatteryIcon_summary),
+                    checked = uiState.statusBar.hideBatteryIcon,
+                    onCheckedChange = { onEvent(SystemUIEvent.StatusBar.HideBatteryIcon(it)) }
+                )
+            })
 
-                items.add(stringResource(id = R.string.restoreBluetoothStatusBarIcon_title) to {
-                    SwitchItem(
-                        icon = ImageVector.vectorResource(id = R.drawable.bluetooth),
-                        title = stringResource(id = R.string.restoreBluetoothStatusBarIcon_title),
-                        checked = uiState.statusBar.restoreBluetoothStatusBarIcon,
-                        onCheckedChange = { onEvent(SystemUIEvent.StatusBar.RestoreBluetoothStatusBarIcon(it)) }
-                    )
-                })
-
-                items.add(stringResource(id = R.string.physicalEsimAdapterWorkaround_title) to {
-                    Column {
-                        SwitchItem(
-                            icon = ImageVector.vectorResource(id = R.drawable.sim_card),
-                            title = stringResource(id = R.string.physicalEsimAdapterWorkaround_title),
-                            summary = stringResource(id = R.string.physicalEsimAdapterWorkaround_summary),
-                            checked = uiState.statusBar.physicalEsimAdapterWorkaround,
-                            onCheckedChange = { onEvent(SystemUIEvent.StatusBar.PhysicalEsimAdapterWorkaround(it)) }
-                        )
-                        AnimatedVisibility(uiState.statusBar.physicalEsimAdapterWorkaround) {
-                            SelectItem(
-                                icon = ImageVector.vectorResource(id = R.drawable.sim_card),
-                                title = stringResource(id = R.string.physicalEsimAdapterSimSlot_title),
-                                entries = listOf(
-                                    stringResource(id = R.string.sim_slot_1),
-                                    stringResource(id = R.string.sim_slot_2),
-                                    stringResource(id = R.string.sim_slot_both)
-                                ),
-                                selectedIndex = uiState.statusBar.physicalEsimAdapterSimSlot.coerceIn(0, ESIM_ADAPTER_SIM_BOTH),
-                                onSelectedIndexChange = { onEvent(SystemUIEvent.StatusBar.PhysicalEsimAdapterSimSlot(it)) },
-                                modifier = Modifier.padding(start = 16.dp)
-                            )
-                        }
-                    }
-                })
-
-                items.add(stringResource(id = R.string.setBatteryIconHeightScale_title) to {
-                    var scale by remember { mutableFloatStateOf(uiState.statusBar.batteryIconHeightScale) }
-                    var expanded by rememberSaveable { mutableStateOf(false) }
-                    Column {
-                        SwitchItem(
-                            title = stringResource(id = R.string.setBatteryIconHeightScale_title),
-                            modifier = Modifier.animateContentSize(),
-                            summary = if (uiState.statusBar.setBatteryIconHeightScale) "%.2f".format(scale) else null,
-                            icon = ImageVector.vectorResource(id = R.drawable.battery),
-                            clickable = true,
-                            onClick = { expanded = !expanded },
-                            checked = uiState.statusBar.setBatteryIconHeightScale,
-                            onCheckedChange = { onEvent(SystemUIEvent.StatusBar.SetBatteryIconHeightScale(it)) }
-                        )
-                        AnimatedVisibility(expanded && uiState.statusBar.setBatteryIconHeightScale) {
-                            Slider(
-                                value = scale,
-                                onValueChange = { scale = it },
-                                modifier = Modifier.padding(start = 32.dp, end = 32.dp, bottom = 16.dp),
-                                valueRange = 0.5f..2f,
-                                onValueChangeFinished = { onEvent(SystemUIEvent.StatusBar.BatteryIconHeightScale(scale)) }
-                            )
-                        }
-                    }
-                })
-
-                items.add(stringResource(id = R.string.setBatteryIconWidthScale_title) to {
-                    var scale by remember { mutableFloatStateOf(uiState.statusBar.batteryIconWidthScale) }
-                    var expanded by rememberSaveable { mutableStateOf(false) }
-                    Column {
-                        SwitchItem(
-                            title = stringResource(id = R.string.setBatteryIconWidthScale_title),
-                            modifier = Modifier.animateContentSize(),
-                            summary = if (uiState.statusBar.setBatteryIconWidthScale) "%.2f".format(scale) else null,
-                            icon = ImageVector.vectorResource(id = R.drawable.battery),
-                            clickable = true,
-                            onClick = { expanded = !expanded },
-                            checked = uiState.statusBar.setBatteryIconWidthScale,
-                            onCheckedChange = { onEvent(SystemUIEvent.StatusBar.SetBatteryIconWidthScale(it)) }
-                        )
-                        AnimatedVisibility(expanded && uiState.statusBar.setBatteryIconWidthScale) {
-                            Slider(
-                                value = scale,
-                                onValueChange = { scale = it },
-                                modifier = Modifier.padding(start = 32.dp, end = 32.dp, bottom = 16.dp),
-                                valueRange = 0.5f..2f,
-                                onValueChangeFinished = { onEvent(SystemUIEvent.StatusBar.BatteryIconWidthScale(scale)) }
-                            )
-                        }
-                    }
-                })
-
-                items.add(stringResource(id = R.string.setCustomCarrierName_title) to {
-                    var expanded by rememberSaveable { mutableStateOf(false) }
-                    Column {
-                        SwitchItem(
-                            title = stringResource(id = R.string.setCustomCarrierName_title),
-                            modifier = Modifier.animateContentSize(),
-                            summary = if (uiState.statusBar.setCustomCarrierName) uiState.statusBar.customCarrierName else null,
-                            icon = ImageVector.vectorResource(id = R.drawable.sim_card),
-                            clickable = true,
-                            onClick = { expanded = !expanded },
-                            checked = uiState.statusBar.setCustomCarrierName,
-                            onCheckedChange = { onEvent(SystemUIEvent.StatusBar.SetCustomCarrierName(it)) }
-                        )
-                        AnimatedVisibility(expanded && uiState.statusBar.setCustomCarrierName) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.padding(start = 32.dp, end = 32.dp, bottom = 16.dp),
-                            ) {
-                                var name by remember { mutableStateOf(uiState.statusBar.customCarrierName) }
-                                OutlinedTextField(
-                                    value = name,
-                                    onValueChange = { name = it },
-                                    modifier = Modifier.weight(1f),
-                                    shape = RoundedCornerShape(12.dp)
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Button(
-                                    onClick = { onEvent(SystemUIEvent.StatusBar.CustomCarrierName(name)) },
-                                    shape = RoundedCornerShape(12.dp)
-                                ) {
-                                    Text(text = stringResource(id = R.string.confirm))
-                                }
-                            }
-                        }
-                    }
-                })
-
-                items.add(stringResource(id = R.string.setStatusBarClockFormat_title) to {
-                    var expanded by rememberSaveable { mutableStateOf(false) }
-                    Column {
-                        SwitchItem(
-                            title = stringResource(id = R.string.setStatusBarClockFormat_title),
-                            modifier = Modifier.animateContentSize(),
-                            summary = if (uiState.statusBar.setStatusBarClockFormat) uiState.statusBar.statusBarClockFormat else null,
-                            icon = ImageVector.vectorResource(id = R.drawable.nest_clock_farsight_digital),
-                            clickable = true,
-                            onClick = { expanded = !expanded },
-                            checked = uiState.statusBar.setStatusBarClockFormat,
-                            onCheckedChange = { onEvent(SystemUIEvent.StatusBar.SetStatusBarClockFormat(it)) }
-                        )
-                        AnimatedVisibility(expanded && uiState.statusBar.setStatusBarClockFormat) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.padding(start = 32.dp, end = 32.dp, bottom = 16.dp),
-                            ) {
-                                var format by remember { mutableStateOf(uiState.statusBar.statusBarClockFormat) }
-                                var preview by remember { mutableStateOf("") }
-                                OutlinedTextField(
-                                    value = format,
-                                    onValueChange = { format = it },
-                                    modifier = Modifier.weight(1f),
-                                    label = { Text(text = preview) },
-                                    shape = RoundedCornerShape(12.dp)
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Button(
-                                    onClick = {
-                                        preview = try {
-                                            DateTimeFormatter.ofPattern(format).format(LocalDateTime.now())
-                                        } catch (_: Throwable) { "error" }
-                                        if (preview != "error") {
-                                            onEvent(SystemUIEvent.StatusBar.StatusBarClockFormat(format))
-                                        }
-                                    },
-                                    shape = RoundedCornerShape(12.dp)
-                                ) {
-                                    Text(text = stringResource(id = R.string.confirm))
-                                }
-                            }
-                        }
-                    }
-                })
-
-                items.add(stringResource(id = R.string.setStatusBarClockTextScale_title) to {
-                    var scale by remember { mutableFloatStateOf(uiState.statusBar.statusBarClockTextScale) }
-                    var expanded by rememberSaveable { mutableStateOf(false) }
-                    Column {
-                        SwitchItem(
-                            title = stringResource(id = R.string.setStatusBarClockTextScale_title),
-                            modifier = Modifier.animateContentSize(),
-                            summary = if (uiState.statusBar.setStatusBarClockTextScale) "%.2fx".format(scale) else null,
-                            icon = ImageVector.vectorResource(id = R.drawable.format_size),
-                            clickable = true,
-                            onClick = { expanded = !expanded },
-                            checked = uiState.statusBar.setStatusBarClockTextScale,
-                            onCheckedChange = { onEvent(SystemUIEvent.StatusBar.SetStatusBarClockTextScale(it)) }
-                        )
-                        AnimatedVisibility(expanded && uiState.statusBar.setStatusBarClockTextScale) {
-                            Slider(
-                                value = scale,
-                                onValueChange = { scale = it },
-                                modifier = Modifier.padding(start = 32.dp, end = 32.dp, bottom = 16.dp),
-                                valueRange = 0.5f..2.5f,
-                                onValueChangeFinished = { onEvent(SystemUIEvent.StatusBar.StatusBarClockTextScale(scale)) }
-                            )
-                        }
-                    }
-                })
-
-                items.add(stringResource(id = R.string.setStatusBarMaxNotificationIcons_title) to {
-                    var max by remember { mutableIntStateOf(uiState.statusBar.statusBarMaxNotificationIcons) }
-                    var expanded by rememberSaveable { mutableStateOf(false) }
-                    Column {
-                        SwitchItem(
-                            title = stringResource(id = R.string.setStatusBarMaxNotificationIcons_title),
-                            modifier = Modifier.animateContentSize(),
-                            summary = if (uiState.statusBar.modifyStatusBarMaxNotificationIcons) " $max" else null,
-                            icon = ImageVector.vectorResource(id = R.drawable.notifications),
-                            clickable = true,
-                            onClick = { expanded = !expanded },
-                            checked = uiState.statusBar.modifyStatusBarMaxNotificationIcons,
-                            onCheckedChange = { onEvent(SystemUIEvent.StatusBar.ModifyStatusBarMaxNotificationIcons(it)) }
-                        )
-                        AnimatedVisibility(expanded && uiState.statusBar.modifyStatusBarMaxNotificationIcons) {
-                            Slider(
-                                value = max.toFloat(),
-                                onValueChange = { max = it.roundToInt() },
-                                modifier = Modifier.padding(start = 32.dp, end = 32.dp, bottom = 16.dp),
-                                valueRange = 4f..20f,
-                                steps = 15,
-                                onValueChangeFinished = { onEvent(SystemUIEvent.StatusBar.StatusBarMaxNotificationIcons(max)) }
-                            )
-                        }
-                    }
-                })
-
-                items.add(stringResource(id = R.string.statusBarLeftPaddingDp_title) to {
-                    var padding by remember { mutableFloatStateOf(uiState.statusBar.statusBarLeftPaddingDp) }
-                    var expanded by rememberSaveable { mutableStateOf(false) }
-                    Column {
-                        SwitchItem(
-                            title = stringResource(id = R.string.statusBarLeftPaddingDp_title),
-                            modifier = Modifier.animateContentSize(),
-                            summary = if (uiState.statusBar.modifyStatusBarLeftPadding) "%.1fdp".format(padding) else null,
-                            icon = ImageVector.vectorResource(id = R.drawable.padding),
-                            clickable = true,
-                            onClick = { expanded = !expanded },
-                            checked = uiState.statusBar.modifyStatusBarLeftPadding,
-                            onCheckedChange = { onEvent(SystemUIEvent.StatusBar.ModifyStatusBarLeftPadding(it)) }
-                        )
-                        AnimatedVisibility(expanded && uiState.statusBar.modifyStatusBarLeftPadding) {
-                            Slider(
-                                value = padding,
-                                onValueChange = { padding = it },
-                                modifier = Modifier.padding(start = 32.dp, end = 32.dp, bottom = 16.dp),
-                                valueRange = 0f..100f,
-                                onValueChangeFinished = { onEvent(SystemUIEvent.StatusBar.StatusBarLeftPaddingDp(padding)) }
-                            )
-                        }
-                    }
-                })
-
-                items.add(stringResource(id = R.string.statusBarRightPaddingDp_title) to {
-                    var padding by remember { mutableFloatStateOf(uiState.statusBar.statusBarRightPaddingDp) }
-                    var expanded by rememberSaveable { mutableStateOf(false) }
-                    Column {
-                        SwitchItem(
-                            title = stringResource(id = R.string.statusBarRightPaddingDp_title),
-                            modifier = Modifier.animateContentSize(),
-                            summary = if (uiState.statusBar.modifyStatusBarRightPadding) "%.1fdp".format(padding) else null,
-                            icon = ImageVector.vectorResource(id = R.drawable.padding),
-                            clickable = true,
-                            onClick = { expanded = !expanded },
-                            checked = uiState.statusBar.modifyStatusBarRightPadding,
-                            onCheckedChange = { onEvent(SystemUIEvent.StatusBar.ModifyStatusBarRightPadding(it)) }
-                        )
-                        AnimatedVisibility(expanded && uiState.statusBar.modifyStatusBarRightPadding) {
-                            Slider(
-                                value = padding,
-                                onValueChange = { padding = it },
-                                modifier = Modifier.padding(start = 32.dp, end = 32.dp, bottom = 16.dp),
-                                valueRange = 0f..100f,
-                                onValueChangeFinished = { onEvent(SystemUIEvent.StatusBar.StatusBarRightPaddingDp(padding)) }
-                            )
-                        }
-                    }
-                })
-
-                items.add(stringResource(id = R.string.showBluetoothConnectedIcon_title) to {
-                    SwitchItem(
-                        icon = ImageVector.vectorResource(id = R.drawable.bluetooth),
-                        title = stringResource(id = R.string.showBluetoothConnectedIcon_title),
-                        summary = stringResource(id = R.string.showBluetoothConnectedIcon_summary),
-                        checked = uiState.statusBar.showBluetoothConnectedIcon,
-                        onCheckedChange = { onEvent(SystemUIEvent.StatusBar.ShowBluetoothConnectedIcon(it)) }
-                    )
-                })
-
-                items.add(stringResource(id = R.string.showChargingCurrent_title) to {
-                    var offset by remember { mutableFloatStateOf(uiState.statusBar.chargingCurrentOffsetMa.toFloat()) }
-                    Column(modifier = Modifier.animateContentSize()) {
-                        SwitchItem(
-                            icon = ImageVector.vectorResource(id = R.drawable.battery),
-                            title = stringResource(id = R.string.showChargingCurrent_title),
-                            summary = stringResource(id = R.string.showChargingCurrent_summary),
-                            checked = uiState.statusBar.showChargingCurrent,
-                            onCheckedChange = { onEvent(SystemUIEvent.StatusBar.ShowChargingCurrent(it)) }
-                        )
-                        AnimatedVisibility(visible = uiState.statusBar.showChargingCurrent) {
-                            Column {
-                                Text(
-                                    text = stringResource(id = R.string.chargingCurrentOffset_title) + ": ${offset.roundToInt()} mA",
-                                    modifier = Modifier.padding(start = 72.dp, top = 8.dp, end = 24.dp),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier.padding(start = 72.dp, end = 24.dp, bottom = 16.dp)
-                                ) {
-                                    Slider(
-                                        value = offset,
-                                        onValueChange = { offset = it },
-                                        modifier = Modifier.weight(1f),
-                                        valueRange = -1000f..1000f,
-                                        onValueChangeFinished = {
-                                            onEvent(SystemUIEvent.StatusBar.ChargingCurrentOffset(offset.roundToInt()))
-                                        }
-                                    )
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    TextButton(onClick = {
-                                        offset = 0f
-                                        onEvent(SystemUIEvent.StatusBar.ChargingCurrentOffset(0))
-                                    }) {
-                                        Text(text = stringResource(id = R.string.reset))
-                                    }
-                                }
-                            }
-                        }
-                    }
-                })
-
-                items.add(stringResource(id = R.string.suppressSlowCharging_title) to {
+            if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                items.add(stringResource(id = R.string.hideBatteryPercentageSign_title) to {
                     SwitchItem(
                         icon = ImageVector.vectorResource(id = R.drawable.battery),
-                        title = stringResource(id = R.string.suppressSlowCharging_title),
-                        summary = stringResource(id = R.string.suppressSlowCharging_summary),
-                        checked = uiState.statusBar.suppressSlowCharging,
-                        onCheckedChange = { onEvent(SystemUIEvent.StatusBar.SuppressSlowCharging(it)) }
+                        title = stringResource(id = R.string.hideBatteryPercentageSign_title),
+                        summary = stringResource(id = R.string.hideBatteryPercentageSign_summary),
+                        checked = uiState.statusBar.hideBatteryPercentageSign,
+                        onCheckedChange = { onEvent(SystemUIEvent.StatusBar.HideBatteryPercentageSign(it)) }
                     )
                 })
+            }
 
-                items.add(stringResource(id = R.string.supportRealTimeNetworkSpeed_title) to {
+            items.add(stringResource(id = R.string.hideLockscreenStatusBar_title) to {
+                SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.mobile_screensaver),
+                    title = stringResource(id = R.string.hideLockscreenStatusBar_title),
+                    checked = uiState.statusBar.hideLockscreenStatusBar,
+                    onCheckedChange = { onEvent(SystemUIEvent.StatusBar.HideLockscreenStatusBar(it)) }
+                )
+            })
+
+            items.add(stringResource(id = R.string.hideSecureFolderStatusBarIcon_title) to {
+                SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.folder_managed),
+                    title = stringResource(id = R.string.hideSecureFolderStatusBarIcon_title),
+                    checked = uiState.statusBar.hideSecureFolderStatusBarIcon,
+                    onCheckedChange = { onEvent(SystemUIEvent.StatusBar.HideSecureFolderStatusBarIcon(it)) }
+                )
+            })
+
+            items.add(stringResource(id = R.string.restoreBluetoothStatusBarIcon_title) to {
+                SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.bluetooth),
+                    title = stringResource(id = R.string.restoreBluetoothStatusBarIcon_title),
+                    checked = uiState.statusBar.restoreBluetoothStatusBarIcon,
+                    onCheckedChange = { onEvent(SystemUIEvent.StatusBar.RestoreBluetoothStatusBarIcon(it)) }
+                )
+            })
+
+            items.add(stringResource(id = R.string.physicalEsimAdapterWorkaround_title) to {
+                Column {
                     SwitchItem(
-                        icon = ImageVector.vectorResource(id = R.drawable.net_speed),
-                        title = stringResource(id = R.string.supportRealTimeNetworkSpeed_title),
-                        summary = stringResource(id = R.string.supportRealTimeNetworkSpeed_summary),
-                        clickable = true,
-                        onClick = onNavigateToNetworkSpeed,
-                        checked = uiState.statusBar.networkSpeed.supportRealTime,
-                        onCheckedChange = {
-                            onEvent(SystemUIEvent.StatusBar.NetWorkSpeedChange(uiState.statusBar.networkSpeed.copy(supportRealTime = it)))
-                        }
+                        icon = ImageVector.vectorResource(id = R.drawable.sim_card),
+                        title = stringResource(id = R.string.physicalEsimAdapterWorkaround_title),
+                        summary = stringResource(id = R.string.physicalEsimAdapterWorkaround_summary),
+                        checked = uiState.statusBar.physicalEsimAdapterWorkaround,
+                        onCheckedChange = { onEvent(SystemUIEvent.StatusBar.PhysicalEsimAdapterWorkaround(it)) }
                     )
-                })
-
-                items.add(stringResource(id = R.string.updateStatusBarClockEverySecond_title) to {
-                    SwitchItem(
-                        title = stringResource(id = R.string.updateStatusBarClockEverySecond_title),
-                        summary = stringResource(id = R.string.updateStatusBarClockEverySecond_summary),
-                        icon = ImageVector.vectorResource(id = R.drawable.nest_clock_farsight_digital),
-                        checked = uiState.statusBar.updateStatusBarClockEverySecond,
-                        onCheckedChange = { onEvent(SystemUIEvent.StatusBar.UpdateStatusBarClockEverySecond(it)) }
-                    )
-                })
-
-                items.add(stringResource(id = R.string.alignStatusBarContentToTop_title) to {
-                    SwitchItem(
-                        icon = ImageVector.vectorResource(id = R.drawable.padding),
-                        title = stringResource(R.string.alignStatusBarContentToTop_title),
-                        summary = stringResource(R.string.alignStatusBarContentToTop_summary),
-                        checked = uiState.statusBar.alignStatusBarContentToTop,
-                        onCheckedChange = { onEvent(SystemUIEvent.StatusBar.AlignContentToTop(it)) }
-                    )
-                })
-
-                items.add(stringResource(id = R.string.showColoredNotificationIcons_title) to {
-                    SwitchItem(
-                        icon = ImageVector.vectorResource(id = R.drawable.notifications),
-                        title = stringResource(id = R.string.showColoredNotificationIcons_title),
-                        summary = stringResource(id = R.string.showColoredNotificationIcons_summary),
-                        checked = uiState.statusBar.showColoredNotificationIcons,
-                        onCheckedChange = { onEvent(SystemUIEvent.StatusBar.ShowColoredNotificationIcons(it)) }
-                    )
-                })
-
-                items.sortWith { a, b -> collator.compare(a.first, b.first) }
-                items.forEachIndexed { index, item ->
-                    item.second()
-                    if (index < items.size - 1) {
-                        HorizontalDivider(
-                            modifier = Modifier.padding(horizontal = 16.dp),
-                            thickness = 0.5.dp,
-                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                    AnimatedVisibility(uiState.statusBar.physicalEsimAdapterWorkaround) {
+                        SelectItem(
+                            icon = ImageVector.vectorResource(id = R.drawable.sim_card),
+                            title = stringResource(id = R.string.physicalEsimAdapterSimSlot_title),
+                            entries = listOf(
+                                stringResource(id = R.string.sim_slot_1),
+                                stringResource(id = R.string.sim_slot_2),
+                                stringResource(id = R.string.sim_slot_both)
+                            ),
+                            selectedIndex = uiState.statusBar.physicalEsimAdapterSimSlot.coerceIn(0, ESIM_ADAPTER_SIM_BOTH),
+                            onSelectedIndexChange = { onEvent(SystemUIEvent.StatusBar.PhysicalEsimAdapterSimSlot(it)) },
+                            modifier = Modifier.padding(start = 16.dp)
                         )
                     }
+                }
+            })
+
+            items.add(stringResource(id = R.string.setBatteryIconHeightScale_title) to {
+                var scale by remember { mutableFloatStateOf(uiState.statusBar.batteryIconHeightScale) }
+                var expanded by rememberSaveable { mutableStateOf(false) }
+                Column {
+                    SwitchItem(
+                        title = stringResource(id = R.string.setBatteryIconHeightScale_title),
+                        modifier = Modifier.animateContentSize(),
+                        summary = if (uiState.statusBar.setBatteryIconHeightScale) "%.2f".format(scale) else null,
+                        icon = ImageVector.vectorResource(id = R.drawable.battery),
+                        clickable = true,
+                        onClick = { expanded = !expanded },
+                        checked = uiState.statusBar.setBatteryIconHeightScale,
+                        onCheckedChange = { onEvent(SystemUIEvent.StatusBar.SetBatteryIconHeightScale(it)) }
+                    )
+                    AnimatedVisibility(expanded && uiState.statusBar.setBatteryIconHeightScale) {
+                        Slider(
+                            value = scale,
+                            onValueChange = { scale = it },
+                            modifier = Modifier.padding(start = 32.dp, end = 32.dp, bottom = 16.dp),
+                            valueRange = 0.5f..2f,
+                            onValueChangeFinished = { onEvent(SystemUIEvent.StatusBar.BatteryIconHeightScale(scale)) }
+                        )
+                    }
+                }
+            })
+
+            items.add(stringResource(id = R.string.setBatteryIconWidthScale_title) to {
+                var scale by remember { mutableFloatStateOf(uiState.statusBar.batteryIconWidthScale) }
+                var expanded by rememberSaveable { mutableStateOf(false) }
+                Column {
+                    SwitchItem(
+                        title = stringResource(id = R.string.setBatteryIconWidthScale_title),
+                        modifier = Modifier.animateContentSize(),
+                        summary = if (uiState.statusBar.setBatteryIconWidthScale) "%.2f".format(scale) else null,
+                        icon = ImageVector.vectorResource(id = R.drawable.battery),
+                        clickable = true,
+                        onClick = { expanded = !expanded },
+                        checked = uiState.statusBar.setBatteryIconWidthScale,
+                        onCheckedChange = { onEvent(SystemUIEvent.StatusBar.SetBatteryIconWidthScale(it)) }
+                    )
+                    AnimatedVisibility(expanded && uiState.statusBar.setBatteryIconWidthScale) {
+                        Slider(
+                            value = scale,
+                            onValueChange = { scale = it },
+                            modifier = Modifier.padding(start = 32.dp, end = 32.dp, bottom = 16.dp),
+                            valueRange = 0.5f..2f,
+                            onValueChangeFinished = { onEvent(SystemUIEvent.StatusBar.BatteryIconWidthScale(scale)) }
+                        )
+                    }
+                }
+            })
+
+            items.add(stringResource(id = R.string.setCustomCarrierName_title) to {
+                var expanded by rememberSaveable { mutableStateOf(false) }
+                Column {
+                    SwitchItem(
+                        title = stringResource(id = R.string.setCustomCarrierName_title),
+                        modifier = Modifier.animateContentSize(),
+                        summary = if (uiState.statusBar.setCustomCarrierName) uiState.statusBar.customCarrierName else null,
+                        icon = ImageVector.vectorResource(id = R.drawable.sim_card),
+                        clickable = true,
+                        onClick = { expanded = !expanded },
+                        checked = uiState.statusBar.setCustomCarrierName,
+                        onCheckedChange = { onEvent(SystemUIEvent.StatusBar.SetCustomCarrierName(it)) }
+                    )
+                    AnimatedVisibility(expanded && uiState.statusBar.setCustomCarrierName) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(start = 32.dp, end = 32.dp, bottom = 16.dp),
+                        ) {
+                            var name by remember { mutableStateOf(uiState.statusBar.customCarrierName) }
+                            OutlinedTextField(
+                                value = name,
+                                onValueChange = { name = it },
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(12.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Button(
+                                onClick = { onEvent(SystemUIEvent.StatusBar.CustomCarrierName(name)) },
+                                shape = RoundedCornerShape(12.dp)
+                            ) {
+                                Text(text = stringResource(id = R.string.confirm))
+                            }
+                        }
+                    }
+                }
+            })
+
+            items.add(stringResource(id = R.string.setStatusBarClockFormat_title) to {
+                var expanded by rememberSaveable { mutableStateOf(false) }
+                Column {
+                    SwitchItem(
+                        title = stringResource(id = R.string.setStatusBarClockFormat_title),
+                        modifier = Modifier.animateContentSize(),
+                        summary = if (uiState.statusBar.setStatusBarClockFormat) uiState.statusBar.statusBarClockFormat else null,
+                        icon = ImageVector.vectorResource(id = R.drawable.nest_clock_farsight_digital),
+                        clickable = true,
+                        onClick = { expanded = !expanded },
+                        checked = uiState.statusBar.setStatusBarClockFormat,
+                        onCheckedChange = { onEvent(SystemUIEvent.StatusBar.SetStatusBarClockFormat(it)) }
+                    )
+                    AnimatedVisibility(expanded && uiState.statusBar.setStatusBarClockFormat) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(start = 32.dp, end = 32.dp, bottom = 16.dp),
+                        ) {
+                            var format by remember { mutableStateOf(uiState.statusBar.statusBarClockFormat) }
+                            var preview by remember { mutableStateOf("") }
+                            OutlinedTextField(
+                                value = format,
+                                onValueChange = { format = it },
+                                modifier = Modifier.weight(1f),
+                                label = { Text(text = preview) },
+                                shape = RoundedCornerShape(12.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Button(
+                                onClick = {
+                                    preview = try {
+                                        DateTimeFormatter.ofPattern(format).format(LocalDateTime.now())
+                                    } catch (_: Throwable) { "error" }
+                                    if (preview != "error") {
+                                        onEvent(SystemUIEvent.StatusBar.StatusBarClockFormat(format))
+                                    }
+                                },
+                                shape = RoundedCornerShape(12.dp)
+                            ) {
+                                Text(text = stringResource(id = R.string.confirm))
+                            }
+                        }
+                    }
+                }
+            })
+
+            items.add(stringResource(id = R.string.setStatusBarClockTextScale_title) to {
+                var scale by remember { mutableFloatStateOf(uiState.statusBar.statusBarClockTextScale) }
+                var expanded by rememberSaveable { mutableStateOf(false) }
+                Column {
+                    SwitchItem(
+                        title = stringResource(id = R.string.setStatusBarClockTextScale_title),
+                        modifier = Modifier.animateContentSize(),
+                        summary = if (uiState.statusBar.setStatusBarClockTextScale) "%.2fx".format(scale) else null,
+                        icon = ImageVector.vectorResource(id = R.drawable.format_size),
+                        clickable = true,
+                        onClick = { expanded = !expanded },
+                        checked = uiState.statusBar.setStatusBarClockTextScale,
+                        onCheckedChange = { onEvent(SystemUIEvent.StatusBar.SetStatusBarClockTextScale(it)) }
+                    )
+                    AnimatedVisibility(expanded && uiState.statusBar.setStatusBarClockTextScale) {
+                        Slider(
+                            value = scale,
+                            onValueChange = { scale = it },
+                            modifier = Modifier.padding(start = 32.dp, end = 32.dp, bottom = 16.dp),
+                            valueRange = 0.5f..2.5f,
+                            onValueChangeFinished = { onEvent(SystemUIEvent.StatusBar.StatusBarClockTextScale(scale)) }
+                        )
+                    }
+                }
+            })
+
+            items.add(stringResource(id = R.string.setStatusBarMaxNotificationIcons_title) to {
+                var max by remember { mutableIntStateOf(uiState.statusBar.statusBarMaxNotificationIcons) }
+                var expanded by rememberSaveable { mutableStateOf(false) }
+                Column {
+                    SwitchItem(
+                        title = stringResource(id = R.string.setStatusBarMaxNotificationIcons_title),
+                        modifier = Modifier.animateContentSize(),
+                        summary = if (uiState.statusBar.modifyStatusBarMaxNotificationIcons) " $max" else null,
+                        icon = ImageVector.vectorResource(id = R.drawable.notifications),
+                        clickable = true,
+                        onClick = { expanded = !expanded },
+                        checked = uiState.statusBar.modifyStatusBarMaxNotificationIcons,
+                        onCheckedChange = { onEvent(SystemUIEvent.StatusBar.ModifyStatusBarMaxNotificationIcons(it)) }
+                    )
+                    AnimatedVisibility(expanded && uiState.statusBar.modifyStatusBarMaxNotificationIcons) {
+                        Slider(
+                            value = max.toFloat(),
+                            onValueChange = { max = it.roundToInt() },
+                            modifier = Modifier.padding(start = 32.dp, end = 32.dp, bottom = 16.dp),
+                            valueRange = 4f..20f,
+                            steps = 15,
+                            onValueChangeFinished = { onEvent(SystemUIEvent.StatusBar.StatusBarMaxNotificationIcons(max)) }
+                        )
+                    }
+                }
+            })
+
+            items.add(stringResource(id = R.string.statusBarLeftPaddingDp_title) to {
+                var padding by remember { mutableFloatStateOf(uiState.statusBar.statusBarLeftPaddingDp) }
+                var expanded by rememberSaveable { mutableStateOf(false) }
+                Column {
+                    SwitchItem(
+                        title = stringResource(id = R.string.statusBarLeftPaddingDp_title),
+                        modifier = Modifier.animateContentSize(),
+                        summary = if (uiState.statusBar.modifyStatusBarLeftPadding) "%.1fdp".format(padding) else null,
+                        icon = ImageVector.vectorResource(id = R.drawable.padding),
+                        clickable = true,
+                        onClick = { expanded = !expanded },
+                        checked = uiState.statusBar.modifyStatusBarLeftPadding,
+                        onCheckedChange = { onEvent(SystemUIEvent.StatusBar.ModifyStatusBarLeftPadding(it)) }
+                    )
+                    AnimatedVisibility(expanded && uiState.statusBar.modifyStatusBarLeftPadding) {
+                        Slider(
+                            value = padding,
+                            onValueChange = { padding = it },
+                            modifier = Modifier.padding(start = 32.dp, end = 32.dp, bottom = 16.dp),
+                            valueRange = 0f..100f,
+                            onValueChangeFinished = { onEvent(SystemUIEvent.StatusBar.StatusBarLeftPaddingDp(padding)) }
+                        )
+                    }
+                }
+            })
+
+            items.add(stringResource(id = R.string.statusBarRightPaddingDp_title) to {
+                var padding by remember { mutableFloatStateOf(uiState.statusBar.statusBarRightPaddingDp) }
+                var expanded by rememberSaveable { mutableStateOf(false) }
+                Column {
+                    SwitchItem(
+                        title = stringResource(id = R.string.statusBarRightPaddingDp_title),
+                        modifier = Modifier.animateContentSize(),
+                        summary = if (uiState.statusBar.modifyStatusBarRightPadding) "%.1fdp".format(padding) else null,
+                        icon = ImageVector.vectorResource(id = R.drawable.padding),
+                        clickable = true,
+                        onClick = { expanded = !expanded },
+                        checked = uiState.statusBar.modifyStatusBarRightPadding,
+                        onCheckedChange = { onEvent(SystemUIEvent.StatusBar.ModifyStatusBarRightPadding(it)) }
+                    )
+                    AnimatedVisibility(expanded && uiState.statusBar.modifyStatusBarRightPadding) {
+                        Slider(
+                            value = padding,
+                            onValueChange = { padding = it },
+                            modifier = Modifier.padding(start = 32.dp, end = 32.dp, bottom = 16.dp),
+                            valueRange = 0f..100f,
+                            onValueChangeFinished = { onEvent(SystemUIEvent.StatusBar.StatusBarRightPaddingDp(padding)) }
+                        )
+                    }
+                }
+            })
+
+            items.add(stringResource(id = R.string.showBluetoothConnectedIcon_title) to {
+                SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.bluetooth),
+                    title = stringResource(id = R.string.showBluetoothConnectedIcon_title),
+                    summary = stringResource(id = R.string.showBluetoothConnectedIcon_summary),
+                    checked = uiState.statusBar.showBluetoothConnectedIcon,
+                    onCheckedChange = { onEvent(SystemUIEvent.StatusBar.ShowBluetoothConnectedIcon(it)) }
+                )
+            })
+
+            items.add(stringResource(id = R.string.showChargingCurrent_title) to {
+                var offset by remember { mutableFloatStateOf(uiState.statusBar.chargingCurrentOffsetMa.toFloat()) }
+                Column(modifier = Modifier.animateContentSize()) {
+                    SwitchItem(
+                        icon = ImageVector.vectorResource(id = R.drawable.battery),
+                        title = stringResource(id = R.string.showChargingCurrent_title),
+                        summary = stringResource(id = R.string.showChargingCurrent_summary),
+                        checked = uiState.statusBar.showChargingCurrent,
+                        onCheckedChange = { onEvent(SystemUIEvent.StatusBar.ShowChargingCurrent(it)) }
+                    )
+                    AnimatedVisibility(visible = uiState.statusBar.showChargingCurrent) {
+                        Column {
+                            Text(
+                                text = stringResource(id = R.string.chargingCurrentOffset_title) + ": ${offset.roundToInt()} mA",
+                                modifier = Modifier.padding(start = 72.dp, top = 8.dp, end = 24.dp),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.padding(start = 72.dp, end = 24.dp, bottom = 16.dp)
+                            ) {
+                                Slider(
+                                    value = offset,
+                                    onValueChange = { offset = it },
+                                    modifier = Modifier.weight(1f),
+                                    valueRange = -1000f..1000f,
+                                    onValueChangeFinished = {
+                                        onEvent(SystemUIEvent.StatusBar.ChargingCurrentOffset(offset.roundToInt()))
+                                    }
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                TextButton(onClick = {
+                                    offset = 0f
+                                    onEvent(SystemUIEvent.StatusBar.ChargingCurrentOffset(0))
+                                }) {
+                                    Text(text = stringResource(id = R.string.reset))
+                                }
+                            }
+                        }
+                    }
+                }
+            })
+
+            items.add(stringResource(id = R.string.suppressSlowCharging_title) to {
+                SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.battery),
+                    title = stringResource(id = R.string.suppressSlowCharging_title),
+                    summary = stringResource(id = R.string.suppressSlowCharging_summary),
+                    checked = uiState.statusBar.suppressSlowCharging,
+                    onCheckedChange = { onEvent(SystemUIEvent.StatusBar.SuppressSlowCharging(it)) }
+                )
+            })
+
+            items.add(stringResource(id = R.string.supportRealTimeNetworkSpeed_title) to {
+                SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.net_speed),
+                    title = stringResource(id = R.string.supportRealTimeNetworkSpeed_title),
+                    summary = stringResource(id = R.string.supportRealTimeNetworkSpeed_summary),
+                    clickable = true,
+                    onClick = onNavigateToNetworkSpeed,
+                    checked = uiState.statusBar.networkSpeed.supportRealTime,
+                    onCheckedChange = {
+                        onEvent(SystemUIEvent.StatusBar.NetWorkSpeedChange(uiState.statusBar.networkSpeed.copy(supportRealTime = it)))
+                    }
+                )
+            })
+
+            items.add(stringResource(id = R.string.updateStatusBarClockEverySecond_title) to {
+                SwitchItem(
+                    title = stringResource(id = R.string.updateStatusBarClockEverySecond_title),
+                    summary = stringResource(id = R.string.updateStatusBarClockEverySecond_summary),
+                    icon = ImageVector.vectorResource(id = R.drawable.nest_clock_farsight_digital),
+                    checked = uiState.statusBar.updateStatusBarClockEverySecond,
+                    onCheckedChange = { onEvent(SystemUIEvent.StatusBar.UpdateStatusBarClockEverySecond(it)) }
+                )
+            })
+
+            items.add(stringResource(id = R.string.alignStatusBarContentToTop_title) to {
+                SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.padding),
+                    title = stringResource(R.string.alignStatusBarContentToTop_title),
+                    summary = stringResource(R.string.alignStatusBarContentToTop_summary),
+                    checked = uiState.statusBar.alignStatusBarContentToTop,
+                    onCheckedChange = { onEvent(SystemUIEvent.StatusBar.AlignContentToTop(it)) }
+                )
+            })
+
+            items.add(stringResource(id = R.string.reverseStatusBarLayout_title) to {
+                SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.padding),
+                    title = stringResource(R.string.reverseStatusBarLayout_title),
+                    summary = stringResource(R.string.reverseStatusBarLayout_summary),
+                    checked = uiState.statusBar.reverseStatusBarLayout,
+                    onCheckedChange = { onEvent(SystemUIEvent.StatusBar.ReverseLayout(it)) }
+                )
+            })
+
+            items.add(stringResource(id = R.string.showColoredNotificationIcons_title) to {
+                SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.notifications),
+                    title = stringResource(id = R.string.showColoredNotificationIcons_title),
+                    summary = stringResource(id = R.string.showColoredNotificationIcons_summary),
+                    checked = uiState.statusBar.showColoredNotificationIcons,
+                    onCheckedChange = { onEvent(SystemUIEvent.StatusBar.ShowColoredNotificationIcons(it)) }
+                )
+            })
+
+            items.sortWith { a, b -> collator.compare(a.first, b.first) }
+            items.forEachIndexed { index, item ->
+                item.second()
+                if (index < items.size - 1) {
+                    OneUICardDivider()
                 }
             }
         }
 
         // Quick Settings Section
-        DividerText(R.string.qs)
-        Surface(
-            shape = RoundedCornerShape(28.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column {
-                val items = mutableListOf<Pair<String, @Composable () -> Unit>>()
+        OneUISection(R.string.qs) {
+            val items = mutableListOf<Pair<String, @Composable () -> Unit>>()
 
-                if (ONE_UI_VERSION < 80500) {
-                    items.add(stringResource(id = R.string.addBrightnessProgressToQsBar_title) to {
-                        SwitchItem(
-                            icon = ImageVector.vectorResource(id = R.drawable.light_mode),
-                            title = stringResource(id = R.string.addBrightnessProgressToQsBar_title),
-                            checked = uiState.qs.addBrightnessProgressToQsBar,
-                            onCheckedChange = { onEvent(SystemUIEvent.QS.AddBrightnessProgressToQsBar(it)) }
-                        )
-                    })
-
-                    items.add(stringResource(id = R.string.addVolumeProgressToQsBar_title) to {
-                        SwitchItem(
-                            icon = ImageVector.vectorResource(id = R.drawable.music_note),
-                            title = stringResource(id = R.string.addVolumeProgressToQsBar_title),
-                            checked = uiState.qs.addVolumeProgressToQsBar,
-                            onCheckedChange = { onEvent(SystemUIEvent.QS.AddVolumeProgressToQsBar(it)) }
-                        )
-                    })
-
-                    items.add(stringResource(id = R.string.alwaysExpandQsTileChunk_title) to {
-                        SwitchItem(
-                            icon = ImageVector.vectorResource(id = R.drawable.expand),
-                            title = stringResource(id = R.string.alwaysExpandQsTileChunk_title),
-                            checked = uiState.qs.alwaysExpandQsTileChunk,
-                            onCheckedChange = { onEvent(SystemUIEvent.QS.AlwaysExpandQsTileChunk(it)) }
-                        )
-                    })
-
-                    items.add(stringResource(id = R.string.alwaysShowTimeDateOnQs_title) to {
-                        SwitchItem(
-                            title = stringResource(id = R.string.alwaysShowTimeDateOnQs_title),
-                            icon = ImageVector.vectorResource(id = R.drawable.nest_clock_farsight_digital),
-                            checked = uiState.qs.alwaysShowTimeDateOnQs,
-                            onCheckedChange = { onEvent(SystemUIEvent.QS.AlwaysShowTimeDateOnQs(it)) }
-                        )
-                    })
-                }
-
-                items.add(stringResource(id = R.string.disableDeviceControlUiOverride_title) to {
-                    SwitchItem(
-                        icon = ImageVector.vectorResource(id = R.drawable.tile_medium),
-                        title = stringResource(id = R.string.disableDeviceControlUiOverride_title),
-                        summary = stringResource(id = R.string.disableDeviceControlUiOverride_summary),
-                        checked = uiState.qs.disableDeviceControlUiOverride,
-                        onCheckedChange = { onEvent(SystemUIEvent.QS.DisableDeviceControlUiOverride(it)) }
-                    )
-                })
-
-                items.add(stringResource(id = R.string.enableExtraBrightnessOutdoorMode_title) to {
+            if (ONE_UI_VERSION < 80500) {
+                items.add(stringResource(id = R.string.addBrightnessProgressToQsBar_title) to {
                     SwitchItem(
                         icon = ImageVector.vectorResource(id = R.drawable.light_mode),
-                        title = stringResource(id = R.string.enableExtraBrightnessOutdoorMode_title),
-                        summary = stringResource(id = R.string.enableExtraBrightnessOutdoorMode_summary),
-                        checked = uiState.qs.enableExtraBrightnessOutdoorMode,
-                        onCheckedChange = { onEvent(SystemUIEvent.QS.EnableExtraBrightnessOutdoorMode(it)) }
+                        title = stringResource(id = R.string.addBrightnessProgressToQsBar_title),
+                        checked = uiState.qs.addBrightnessProgressToQsBar,
+                        onCheckedChange = { onEvent(SystemUIEvent.QS.AddBrightnessProgressToQsBar(it)) }
                     )
                 })
 
-                if (Build.VERSION.SDK_INT == Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                    items.add(stringResource(id = R.string.hideDeviceControlQsTile_title) to {
-                        SwitchItem(
-                            icon = ImageVector.vectorResource(id = R.drawable.tile_medium),
-                            title = stringResource(id = R.string.hideDeviceControlQsTile_title),
-                            checked = uiState.qs.hideDeviceControlQsTile,
-                            onCheckedChange = { onEvent(SystemUIEvent.QS.HideDeviceControlQsTile(it)) }
-                        )
-                    })
+                items.add(stringResource(id = R.string.addVolumeProgressToQsBar_title) to {
+                    SwitchItem(
+                        icon = ImageVector.vectorResource(id = R.drawable.music_note),
+                        title = stringResource(id = R.string.addVolumeProgressToQsBar_title),
+                        checked = uiState.qs.addVolumeProgressToQsBar,
+                        onCheckedChange = { onEvent(SystemUIEvent.QS.AddVolumeProgressToQsBar(it)) }
+                    )
+                })
 
-                    items.add(stringResource(id = R.string.hideSmartViewQsTile_title) to {
-                        SwitchItem(
-                            icon = ImageVector.vectorResource(id = R.drawable.tile_medium),
-                            title = stringResource(id = R.string.hideSmartViewQsTile_title),
-                            checked = uiState.qs.hideSmartViewQsTile,
-                            onCheckedChange = { onEvent(SystemUIEvent.QS.HideSmartViewQsTile(it)) }
-                        )
-                    })
-                }
+                items.add(stringResource(id = R.string.alwaysExpandQsTileChunk_title) to {
+                    SwitchItem(
+                        icon = ImageVector.vectorResource(id = R.drawable.expand),
+                        title = stringResource(id = R.string.alwaysExpandQsTileChunk_title),
+                        checked = uiState.qs.alwaysExpandQsTileChunk,
+                        onCheckedChange = { onEvent(SystemUIEvent.QS.AlwaysExpandQsTileChunk(it)) }
+                    )
+                })
 
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
-                    if (ONE_UI_VERSION < 80500) {
-                        items.add(stringResource(id = R.string.hideQsBarMediaPlayer_title) to {
-                            SwitchItem(
-                                icon = ImageVector.vectorResource(id = R.drawable.tile_medium),
-                                title = stringResource(id = R.string.hideQsBarMediaPlayer_title),
-                                checked = uiState.qs.hideQsBarMediaPlayer,
-                                onCheckedChange = { onEvent(SystemUIEvent.QS.HideQsBarMediaPlayer(it)) }
-                            )
-                        })
+                items.add(stringResource(id = R.string.alwaysShowTimeDateOnQs_title) to {
+                    SwitchItem(
+                        title = stringResource(id = R.string.alwaysShowTimeDateOnQs_title),
+                        icon = ImageVector.vectorResource(id = R.drawable.nest_clock_farsight_digital),
+                        checked = uiState.qs.alwaysShowTimeDateOnQs,
+                        onCheckedChange = { onEvent(SystemUIEvent.QS.AlwaysShowTimeDateOnQs(it)) }
+                    )
+                })
+            }
 
-                        items.add(stringResource(id = R.string.hideQsBarNearbyDevicesAndDeviceControl_title) to {
-                            SwitchItem(
-                                icon = ImageVector.vectorResource(id = R.drawable.tile_medium),
-                                title = stringResource(id = R.string.hideQsBarNearbyDevicesAndDeviceControl_title),
-                                checked = uiState.qs.hideQsBarNearbyDevicesAndDeviceControl,
-                                onCheckedChange = { onEvent(SystemUIEvent.QS.HideQsBarNearbyDevicesAndDeviceControl(it)) }
-                            )
-                        })
+            items.add(stringResource(id = R.string.disableDeviceControlUiOverride_title) to {
+                SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.tile_medium),
+                    title = stringResource(id = R.string.disableDeviceControlUiOverride_title),
+                    summary = stringResource(id = R.string.disableDeviceControlUiOverride_summary),
+                    checked = uiState.qs.disableDeviceControlUiOverride,
+                    onCheckedChange = { onEvent(SystemUIEvent.QS.DisableDeviceControlUiOverride(it)) }
+                )
+            })
 
-                        items.add(stringResource(id = R.string.hideQsBarSmartViewAndModes_title) to {
-                            SwitchItem(
-                                icon = ImageVector.vectorResource(id = R.drawable.tile_medium),
-                                title = stringResource(id = R.string.hideQsBarSmartViewAndModes_title),
-                                checked = uiState.qs.hideQsBarSmartViewAndModes,
-                                onCheckedChange = { onEvent(SystemUIEvent.QS.HideQsBarSmartViewAndModes(it)) }
-                            )
-                        })
-                    }
+            items.add(stringResource(id = R.string.enableExtraBrightnessOutdoorMode_title) to {
+                SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.light_mode),
+                    title = stringResource(id = R.string.enableExtraBrightnessOutdoorMode_title),
+                    summary = stringResource(id = R.string.enableExtraBrightnessOutdoorMode_summary),
+                    checked = uiState.qs.enableExtraBrightnessOutdoorMode,
+                    onCheckedChange = { onEvent(SystemUIEvent.QS.EnableExtraBrightnessOutdoorMode(it)) }
+                )
+            })
 
-                    items.add(stringResource(id = R.string.hideQsBarSecurityFooter_title) to {
-                        SwitchItem(
-                            icon = ImageVector.vectorResource(id = R.drawable.tile_medium),
-                            title = stringResource(id = R.string.hideQsBarSecurityFooter_title),
-                            summary = stringResource(id = R.string.hideQsBarSecurityFooter_summary),
-                            checked = uiState.qs.hideQsBarSecurityFooter,
-                            onCheckedChange = { onEvent(SystemUIEvent.QS.HideQsBarSecurityFooter(it)) }
-                        )
-                    })
-
-                    items.add(stringResource(id = R.string.hideQsBarDataUsage_title) to {
-                        SwitchItem(
-                            icon = ImageVector.vectorResource(id = R.drawable.tile_medium),
-                            title = stringResource(id = R.string.hideQsBarDataUsage_title),
-                            checked = uiState.qs.hideQsBarDataUsage,
-                            onCheckedChange = { onEvent(SystemUIEvent.QS.HideQsBarDataUsage(it)) }
-                        )
-                    })
-                }
-
-                items.add(stringResource(id = R.string.hideQsLabels_title) to {
+            if (Build.VERSION.SDK_INT == Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                items.add(stringResource(id = R.string.hideDeviceControlQsTile_title) to {
                     SwitchItem(
                         icon = ImageVector.vectorResource(id = R.drawable.tile_medium),
-                        title = stringResource(id = R.string.hideQsLabels_title),
-                        checked = uiState.qs.hideQsLabels,
-                        onCheckedChange = { onEvent(SystemUIEvent.QS.HideQsLabels(it)) }
+                        title = stringResource(id = R.string.hideDeviceControlQsTile_title),
+                        checked = uiState.qs.hideDeviceControlQsTile,
+                        onCheckedChange = { onEvent(SystemUIEvent.QS.HideDeviceControlQsTile(it)) }
                     )
                 })
 
-                if (ONE_UI_VERSION >= 80000) {
-                    items.add(stringResource(id = R.string.quickQsTileCount_title) to {
-                        val tileCounts = listOf(0, 7, 8, 9)
-                        SelectItem(
+                items.add(stringResource(id = R.string.hideSmartViewQsTile_title) to {
+                    SwitchItem(
+                        icon = ImageVector.vectorResource(id = R.drawable.tile_medium),
+                        title = stringResource(id = R.string.hideSmartViewQsTile_title),
+                        checked = uiState.qs.hideSmartViewQsTile,
+                        onCheckedChange = { onEvent(SystemUIEvent.QS.HideSmartViewQsTile(it)) }
+                    )
+                })
+            }
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+                if (ONE_UI_VERSION < 80500) {
+                    items.add(stringResource(id = R.string.hideQsBarMediaPlayer_title) to {
+                        SwitchItem(
                             icon = ImageVector.vectorResource(id = R.drawable.tile_medium),
-                            title = stringResource(id = R.string.quickQsTileCount_title),
-                            entries = listOf(stringResource(id = R.string.quickQsTileCount_default)) +
-                                tileCounts.drop(1).map { it.toString() },
-                            selectedIndex = tileCounts.indexOf(uiState.qs.quickQsTileCount),
-                            onSelectedIndexChange = {
-                                onEvent(SystemUIEvent.QS.QuickQsTileCount(tileCounts[it]))
-                            }
+                            title = stringResource(id = R.string.hideQsBarMediaPlayer_title),
+                            checked = uiState.qs.hideQsBarMediaPlayer,
+                            onCheckedChange = { onEvent(SystemUIEvent.QS.HideQsBarMediaPlayer(it)) }
+                        )
+                    })
+
+                    items.add(stringResource(id = R.string.hideQsBarNearbyDevicesAndDeviceControl_title) to {
+                        SwitchItem(
+                            icon = ImageVector.vectorResource(id = R.drawable.tile_medium),
+                            title = stringResource(id = R.string.hideQsBarNearbyDevicesAndDeviceControl_title),
+                            checked = uiState.qs.hideQsBarNearbyDevicesAndDeviceControl,
+                            onCheckedChange = { onEvent(SystemUIEvent.QS.HideQsBarNearbyDevicesAndDeviceControl(it)) }
+                        )
+                    })
+
+                    items.add(stringResource(id = R.string.hideQsBarSmartViewAndModes_title) to {
+                        SwitchItem(
+                            icon = ImageVector.vectorResource(id = R.drawable.tile_medium),
+                            title = stringResource(id = R.string.hideQsBarSmartViewAndModes_title),
+                            checked = uiState.qs.hideQsBarSmartViewAndModes,
+                            onCheckedChange = { onEvent(SystemUIEvent.QS.HideQsBarSmartViewAndModes(it)) }
+                        )
+                    })
+                } else {
+                    items.add(stringResource(id = R.string.expandQsSlidersInLandscape_title) to {
+                        SwitchItem(
+                            icon = ImageVector.vectorResource(id = R.drawable.expand),
+                            title = stringResource(id = R.string.expandQsSlidersInLandscape_title),
+                            summary = stringResource(id = R.string.expandQsSlidersInLandscape_summary),
+                            checked = uiState.qs.expandQsSlidersInLandscape,
+                            onCheckedChange = { onEvent(SystemUIEvent.QS.ExpandQsSlidersInLandscape(it)) }
                         )
                     })
                 }
 
-                if (Build.VERSION.SDK_INT == Build.VERSION_CODES.UPSIDE_DOWN_CAKE &&
-                    ONE_UI_VERSION in 60100 until 70000
-                ) {
-                    items.add(stringResource(id = R.string.hideQuickQsTiles_title) to {
-                        SwitchItem(
-                            icon = ImageVector.vectorResource(id = R.drawable.tile_medium),
-                            title = stringResource(id = R.string.hideQuickQsTiles_title),
-                            summary = stringResource(id = R.string.hideQuickQsTiles_summary),
-                            checked = uiState.qs.hideQuickQsTiles,
-                            onCheckedChange = { onEvent(SystemUIEvent.QS.HideQuickQsTiles(it)) }
-                        )
-                    })
-                }
-
-                if (ONE_UI_VERSION >= 80500) {
-                    items.add(stringResource(id = R.string.hideAudioEraserBanner_title) to {
-                        SwitchItem(
-                            icon = ImageVector.vectorResource(id = R.drawable.tile_medium),
-                            title = stringResource(id = R.string.hideAudioEraserBanner_title),
-                            summary = stringResource(id = R.string.hideAudioEraserBanner_summary),
-                            checked = uiState.qs.hideAudioEraserBanner,
-                            onCheckedChange = { onEvent(SystemUIEvent.QS.HideAudioEraserBanner(it)) }
-                        )
-                    })
-                }
-
-                items.add(stringResource(id = R.string.disableHighBrightnessDialog_title) to {
+                items.add(stringResource(id = R.string.hideQsBarSecurityFooter_title) to {
                     SwitchItem(
-                        icon = ImageVector.vectorResource(id = R.drawable.brightness_auto),
-                        title = stringResource(id = R.string.disableHighBrightnessDialog_title),
-                        summary = stringResource(id = R.string.disableHighBrightnessDialog_summary),
-                        checked = uiState.qs.disableHighBrightnessDialog,
-                        onCheckedChange = { onEvent(SystemUIEvent.QS.DisableHighBrightnessDialog(it)) }
+                        icon = ImageVector.vectorResource(id = R.drawable.tile_medium),
+                        title = stringResource(id = R.string.hideQsBarSecurityFooter_title),
+                        summary = stringResource(id = R.string.hideQsBarSecurityFooter_summary),
+                        checked = uiState.qs.hideQsBarSecurityFooter,
+                        onCheckedChange = { onEvent(SystemUIEvent.QS.HideQsBarSecurityFooter(it)) }
                     )
                 })
 
-                items.add(stringResource(id = R.string.openCalendarWhenTappingDate_title) to {
+                items.add(stringResource(id = R.string.hideQsBarDataUsage_title) to {
                     SwitchItem(
-                        icon = ImageVector.vectorResource(id = R.drawable.today),
-                        title = stringResource(id = R.string.openCalendarWhenTappingDate_title),
-                        checked = uiState.qs.openCalendarWhenTappingDate,
-                        onCheckedChange = { onEvent(SystemUIEvent.QS.OpenCalendarWhenTappingDate(it)) }
+                        icon = ImageVector.vectorResource(id = R.drawable.tile_medium),
+                        title = stringResource(id = R.string.hideQsBarDataUsage_title),
+                        checked = uiState.qs.hideQsBarDataUsage,
+                        onCheckedChange = { onEvent(SystemUIEvent.QS.HideQsBarDataUsage(it)) }
                     )
                 })
+            }
 
-                items.add(stringResource(id = R.string.openClockWhenTappingTime_title) to {
-                    SwitchItem(
-                        icon = ImageVector.vectorResource(id = R.drawable.nest_clock_farsight_digital),
-                        title = stringResource(id = R.string.openClockWhenTappingTime_title),
-                        checked = uiState.qs.openClockWhenTappingTime,
-                        onCheckedChange = { onEvent(SystemUIEvent.QS.OpenClockWhenTappingTime(it)) }
-                    )
-                })
+            items.add(stringResource(id = R.string.hideQsLabels_title) to {
+                SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.tile_medium),
+                    title = stringResource(id = R.string.hideQsLabels_title),
+                    checked = uiState.qs.hideQsLabels,
+                    onCheckedChange = { onEvent(SystemUIEvent.QS.HideQsLabels(it)) }
+                )
+            })
 
-                items.add(stringResource(id = R.string.modifyQSClockTextSize_title) to {
-                    var size by remember { mutableFloatStateOf(uiState.qs.qsClockTextSize) }
-                    var expanded by rememberSaveable { mutableStateOf(false) }
-                    Column {
-                        SwitchItem(
-                            title = stringResource(id = R.string.modifyQSClockTextSize_title),
-                            modifier = Modifier.animateContentSize(),
-                            summary = if (uiState.qs.modifyQSClockTextSize) " %.1fsp".format(size) else null,
-                            icon = ImageVector.vectorResource(id = R.drawable.format_size),
-                            clickable = true,
-                            onClick = { expanded = !expanded },
-                            checked = uiState.qs.modifyQSClockTextSize,
-                            onCheckedChange = { onEvent(SystemUIEvent.QS.ModifyQSClockTextSize(it)) }
-                        )
-                        AnimatedVisibility(expanded && uiState.qs.modifyQSClockTextSize) {
-                            Slider(
-                                value = size,
-                                onValueChange = { size = it },
-                                modifier = Modifier.padding(start = 32.dp, end = 32.dp, bottom = 16.dp),
-                                valueRange = 15f..70f,
-                                onValueChangeFinished = { onEvent(SystemUIEvent.QS.QSClockTextSize(size)) }
-                            )
+            if (ONE_UI_VERSION >= 80000) {
+                items.add(stringResource(id = R.string.quickQsTileCount_title) to {
+                    val tileCounts = listOf(0, 7, 8, 9)
+                    SelectItem(
+                        icon = ImageVector.vectorResource(id = R.drawable.tile_medium),
+                        title = stringResource(id = R.string.quickQsTileCount_title),
+                        entries = listOf(stringResource(id = R.string.quickQsTileCount_default)) +
+                            tileCounts.drop(1).map { it.toString() },
+                        selectedIndex = tileCounts.indexOf(uiState.qs.quickQsTileCount),
+                        onSelectedIndexChange = {
+                            onEvent(SystemUIEvent.QS.QuickQsTileCount(tileCounts[it]))
                         }
-                    }
-                })
-
-                items.add(stringResource(id = R.string.setQsClockMonospaced_title) to {
-                    SwitchItem(
-                        icon = ImageVector.vectorResource(id = R.drawable.format_letter_spacing),
-                        title = stringResource(id = R.string.setQsClockMonospaced_title),
-                        checked = uiState.qs.setQsClockMonospaced,
-                        onCheckedChange = { onEvent(SystemUIEvent.QS.SetQsClockMonospaced(it)) }
                     )
                 })
+            }
 
-                items.add(stringResource(id = R.string.showTraditionalChineseDateOnQS_title) to {
+            if (Build.VERSION.SDK_INT == Build.VERSION_CODES.UPSIDE_DOWN_CAKE &&
+                ONE_UI_VERSION in 60100 until 70000
+            ) {
+                items.add(stringResource(id = R.string.hideQuickQsTiles_title) to {
                     SwitchItem(
-                        icon = ImageVector.vectorResource(id = R.drawable.today),
-                        title = stringResource(id = R.string.showTraditionalChineseDateOnQS_title),
-                        checked = uiState.qs.showTraditionalChineseDateOnQS,
-                        onCheckedChange = { onEvent(SystemUIEvent.QS.ShowTraditionalChineseDateOnQS(it)) }
+                        icon = ImageVector.vectorResource(id = R.drawable.tile_medium),
+                        title = stringResource(id = R.string.hideQuickQsTiles_title),
+                        summary = stringResource(id = R.string.hideQuickQsTiles_summary),
+                        checked = uiState.qs.hideQuickQsTiles,
+                        onCheckedChange = { onEvent(SystemUIEvent.QS.HideQuickQsTiles(it)) }
                     )
                 })
+            }
 
-                items.add(stringResource(id = R.string.turnOn5gQsTile_title) to {
-                    if (Build.VERSION.SDK_INT == Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                        SwitchItem(
-                            icon = ImageVector.vectorResource(id = R.drawable.five_g),
-                            title = stringResource(id = R.string.turnOn5gQsTile_title),
-                            summary = stringResource(id = R.string.turnOn5gQsTile_summary),
-                            checked = uiState.qs.turnOn5gQsTile,
-                            onCheckedChange = { onEvent(SystemUIEvent.QS.TurnOn5gQsTile(it)) }
-                        )
-                    } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
-                        ListItem(
-                            headlineContent = { Text(stringResource(id = R.string.turnOn5gQsTile_title), style = MaterialTheme.typography.titleMedium) },
-                            leadingContent = {
-                                Icon(
-                                    ImageVector.vectorResource(id = R.drawable.five_g),
-                                    stringResource(id = R.string.turnOn5gQsTile_title),
-                                    tint = MaterialTheme.colorScheme.primary
-                                )
-                            },
-                            supportingContent = { Text(stringResource(id = R.string.root5gQsTile_summary), style = MaterialTheme.typography.bodyMedium) },
-                            modifier = Modifier.padding(vertical = 4.dp),
-                            colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+            if (ONE_UI_VERSION >= 80500) {
+                items.add(stringResource(id = R.string.hideAudioEraserBanner_title) to {
+                    SwitchItem(
+                        icon = ImageVector.vectorResource(id = R.drawable.tile_medium),
+                        title = stringResource(id = R.string.hideAudioEraserBanner_title),
+                        summary = stringResource(id = R.string.hideAudioEraserBanner_summary),
+                        checked = uiState.qs.hideAudioEraserBanner,
+                        onCheckedChange = { onEvent(SystemUIEvent.QS.HideAudioEraserBanner(it)) }
+                    )
+                })
+            }
+
+            items.add(stringResource(id = R.string.disableHighBrightnessDialog_title) to {
+                SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.brightness_auto),
+                    title = stringResource(id = R.string.disableHighBrightnessDialog_title),
+                    summary = stringResource(id = R.string.disableHighBrightnessDialog_summary),
+                    checked = uiState.qs.disableHighBrightnessDialog,
+                    onCheckedChange = { onEvent(SystemUIEvent.QS.DisableHighBrightnessDialog(it)) }
+                )
+            })
+
+            items.add(stringResource(id = R.string.openCalendarWhenTappingDate_title) to {
+                SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.today),
+                    title = stringResource(id = R.string.openCalendarWhenTappingDate_title),
+                    checked = uiState.qs.openCalendarWhenTappingDate,
+                    onCheckedChange = { onEvent(SystemUIEvent.QS.OpenCalendarWhenTappingDate(it)) }
+                )
+            })
+
+            items.add(stringResource(id = R.string.openClockWhenTappingTime_title) to {
+                SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.nest_clock_farsight_digital),
+                    title = stringResource(id = R.string.openClockWhenTappingTime_title),
+                    checked = uiState.qs.openClockWhenTappingTime,
+                    onCheckedChange = { onEvent(SystemUIEvent.QS.OpenClockWhenTappingTime(it)) }
+                )
+            })
+
+            items.add(stringResource(id = R.string.modifyQSClockTextSize_title) to {
+                var size by remember { mutableFloatStateOf(uiState.qs.qsClockTextSize) }
+                var expanded by rememberSaveable { mutableStateOf(false) }
+                Column {
+                    SwitchItem(
+                        title = stringResource(id = R.string.modifyQSClockTextSize_title),
+                        modifier = Modifier.animateContentSize(),
+                        summary = if (uiState.qs.modifyQSClockTextSize) " %.1fsp".format(size) else null,
+                        icon = ImageVector.vectorResource(id = R.drawable.format_size),
+                        clickable = true,
+                        onClick = { expanded = !expanded },
+                        checked = uiState.qs.modifyQSClockTextSize,
+                        onCheckedChange = { onEvent(SystemUIEvent.QS.ModifyQSClockTextSize(it)) }
+                    )
+                    AnimatedVisibility(expanded && uiState.qs.modifyQSClockTextSize) {
+                        Slider(
+                            value = size,
+                            onValueChange = { size = it },
+                            modifier = Modifier.padding(start = 32.dp, end = 32.dp, bottom = 16.dp),
+                            valueRange = 15f..70f,
+                            onValueChangeFinished = { onEvent(SystemUIEvent.QS.QSClockTextSize(size)) }
                         )
                     }
-                })
-
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
-                    items.add(stringResource(id = R.string.immersiveModeQsTile_title) to {
-                        ListItem(
-                            headlineContent = { Text(stringResource(id = R.string.immersiveModeQsTile_title), style = MaterialTheme.typography.titleMedium) },
-                            leadingContent = {
-                                Icon(
-                                    ImageVector.vectorResource(id = R.drawable.immersive_mode),
-                                    stringResource(id = R.string.immersiveModeQsTile_title),
-                                    tint = MaterialTheme.colorScheme.primary
-                                )
-                            },
-                            supportingContent = { Text(stringResource(id = R.string.rootImmersiveModeQsTile_summary), style = MaterialTheme.typography.bodyMedium) },
-                            modifier = Modifier.padding(vertical = 4.dp),
-                            colors = ListItemDefaults.colors(containerColor = Color.Transparent)
-                        )
-                    })
                 }
+            })
 
-                items.sortWith { a, b -> collator.compare(a.first, b.first) }
-                items.forEachIndexed { index, item ->
-                    item.second()
-                    if (index < items.size - 1) {
-                        HorizontalDivider(
-                            modifier = Modifier.padding(horizontal = 16.dp),
-                            thickness = 0.5.dp,
-                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-                        )
-                    }
+            items.add(stringResource(id = R.string.setQsClockMonospaced_title) to {
+                SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.format_letter_spacing),
+                    title = stringResource(id = R.string.setQsClockMonospaced_title),
+                    checked = uiState.qs.setQsClockMonospaced,
+                    onCheckedChange = { onEvent(SystemUIEvent.QS.SetQsClockMonospaced(it)) }
+                )
+            })
+
+            items.add(stringResource(id = R.string.showTraditionalChineseDateOnQS_title) to {
+                SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.today),
+                    title = stringResource(id = R.string.showTraditionalChineseDateOnQS_title),
+                    checked = uiState.qs.showTraditionalChineseDateOnQS,
+                    onCheckedChange = { onEvent(SystemUIEvent.QS.ShowTraditionalChineseDateOnQS(it)) }
+                )
+            })
+
+            items.add(stringResource(id = R.string.turnOn5gQsTile_title) to {
+                if (Build.VERSION.SDK_INT == Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                    SwitchItem(
+                        icon = ImageVector.vectorResource(id = R.drawable.five_g),
+                        title = stringResource(id = R.string.turnOn5gQsTile_title),
+                        summary = stringResource(id = R.string.turnOn5gQsTile_summary),
+                        checked = uiState.qs.turnOn5gQsTile,
+                        onCheckedChange = { onEvent(SystemUIEvent.QS.TurnOn5gQsTile(it)) }
+                    )
+                } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+                    ListItem(
+                        headlineContent = { Text(stringResource(id = R.string.turnOn5gQsTile_title), style = MaterialTheme.typography.titleMedium) },
+                        leadingContent = {
+                            Icon(
+                                ImageVector.vectorResource(id = R.drawable.five_g),
+                                stringResource(id = R.string.turnOn5gQsTile_title),
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        },
+                        supportingContent = { Text(stringResource(id = R.string.root5gQsTile_summary), style = MaterialTheme.typography.bodyMedium) },
+                        modifier = Modifier.padding(vertical = 4.dp),
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+                    )
+                }
+            })
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+                items.add(stringResource(id = R.string.immersiveModeQsTile_title) to {
+                    ListItem(
+                        headlineContent = { Text(stringResource(id = R.string.immersiveModeQsTile_title), style = MaterialTheme.typography.titleMedium) },
+                        leadingContent = {
+                            Icon(
+                                ImageVector.vectorResource(id = R.drawable.immersive_mode),
+                                stringResource(id = R.string.immersiveModeQsTile_title),
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        },
+                        supportingContent = { Text(stringResource(id = R.string.rootImmersiveModeQsTile_summary), style = MaterialTheme.typography.bodyMedium) },
+                        modifier = Modifier.padding(vertical = 4.dp),
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+                    )
+                })
+            }
+
+            items.sortWith { a, b -> collator.compare(a.first, b.first) }
+            items.forEachIndexed { index, item ->
+                item.second()
+                if (index < items.size - 1) {
+                    OneUICardDivider()
                 }
             }
         }
 
         // AOD Section
-        DividerText(R.string.aod)
-        Surface(
-            shape = RoundedCornerShape(28.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column {
-                val items = mutableListOf<Pair<String, @Composable () -> Unit>>()
+        OneUISection(R.string.aod) {
+            val items = mutableListOf<Pair<String, @Composable () -> Unit>>()
 
-                items.add(stringResource(id = R.string.aodLockSupportLunar_title) to {
-                    SwitchItem(
-                        icon = ImageVector.vectorResource(id = R.drawable.today),
-                        title = stringResource(id = R.string.aodLockSupportLunar_title),
-                        checked = uiState.aod.aodLockSupportLunar,
-                        onCheckedChange = { onEvent(SystemUIEvent.AOD.AODLockSupportLunar(it)) }
-                    )
-                })
+            items.add(stringResource(id = R.string.aodLockSupportLunar_title) to {
+                SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.today),
+                    title = stringResource(id = R.string.aodLockSupportLunar_title),
+                    checked = uiState.aod.aodLockSupportLunar,
+                    onCheckedChange = { onEvent(SystemUIEvent.AOD.AODLockSupportLunar(it)) }
+                )
+            })
 
-                items.add(stringResource(id = R.string.disableLockscreenWidgetBlur_title) to {
-                    SwitchItem(
-                        icon = ImageVector.vectorResource(id = R.drawable.mobile_screensaver),
-                        title = stringResource(id = R.string.disableLockscreenWidgetBlur_title),
-                        summary = stringResource(id = R.string.disableLockscreenWidgetBlur_summary),
-                        checked = uiState.aod.disableLockscreenWidgetBlur,
-                        onCheckedChange = { onEvent(SystemUIEvent.AOD.DisableLockscreenWidgetBlur(it)) }
-                    )
-                })
+            items.add(stringResource(id = R.string.disableLockscreenWidgetBlur_title) to {
+                SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.mobile_screensaver),
+                    title = stringResource(id = R.string.disableLockscreenWidgetBlur_title),
+                    summary = stringResource(id = R.string.disableLockscreenWidgetBlur_summary),
+                    checked = uiState.aod.disableLockscreenWidgetBlur,
+                    onCheckedChange = { onEvent(SystemUIEvent.AOD.DisableLockscreenWidgetBlur(it)) }
+                )
+            })
 
-                items.add(stringResource(id = R.string.removeWidgetBackgrounds_title) to {
-                    SwitchItem(
-                        icon = ImageVector.vectorResource(id = R.drawable.mobile_screensaver),
-                        title = stringResource(id = R.string.removeWidgetBackgrounds_title),
-                        summary = stringResource(id = R.string.removeWidgetBackgrounds_summary),
-                        checked = uiState.aod.removeWidgetBackgrounds,
-                        onCheckedChange = { onEvent(SystemUIEvent.AOD.RemoveWidgetBackgrounds(it)) }
-                    )
-                })
+            items.add(stringResource(id = R.string.removeWidgetBackgrounds_title) to {
+                SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.mobile_screensaver),
+                    title = stringResource(id = R.string.removeWidgetBackgrounds_title),
+                    summary = stringResource(id = R.string.removeWidgetBackgrounds_summary),
+                    checked = uiState.aod.removeWidgetBackgrounds,
+                    onCheckedChange = { onEvent(SystemUIEvent.AOD.RemoveWidgetBackgrounds(it)) }
+                )
+            })
 
-                items.add(stringResource(id = R.string.hideAODStatusBar_title) to {
-                    SwitchItem(
-                        icon = ImageVector.vectorResource(id = R.drawable.battery),
-                        title = stringResource(id = R.string.hideAODStatusBar_title),
-                        checked = uiState.aod.hideAODStatusBar,
-                        onCheckedChange = { onEvent(SystemUIEvent.AOD.HideAODStatusBar(it)) }
-                    )
-                })
+            items.add(stringResource(id = R.string.hideAODStatusBar_title) to {
+                SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.battery),
+                    title = stringResource(id = R.string.hideAODStatusBar_title),
+                    checked = uiState.aod.hideAODStatusBar,
+                    onCheckedChange = { onEvent(SystemUIEvent.AOD.HideAODStatusBar(it)) }
+                )
+            })
 
-                items.add(stringResource(id = R.string.edgeLightingDoubleTapToOpenApp_title) to {
-                    SwitchItem(
-                        icon = ImageVector.vectorResource(id = R.drawable.mobile_screensaver),
-                        title = stringResource(id = R.string.edgeLightingDoubleTapToOpenApp_title),
-                        summary = stringResource(id = R.string.edgeLightingDoubleTapToOpenApp_summary),
-                        checked = uiState.aod.edgeLightingDoubleTapToOpenApp,
-                        onCheckedChange = { onEvent(SystemUIEvent.AOD.EdgeLightingDoubleTapToOpenApp(it)) }
-                    )
-                })
+            items.add(stringResource(id = R.string.edgeLightingDoubleTapToOpenApp_title) to {
+                SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.mobile_screensaver),
+                    title = stringResource(id = R.string.edgeLightingDoubleTapToOpenApp_title),
+                    summary = stringResource(id = R.string.edgeLightingDoubleTapToOpenApp_summary),
+                    checked = uiState.aod.edgeLightingDoubleTapToOpenApp,
+                    onCheckedChange = { onEvent(SystemUIEvent.AOD.EdgeLightingDoubleTapToOpenApp(it)) }
+                )
+            })
 
-                items.add(stringResource(id = R.string.edgeLightingShowBrightWhenOffScreen_title) to {
-                    SwitchItem(
-                        icon = ImageVector.vectorResource(id = R.drawable.mobile_screensaver),
-                        title = stringResource(id = R.string.edgeLightingShowBrightWhenOffScreen_title),
-                        summary = stringResource(id = R.string.edgeLightingShowBrightWhenOffScreen_summary),
-                        checked = uiState.aod.edgeLightingShowBrightWhenOffScreen,
-                        onCheckedChange = { onEvent(SystemUIEvent.AOD.EdgeLightingShowBrightWhenOffScreen(it)) }
-                    )
-                })
+            items.add(stringResource(id = R.string.edgeLightingShowBrightWhenOffScreen_title) to {
+                SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.mobile_screensaver),
+                    title = stringResource(id = R.string.edgeLightingShowBrightWhenOffScreen_title),
+                    summary = stringResource(id = R.string.edgeLightingShowBrightWhenOffScreen_summary),
+                    checked = uiState.aod.edgeLightingShowBrightWhenOffScreen,
+                    onCheckedChange = { onEvent(SystemUIEvent.AOD.EdgeLightingShowBrightWhenOffScreen(it)) }
+                )
+            })
 
-                items.add(stringResource(id = R.string.hideAODChargingInfo_title) to {
-                    SwitchItem(
-                        icon = ImageVector.vectorResource(id = R.drawable.battery),
-                        title = stringResource(id = R.string.hideAODChargingInfo_title),
-                        checked = uiState.aod.hideAODChargingInfo,
-                        onCheckedChange = { onEvent(SystemUIEvent.AOD.HideAODChargingInfo(it)) }
-                    )
-                })
+            items.add(stringResource(id = R.string.hideAODChargingInfo_title) to {
+                SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.battery),
+                    title = stringResource(id = R.string.hideAODChargingInfo_title),
+                    checked = uiState.aod.hideAODChargingInfo,
+                    onCheckedChange = { onEvent(SystemUIEvent.AOD.HideAODChargingInfo(it)) }
+                )
+            })
 
-                items.add(stringResource(id = R.string.removeAODBrightnessLimit_title) to {
-                    SwitchItem(
-                        icon = ImageVector.vectorResource(id = R.drawable.light_mode),
-                        title = stringResource(id = R.string.removeAODBrightnessLimit_title),
-                        summary = stringResource(id = R.string.removeAODBrightnessLimit_summary),
-                        checked = uiState.aod.removeAODBrightnessLimit,
-                        onCheckedChange = { onEvent(SystemUIEvent.AOD.RemoveAODBrightnessLimit(it)) }
-                    )
-                })
+            items.add(stringResource(id = R.string.removeAODBrightnessLimit_title) to {
+                SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.light_mode),
+                    title = stringResource(id = R.string.removeAODBrightnessLimit_title),
+                    summary = stringResource(id = R.string.removeAODBrightnessLimit_summary),
+                    checked = uiState.aod.removeAODBrightnessLimit,
+                    onCheckedChange = { onEvent(SystemUIEvent.AOD.RemoveAODBrightnessLimit(it)) }
+                )
+            })
 
-                items.sortWith { a, b -> collator.compare(a.first, b.first) }
-                items.forEachIndexed { index, item ->
-                    item.second()
-                    if (index < items.size - 1) {
-                        HorizontalDivider(
-                            modifier = Modifier.padding(horizontal = 16.dp),
-                            thickness = 0.5.dp,
-                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-                        )
-                    }
+            items.sortWith { a, b -> collator.compare(a.first, b.first) }
+            items.forEachIndexed { index, item ->
+                item.second()
+                if (index < items.size - 1) {
+                    OneUICardDivider()
                 }
             }
         }
 
         // Notification Section
-        DividerText(R.string.notification)
-        Surface(
-            shape = RoundedCornerShape(28.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column {
-                val items = mutableListOf<Pair<String, @Composable () -> Unit>>()
+        OneUISection(R.string.notification) {
+            val items = mutableListOf<Pair<String, @Composable () -> Unit>>()
 
-                items.add(stringResource(id = R.string.autoExpandNotifications_title) to {
-                    SwitchItem(
-                        icon = ImageVector.vectorResource(id = R.drawable.notifications),
-                        title = stringResource(id = R.string.autoExpandNotifications_title),
-                        checked = uiState.notification.autoExpandNotifications,
-                        onCheckedChange = { onEvent(SystemUIEvent.Notification.AutoExpandNotifications(it)) }
-                    )
-                })
+            items.add(stringResource(id = R.string.autoExpandNotifications_title) to {
+                SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.notifications),
+                    title = stringResource(id = R.string.autoExpandNotifications_title),
+                    checked = uiState.notification.autoExpandNotifications,
+                    onCheckedChange = { onEvent(SystemUIEvent.Notification.AutoExpandNotifications(it)) }
+                )
+            })
 
-                items.add(stringResource(id = R.string.disableNotificationGrouping_title) to {
-                    SwitchItem(
-                        icon = ImageVector.vectorResource(id = R.drawable.notifications),
-                        title = stringResource(id = R.string.disableNotificationGrouping_title),
-                        summary = stringResource(id = R.string.disableNotificationGrouping_summary),
-                        checked = uiState.notification.disableNotificationGrouping,
-                        onCheckedChange = { onEvent(SystemUIEvent.Notification.DisableNotificationGrouping(it)) }
-                    )
-                })
+            items.add(stringResource(id = R.string.disableNotificationGrouping_title) to {
+                SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.notifications),
+                    title = stringResource(id = R.string.disableNotificationGrouping_title),
+                    summary = stringResource(id = R.string.disableNotificationGrouping_summary),
+                    checked = uiState.notification.disableNotificationGrouping,
+                    onCheckedChange = { onEvent(SystemUIEvent.Notification.DisableNotificationGrouping(it)) }
+                )
+            })
 
-                items.add(stringResource(id = R.string.disableNotificationShadows_title) to {
-                    SwitchItem(
-                        icon = ImageVector.vectorResource(id = R.drawable.notifications),
-                        title = stringResource(id = R.string.disableNotificationShadows_title),
-                        summary = stringResource(id = R.string.disableNotificationShadows_summary),
-                        checked = uiState.other.disableNotificationShadows,
-                        onCheckedChange = { onEvent(SystemUIEvent.Other.DisableNotificationShadows(it)) }
-                    )
-                })
+            items.add(stringResource(id = R.string.disableNotificationShadows_title) to {
+                SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.notifications),
+                    title = stringResource(id = R.string.disableNotificationShadows_title),
+                    summary = stringResource(id = R.string.disableNotificationShadows_summary),
+                    checked = uiState.other.disableNotificationShadows,
+                    onCheckedChange = { onEvent(SystemUIEvent.Other.DisableNotificationShadows(it)) }
+                )
+            })
 
-                items.add(stringResource(id = R.string.enableNotificationExpansionAnimation_title) to {
-                    SwitchItem(
-                        icon = ImageVector.vectorResource(id = R.drawable.expand),
-                        title = stringResource(id = R.string.enableNotificationExpansionAnimation_title),
-                        summary = stringResource(id = R.string.enableNotificationExpansionAnimation_summary),
-                        checked = uiState.other.enableNotificationExpansionAnimation,
-                        onCheckedChange = { onEvent(SystemUIEvent.Other.EnableNotificationExpansionAnimation(it)) }
-                    )
-                })
+            items.add(stringResource(id = R.string.enableNotificationExpansionAnimation_title) to {
+                SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.expand),
+                    title = stringResource(id = R.string.enableNotificationExpansionAnimation_title),
+                    summary = stringResource(id = R.string.enableNotificationExpansionAnimation_summary),
+                    checked = uiState.other.enableNotificationExpansionAnimation,
+                    onCheckedChange = { onEvent(SystemUIEvent.Other.EnableNotificationExpansionAnimation(it)) }
+                )
+            })
 
-                items.add(stringResource(id = R.string.hideOngoingActivityMedia_title) to {
-                    val selectedPackages = uiState.notification.hideOngoingActivityMediaPackages
-                        .split(",").map { it.trim() }.filter { it.isNotEmpty() }.toSet()
-                    SwitchItem(
-                        icon = ImageVector.vectorResource(id = R.drawable.music_note),
-                        title = stringResource(id = R.string.hideOngoingActivityMedia_title),
-                        summary = if (uiState.notification.hideOngoingActivityMedia && selectedPackages.isNotEmpty()) {
-                            stringResource(R.string.app_picker_selected_count, selectedPackages.size)
-                        } else {
-                            stringResource(id = R.string.hideOngoingActivityMedia_summary)
-                        },
-                        clickable = true,
-                        onClick = onNavigateToAppPicker,
-                        checked = uiState.notification.hideOngoingActivityMedia,
-                        onCheckedChange = {
-                            onEvent(SystemUIEvent.Notification.HideOngoingActivityMedia(it))
-                            if (it && selectedPackages.isEmpty()) onNavigateToAppPicker()
-                        }
-                    )
-                })
-
-                items.sortWith { a, b -> collator.compare(a.first, b.first) }
-                items.forEachIndexed { index, item ->
-                    item.second()
-                    if (index < items.size - 1) {
-                        HorizontalDivider(
-                            modifier = Modifier.padding(horizontal = 16.dp),
-                            thickness = 0.5.dp,
-                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-                        )
+            items.add(stringResource(id = R.string.hideOngoingActivityMedia_title) to {
+                val selectedPackages = uiState.notification.hideOngoingActivityMediaPackages
+                    .split(",").map { it.trim() }.filter { it.isNotEmpty() }.toSet()
+                SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.music_note),
+                    title = stringResource(id = R.string.hideOngoingActivityMedia_title),
+                    summary = if (uiState.notification.hideOngoingActivityMedia && selectedPackages.isNotEmpty()) {
+                        stringResource(R.string.app_picker_selected_count, selectedPackages.size)
+                    } else {
+                        stringResource(id = R.string.hideOngoingActivityMedia_summary)
+                    },
+                    clickable = true,
+                    onClick = onNavigateToAppPicker,
+                    checked = uiState.notification.hideOngoingActivityMedia,
+                    onCheckedChange = {
+                        onEvent(SystemUIEvent.Notification.HideOngoingActivityMedia(it))
+                        if (it && selectedPackages.isEmpty()) onNavigateToAppPicker()
                     }
+                )
+            })
+
+            items.sortWith { a, b -> collator.compare(a.first, b.first) }
+            items.forEachIndexed { index, item ->
+                item.second()
+                if (index < items.size - 1) {
+                    OneUICardDivider()
                 }
             }
         }
 
         // Music Waves Section
-        DividerText(R.string.music_waves)
-        Surface(
-            shape = RoundedCornerShape(28.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column {
-                SwitchItem(
-                    icon = ImageVector.vectorResource(id = R.drawable.music_note),
-                    title = stringResource(id = R.string.customizeMusicWaves_title),
-                    summary = stringResource(id = R.string.customizeMusicWaves_summary),
-                    checked = uiState.musicWaves.customizeMusicWaves,
-                    onCheckedChange = { onEvent(SystemUIEvent.MusicWaves.CustomizeMusicWaves(it)) }
-                )
-                AnimatedVisibility(uiState.musicWaves.customizeMusicWaves) {
-                    Column {
-                        val sliders = listOf(
-                            R.string.numWaves_title to { val v = uiState.musicWaves.numWaves.toFloat(); v to { it: Float -> onEvent(SystemUIEvent.MusicWaves.NumWaves(it.toInt())) } },
-                            R.string.cycleCount_title to { val v = uiState.musicWaves.cycleCount.toFloat(); v to { it: Float -> onEvent(SystemUIEvent.MusicWaves.CycleCount(it.toInt())) } },
-                            R.string.phaseShift_title to { val v = uiState.musicWaves.phaseShift; v to { it: Float -> onEvent(SystemUIEvent.MusicWaves.PhaseShift(it)) } },
-                            R.string.stepX_title to { val v = uiState.musicWaves.stepX.toFloat(); v to { it: Float -> onEvent(SystemUIEvent.MusicWaves.StepX(it.toInt())) } }
-                        )
-                        sliders.forEach { (label, dataProvider) ->
-                            val data = dataProvider()
-                            val value = data.first
-                            val callback = data.second
-                            val range = when(label) {
-                                R.string.numWaves_title -> 0f..2f
-                                R.string.cycleCount_title -> 1f..10f
-                                R.string.phaseShift_title -> -0.1f..0.1f
-                                R.string.stepX_title -> 1f..50f
-                                else -> 0f..1f
-                            }
-                            HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                            var tempValue by remember { mutableFloatStateOf(value) }
-                            ListItem(
-                                headlineContent = { Text(stringResource(label)) },
-                                supportingContent = { Slider(value = tempValue, onValueChange = { tempValue = it }, valueRange = range, onValueChangeFinished = { callback(tempValue) }) },
-                                trailingContent = { Text(if (label == R.string.phaseShift_title) "%.3f".format(tempValue) else tempValue.toInt().toString()) },
-                                colors = ListItemDefaults.colors(containerColor = Color.Transparent)
-                            )
+        OneUISection(R.string.music_waves) {
+            SwitchItem(
+                icon = ImageVector.vectorResource(id = R.drawable.music_note),
+                title = stringResource(id = R.string.customizeMusicWaves_title),
+                summary = stringResource(id = R.string.customizeMusicWaves_summary),
+                checked = uiState.musicWaves.customizeMusicWaves,
+                onCheckedChange = { onEvent(SystemUIEvent.MusicWaves.CustomizeMusicWaves(it)) }
+            )
+            AnimatedVisibility(uiState.musicWaves.customizeMusicWaves) {
+                Column {
+                    val sliders = listOf(
+                        R.string.numWaves_title to { val v = uiState.musicWaves.numWaves.toFloat(); v to { it: Float -> onEvent(SystemUIEvent.MusicWaves.NumWaves(it.toInt())) } },
+                        R.string.cycleCount_title to { val v = uiState.musicWaves.cycleCount.toFloat(); v to { it: Float -> onEvent(SystemUIEvent.MusicWaves.CycleCount(it.toInt())) } },
+                        R.string.phaseShift_title to { val v = uiState.musicWaves.phaseShift; v to { it: Float -> onEvent(SystemUIEvent.MusicWaves.PhaseShift(it)) } },
+                        R.string.stepX_title to { val v = uiState.musicWaves.stepX.toFloat(); v to { it: Float -> onEvent(SystemUIEvent.MusicWaves.StepX(it.toInt())) } }
+                    )
+                    sliders.forEach { (label, dataProvider) ->
+                        val data = dataProvider()
+                        val value = data.first
+                        val callback = data.second
+                        val range = when(label) {
+                            R.string.numWaves_title -> 0f..2f
+                            R.string.cycleCount_title -> 1f..10f
+                            R.string.phaseShift_title -> -0.1f..0.1f
+                            R.string.stepX_title -> 1f..50f
+                            else -> 0f..1f
                         }
+                        OneUICardDivider()
+                        var tempValue by remember { mutableFloatStateOf(value) }
+                        ListItem(
+                            headlineContent = { Text(stringResource(label)) },
+                            supportingContent = { Slider(value = tempValue, onValueChange = { tempValue = it }, valueRange = range, onValueChangeFinished = { callback(tempValue) }) },
+                            trailingContent = { Text(if (label == R.string.phaseShift_title) "%.3f".format(tempValue) else tempValue.toInt().toString()) },
+                            colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+                        )
                     }
                 }
-                HorizontalDivider(
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                    thickness = 0.5.dp,
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+            }
+            OneUICardDivider()
+            SwitchItem(
+                icon = ImageVector.vectorResource(id = R.drawable.music_note),
+                title = stringResource(id = R.string.seekbarFps_title),
+                summary = stringResource(id = R.string.seekbarFps_summary),
+                checked = uiState.musicWaves.seekbarFpsCap > 0,
+                onCheckedChange = { onEvent(SystemUIEvent.SeekbarFps.EnableSeekbarFps(it)) }
+            )
+            AnimatedVisibility(visible = uiState.musicWaves.seekbarFpsCap > 0) {
+                val cap = uiState.musicWaves.seekbarFpsCap
+                ListItem(
+                    headlineContent = { Text(stringResource(id = R.string.seekbarFps_rate)) },
+                    supportingContent = {
+                        Slider(
+                            value = cap.toFloat(),
+                            onValueChange = { onEvent(SystemUIEvent.SeekbarFps.SetSeekbarFps(it.toInt())) },
+                            valueRange = 15f..120f,
+                            steps = 6
+                        )
+                    },
+                    trailingContent = { Text("$cap fps") },
+                    colors = ListItemDefaults.colors(containerColor = Color.Transparent)
                 )
-                SwitchItem(
-                    icon = ImageVector.vectorResource(id = R.drawable.music_note),
-                    title = stringResource(id = R.string.seekbarFps_title),
-                    summary = stringResource(id = R.string.seekbarFps_summary),
-                    checked = uiState.musicWaves.seekbarFpsCap > 0,
-                    onCheckedChange = { onEvent(SystemUIEvent.SeekbarFps.EnableSeekbarFps(it)) }
-                )
-                AnimatedVisibility(visible = uiState.musicWaves.seekbarFpsCap > 0) {
-                    val cap = uiState.musicWaves.seekbarFpsCap
-                    ListItem(
-                        headlineContent = { Text(stringResource(id = R.string.seekbarFps_rate)) },
-                        supportingContent = {
-                            Slider(
-                                value = cap.toFloat(),
-                                onValueChange = { onEvent(SystemUIEvent.SeekbarFps.SetSeekbarFps(it.toInt())) },
-                                valueRange = 15f..120f,
-                                steps = 6
-                            )
-                        },
-                        trailingContent = { Text("$cap fps") },
-                        colors = ListItemDefaults.colors(containerColor = Color.Transparent)
-                    )
-                }
             }
         }
 
         // Other Section
-        DividerText(R.string.other)
-        Surface(
-            shape = RoundedCornerShape(28.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column {
-                val items = mutableListOf<Pair<String, @Composable () -> Unit>>()
+        OneUISection(R.string.other) {
+            val items = mutableListOf<Pair<String, @Composable () -> Unit>>()
 
-                items.add(stringResource(id = R.string.customPowerMenu_title) to {
-                    var expanded by rememberSaveable { mutableStateOf(false) }
-                    Column {
-                        SwitchItem(
-                            icon = ImageVector.vectorResource(id = R.drawable.power_settings_new),
-                            title = stringResource(id = R.string.customPowerMenu_title),
-                            summary = stringResource(id = R.string.customPowerMenu_summary),
-                            clickable = true,
-                            onClick = { expanded = !expanded },
-                            checked = uiState.other.customPowerMenu,
-                            onCheckedChange = { onEvent(SystemUIEvent.Other.CustomPowerMenu(it)) }
-                        )
-                        AnimatedVisibility(expanded && uiState.other.customPowerMenu) {
-                            PowerMenuActionEditor(actions = uiState.other.powerMenuActions, onActionsChange = { onEvent(SystemUIEvent.Other.PowerMenuActions(it)) })
-                        }
+            items.add(stringResource(id = R.string.customPowerMenu_title) to {
+                var expanded by rememberSaveable { mutableStateOf(false) }
+                Column {
+                    SwitchItem(
+                        icon = ImageVector.vectorResource(id = R.drawable.power_settings_new),
+                        title = stringResource(id = R.string.customPowerMenu_title),
+                        summary = stringResource(id = R.string.customPowerMenu_summary),
+                        clickable = true,
+                        onClick = { expanded = !expanded },
+                        checked = uiState.other.customPowerMenu,
+                        onCheckedChange = { onEvent(SystemUIEvent.Other.CustomPowerMenu(it)) }
+                    )
+                    AnimatedVisibility(expanded && uiState.other.customPowerMenu) {
+                        PowerMenuActionEditor(actions = uiState.other.powerMenuActions, onActionsChange = { onEvent(SystemUIEvent.Other.PowerMenuActions(it)) })
                     }
-                })
-
-                items.add(stringResource(id = R.string.disableMediaPlayerMarquee_title) to {
-                    SwitchItem(
-                        icon = ImageVector.vectorResource(id = R.drawable.music_note),
-                        title = stringResource(id = R.string.disableMediaPlayerMarquee_title),
-                        summary = stringResource(id = R.string.disableMediaPlayerMarquee_summary),
-                        checked = uiState.other.disableMediaPlayerMarquee,
-                        onCheckedChange = { onEvent(SystemUIEvent.Other.DisableMediaPlayerMarquee(it)) }
-                    )
-                })
-
-                items.add(stringResource(id = R.string.disableProgressBarOutline_title) to {
-                    SwitchItem(
-                        icon = ImageVector.vectorResource(id = R.drawable.music_note),
-                        title = stringResource(id = R.string.disableProgressBarOutline_title),
-                        summary = stringResource(id = R.string.disableProgressBarOutline_summary),
-                        checked = uiState.other.disableProgressBarOutline,
-                        onCheckedChange = { onEvent(SystemUIEvent.Other.DisableProgressBarOutline(it)) }
-                    )
-                })
-
-                items.add(stringResource(id = R.string.disableScreenshotCaptureSound_title) to {
-                    SwitchItem(
-                        icon = ImageVector.vectorResource(id = R.drawable.screenshot),
-                        title = stringResource(id = R.string.disableScreenshotCaptureSound_title),
-                        checked = uiState.other.disableScreenshotCaptureSound,
-                        onCheckedChange = { onEvent(SystemUIEvent.Other.DisableScreenshotCaptureSound(it)) }
-                    )
-                })
-
-                items.add(stringResource(id = R.string.enable5BarSignalStrength_title) to {
-                    SwitchItem(
-                        icon = ImageVector.vectorResource(id = R.drawable.sim_card),
-                        title = stringResource(id = R.string.enable5BarSignalStrength_title),
-                        summary = stringResource(id = R.string.enable5BarSignalStrength_summary),
-                        checked = uiState.other.enable5BarSignalStrength,
-                        onCheckedChange = { onEvent(SystemUIEvent.Other.Enable5BarSignalStrength(it)) }
-                    )
-                })
-
-                items.add(stringResource(id = R.string.hideCutoutInReversePortrait_title) to {
-                    SwitchItem(
-                        icon = ImageVector.vectorResource(id = R.drawable.camera),
-                        title = stringResource(id = R.string.hideCutoutInReversePortrait_title),
-                        summary = stringResource(id = R.string.hideCutoutInReversePortrait_summary),
-                        checked = uiState.other.hideCutoutInReversePortrait,
-                        onCheckedChange = { onEvent(SystemUIEvent.Other.HideCutoutInReversePortrait(it)) }
-                    )
-                })
-
-                items.add(stringResource(id = R.string.useBreezyWeather_title) to {
-                    SwitchItem(
-                        icon = ImageVector.vectorResource(id = R.drawable.partly_cloudy_day),
-                        title = stringResource(id = R.string.useBreezyWeather_title),
-                        summary = stringResource(id = R.string.useBreezyWeather_summary),
-                        checked = uiState.other.useBreezyWeather,
-                        onCheckedChange = { onEvent(SystemUIEvent.Other.UseBreezyWeather(it)) }
-                    )
-                })
-
-                items.add(stringResource(id = R.string.hideLockscreenEmergencyButton_title) to {
-                    SwitchItem(
-                        icon = ImageVector.vectorResource(id = R.drawable.block),
-                        title = stringResource(R.string.hideLockscreenEmergencyButton_title),
-                        summary = stringResource(R.string.hideLockscreenEmergencyButton_summary),
-                        checked = uiState.other.hideLockscreenEmergencyButton,
-                        onCheckedChange = { onEvent(SystemUIEvent.Other.HideLockscreenEmergencyButton(it)) }
-                    )
-                })
-
-                items.add(stringResource(id = R.string.allowLowBatteryFlashlight_title) to {
-                    SwitchItem(
-                        icon = ImageVector.vectorResource(id = R.drawable.light_mode),
-                        title = stringResource(id = R.string.allowLowBatteryFlashlight_title),
-                        summary = stringResource(id = R.string.allowLowBatteryFlashlight_summary),
-                        checked = uiState.other.allowLowBatteryFlashlight,
-                        onCheckedChange = { onEvent(SystemUIEvent.Other.AllowLowBatteryFlashlight(it)) }
-                    )
-                })
-
-                if (ONE_UI_VERSION >= 80500) {
-                    items.add(stringResource(id = R.string.deferFaceUnlockUntilSwipe_title) to {
-                        SwitchItem(
-                            icon = ImageVector.vectorResource(id = R.drawable.lock_open),
-                            title = stringResource(R.string.deferFaceUnlockUntilSwipe_title),
-                            summary = stringResource(R.string.deferFaceUnlockUntilSwipe_summary),
-                            checked = uiState.other.deferFaceUnlockUntilSwipe,
-                            onCheckedChange = { onEvent(SystemUIEvent.Other.DeferFaceUnlockUntilSwipe(it)) }
-                        )
-                    })
                 }
+            })
 
-                items.sortWith { a, b -> collator.compare(a.first, b.first) }
-                items.forEachIndexed { index, item ->
-                    item.second()
-                    if (index < items.size - 1) {
-                        HorizontalDivider(
-                            modifier = Modifier.padding(horizontal = 16.dp),
-                            thickness = 0.5.dp,
-                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-                        )
-                    }
+            items.add(stringResource(id = R.string.disableMediaPlayerMarquee_title) to {
+                SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.music_note),
+                    title = stringResource(id = R.string.disableMediaPlayerMarquee_title),
+                    summary = stringResource(id = R.string.disableMediaPlayerMarquee_summary),
+                    checked = uiState.other.disableMediaPlayerMarquee,
+                    onCheckedChange = { onEvent(SystemUIEvent.Other.DisableMediaPlayerMarquee(it)) }
+                )
+            })
+
+            items.add(stringResource(id = R.string.disableProgressBarOutline_title) to {
+                SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.music_note),
+                    title = stringResource(id = R.string.disableProgressBarOutline_title),
+                    summary = stringResource(id = R.string.disableProgressBarOutline_summary),
+                    checked = uiState.other.disableProgressBarOutline,
+                    onCheckedChange = { onEvent(SystemUIEvent.Other.DisableProgressBarOutline(it)) }
+                )
+            })
+
+            items.add(stringResource(id = R.string.disableScreenshotCaptureSound_title) to {
+                SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.screenshot),
+                    title = stringResource(id = R.string.disableScreenshotCaptureSound_title),
+                    checked = uiState.other.disableScreenshotCaptureSound,
+                    onCheckedChange = { onEvent(SystemUIEvent.Other.DisableScreenshotCaptureSound(it)) }
+                )
+            })
+
+            items.add(stringResource(id = R.string.enable5BarSignalStrength_title) to {
+                SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.sim_card),
+                    title = stringResource(id = R.string.enable5BarSignalStrength_title),
+                    summary = stringResource(id = R.string.enable5BarSignalStrength_summary),
+                    checked = uiState.other.enable5BarSignalStrength,
+                    onCheckedChange = { onEvent(SystemUIEvent.Other.Enable5BarSignalStrength(it)) }
+                )
+            })
+
+            items.add(stringResource(id = R.string.hideCutoutInReversePortrait_title) to {
+                SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.camera),
+                    title = stringResource(id = R.string.hideCutoutInReversePortrait_title),
+                    summary = stringResource(id = R.string.hideCutoutInReversePortrait_summary),
+                    checked = uiState.other.hideCutoutInReversePortrait,
+                    onCheckedChange = { onEvent(SystemUIEvent.Other.HideCutoutInReversePortrait(it)) }
+                )
+            })
+
+            items.add(stringResource(id = R.string.useBreezyWeather_title) to {
+                SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.partly_cloudy_day),
+                    title = stringResource(id = R.string.useBreezyWeather_title),
+                    summary = stringResource(id = R.string.useBreezyWeather_summary),
+                    checked = uiState.other.useBreezyWeather,
+                    onCheckedChange = { onEvent(SystemUIEvent.Other.UseBreezyWeather(it)) }
+                )
+            })
+
+            items.add(stringResource(id = R.string.hideLockscreenEmergencyButton_title) to {
+                SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.block),
+                    title = stringResource(R.string.hideLockscreenEmergencyButton_title),
+                    summary = stringResource(R.string.hideLockscreenEmergencyButton_summary),
+                    checked = uiState.other.hideLockscreenEmergencyButton,
+                    onCheckedChange = { onEvent(SystemUIEvent.Other.HideLockscreenEmergencyButton(it)) }
+                )
+            })
+
+            items.add(stringResource(id = R.string.allowLowBatteryFlashlight_title) to {
+                SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.light_mode),
+                    title = stringResource(id = R.string.allowLowBatteryFlashlight_title),
+                    summary = stringResource(id = R.string.allowLowBatteryFlashlight_summary),
+                    checked = uiState.other.allowLowBatteryFlashlight,
+                    onCheckedChange = { onEvent(SystemUIEvent.Other.AllowLowBatteryFlashlight(it)) }
+                )
+            })
+
+            if (ONE_UI_VERSION >= 80500) {
+                items.add(stringResource(id = R.string.deferFaceUnlockUntilSwipe_title) to {
+                    SwitchItem(
+                        icon = ImageVector.vectorResource(id = R.drawable.lock_open),
+                        title = stringResource(R.string.deferFaceUnlockUntilSwipe_title),
+                        summary = stringResource(R.string.deferFaceUnlockUntilSwipe_summary),
+                        checked = uiState.other.deferFaceUnlockUntilSwipe,
+                        onCheckedChange = { onEvent(SystemUIEvent.Other.DeferFaceUnlockUntilSwipe(it)) }
+                    )
+                })
+            }
+
+            items.sortWith { a, b -> collator.compare(a.first, b.first) }
+            items.forEachIndexed { index, item ->
+                item.second()
+                if (index < items.size - 1) {
+                    OneUICardDivider()
                 }
             }
         }
     }
 }
 
-@Composable
-private fun DividerText(text: String) = Text(
-    text = text,
-    modifier = Modifier.padding(start = 24.dp, top = 24.dp, end = 24.dp, bottom = 8.dp),
-    style = MaterialTheme.typography.titleSmall,
-    color = MaterialTheme.colorScheme.primary,
-)
 
-@Composable
-private fun DividerText(@StringRes id: Int) = DividerText(stringResource(id))
-
+@SettingsRow
 @Composable
 private fun PowerMenuActionEditor(
     actions: List<PowerMenuAction>,
@@ -1416,6 +1364,7 @@ sealed interface SystemUIEvent {
         @JvmInline value class ChargingCurrentOffset(val value: Int) : StatusBar
         data class NetWorkSpeedChange(val value: NetWorkSpeed) : StatusBar
         @JvmInline value class AlignContentToTop(val value: Boolean) : StatusBar
+        @JvmInline value class ReverseLayout(val value: Boolean) : StatusBar
         @JvmInline value class ShowColoredNotificationIcons(val value: Boolean) : StatusBar        @JvmInline value class StatusBarClockFormat(val value: String) : StatusBar
         @JvmInline value class StatusBarClockTextScale(val value: Float) : StatusBar
         @JvmInline value class StatusBarLeftPaddingDp(val value: Float) : StatusBar
@@ -1433,6 +1382,7 @@ sealed interface SystemUIEvent {
         @JvmInline value class HideDeviceControlQsTile(val value: Boolean) : QS
         @JvmInline value class HideSmartViewQsTile(val value: Boolean) : QS
         @JvmInline value class HideQsBarMediaPlayer(val value: Boolean) : QS
+        @JvmInline value class ExpandQsSlidersInLandscape(val value: Boolean) : QS
         @JvmInline value class HideQsBarNearbyDevicesAndDeviceControl(val value: Boolean) : QS
         @JvmInline value class HideQsBarSecurityFooter(val value: Boolean) : QS
         @JvmInline value class HideQsBarDataUsage(val value: Boolean) : QS
@@ -1537,6 +1487,7 @@ fun SettingViewModel.onSystemUIEvent(event: SystemUIEvent) {
                 is SystemUIEvent.StatusBar.StatusBarMaxNotificationIcons -> systemUI.statusBar.copy(statusBarMaxNotificationIcons = event.value)
                 is SystemUIEvent.StatusBar.StatusBarRightPaddingDp -> systemUI.statusBar.copy(statusBarRightPaddingDp = event.value)
                 is SystemUIEvent.StatusBar.AlignContentToTop -> systemUI.statusBar.copy(alignStatusBarContentToTop = event.value)
+                is SystemUIEvent.StatusBar.ReverseLayout -> systemUI.statusBar.copy(reverseStatusBarLayout = event.value)
                 is SystemUIEvent.StatusBar.ShowColoredNotificationIcons -> systemUI.statusBar.copy(showColoredNotificationIcons = event.value)
                 is SystemUIEvent.StatusBar.UpdateStatusBarClockEverySecond -> systemUI.statusBar.copy(updateStatusBarClockEverySecond = event.value)
             }))
@@ -1550,6 +1501,7 @@ fun SettingViewModel.onSystemUIEvent(event: SystemUIEvent) {
                 is SystemUIEvent.QS.HideDeviceControlQsTile -> systemUI.qs.copy(hideDeviceControlQsTile = event.value)
                 is SystemUIEvent.QS.HideSmartViewQsTile -> systemUI.qs.copy(hideSmartViewQsTile = event.value)
                 is SystemUIEvent.QS.HideQsBarMediaPlayer -> systemUI.qs.copy(hideQsBarMediaPlayer = event.value)
+                is SystemUIEvent.QS.ExpandQsSlidersInLandscape -> systemUI.qs.copy(expandQsSlidersInLandscape = event.value)
                 is SystemUIEvent.QS.HideQsBarNearbyDevicesAndDeviceControl -> systemUI.qs.copy(hideQsBarNearbyDevicesAndDeviceControl = event.value)
                 is SystemUIEvent.QS.HideQsBarSecurityFooter -> systemUI.qs.copy(hideQsBarSecurityFooter = event.value)
                 is SystemUIEvent.QS.HideQsBarDataUsage -> systemUI.qs.copy(hideQsBarDataUsage = event.value)

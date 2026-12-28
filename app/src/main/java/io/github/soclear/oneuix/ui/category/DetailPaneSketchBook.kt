@@ -18,6 +18,7 @@ import io.github.soclear.oneuix.ui.SettingViewModel
 import io.github.soclear.oneuix.ui.component.OneUILayout
 import io.github.soclear.oneuix.ui.component.ForceStopApp
 import io.github.soclear.oneuix.ui.component.SwitchItem
+import io.github.soclear.oneuix.ui.component.OneUICard
 
 @Composable
 fun DetailPaneSketchBook(
@@ -29,21 +30,15 @@ fun DetailPaneSketchBook(
         title = stringResource(id = R.string.sketchbook),
         modifier = modifier
     ) {
-        Surface(
-            shape = RoundedCornerShape(28.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column {
-                ForceStopApp(Package.SKETCH_BOOK)
-                SwitchItem(
-                    icon = ImageVector.vectorResource(id = R.drawable.branding_watermark),
-                    title = stringResource(id = R.string.noAIWatermark_title),
-                    summary = stringResource(id = R.string.noAIWatermark_summary),
-                    checked = uiState.noAIWatermark,
-                    onCheckedChange = { onEvent(SketchBookEvent.NoAIWatermark(it)) }
-                )
-            }
+        OneUICard {
+            ForceStopApp(Package.SKETCH_BOOK)
+            SwitchItem(
+                icon = ImageVector.vectorResource(id = R.drawable.branding_watermark),
+                title = stringResource(id = R.string.noAIWatermark_title),
+                summary = stringResource(id = R.string.noAIWatermark_summary),
+                checked = uiState.noAIWatermark,
+                onCheckedChange = { onEvent(SketchBookEvent.NoAIWatermark(it)) }
+            )
         }
     }
 }

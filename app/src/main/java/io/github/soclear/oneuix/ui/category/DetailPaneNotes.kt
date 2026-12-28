@@ -18,6 +18,7 @@ import io.github.soclear.oneuix.ui.SettingViewModel
 import io.github.soclear.oneuix.ui.component.OneUILayout
 import io.github.soclear.oneuix.ui.component.ForceStopApp
 import io.github.soclear.oneuix.ui.component.SwitchItem
+import io.github.soclear.oneuix.ui.component.OneUICard
 
 @Composable
 fun DetailPaneNotes(
@@ -29,21 +30,15 @@ fun DetailPaneNotes(
         title = stringResource(id = R.string.samsung_notes),
         modifier = modifier
     ) {
-        Surface(
-            shape = RoundedCornerShape(28.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column {
-                ForceStopApp(Package.NOTES)
-                SwitchItem(
-                    icon = ImageVector.vectorResource(id = R.drawable.notes),
-                    title = stringResource(id = R.string.supportAllNotesFeatures_title),
-                    summary = stringResource(id = R.string.supportAllNotesFeatures_summary),
-                    checked = uiState.supportAllNotesFeatures,
-                    onCheckedChange = { onEvent(NotesEvent.SupportAllNotesFeatures(it)) }
-                )
-            }
+        OneUICard {
+            ForceStopApp(Package.NOTES)
+            SwitchItem(
+                icon = ImageVector.vectorResource(id = R.drawable.notes),
+                title = stringResource(id = R.string.supportAllNotesFeatures_title),
+                summary = stringResource(id = R.string.supportAllNotesFeatures_summary),
+                checked = uiState.supportAllNotesFeatures,
+                onCheckedChange = { onEvent(NotesEvent.SupportAllNotesFeatures(it)) }
+            )
         }
     }
 }

@@ -5,6 +5,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
+import io.github.soclear.oneuix.ui.component.OneUICardDivider
+import io.github.soclear.oneuix.ui.component.OneUIPackagePane
 import io.github.soclear.oneuix.R
 import io.github.soclear.oneuix.common.Package
 import io.github.soclear.oneuix.common.Preference
@@ -18,7 +20,10 @@ fun DetailPaneBixby(
     onEvent: (BixbyEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    PackagePane(modifier) {
+    OneUIPackagePane(
+        title = stringResource(id = R.string.bixby),
+        modifier = modifier
+    ) {
         ForceStopApp(Package.BIXBY_AGENT, Package.BIXBY_WAKEUP)
         SwitchItem(
             icon = ImageVector.vectorResource(R.drawable.wifi_link_speed),
@@ -27,6 +32,7 @@ fun DetailPaneBixby(
             checked = uiState.unlockBixbyOfflineProcessing,
             onCheckedChange = { onEvent(BixbyEvent.UnlockOfflineProcessing(it)) },
         )
+        OneUICardDivider()
         SwitchItem(
             icon = ImageVector.vectorResource(R.drawable.phone_forwarded),
             title = stringResource(R.string.supportBixbyCustomWakeup_title),
@@ -34,6 +40,7 @@ fun DetailPaneBixby(
             checked = uiState.supportBixbyCustomWakeup,
             onCheckedChange = { onEvent(BixbyEvent.SupportCustomWakeup(it)) },
         )
+        OneUICardDivider()
         SwitchItem(
             icon = ImageVector.vectorResource(R.drawable.lock_open),
             title = stringResource(R.string.bypassBixbyWakeWordRestrictions_title),

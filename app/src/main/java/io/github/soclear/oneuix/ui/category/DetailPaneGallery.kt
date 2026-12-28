@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
+import io.github.soclear.oneuix.ui.component.OneUICardDivider
 import io.github.soclear.oneuix.R
 import io.github.soclear.oneuix.common.Package
 import io.github.soclear.oneuix.common.Preference
@@ -20,6 +21,7 @@ import io.github.soclear.oneuix.ui.SettingViewModel
 import io.github.soclear.oneuix.ui.component.OneUILayout
 import io.github.soclear.oneuix.ui.component.ForceStopApp
 import io.github.soclear.oneuix.ui.component.SwitchItem
+import io.github.soclear.oneuix.ui.component.OneUICard
 
 @Composable
 fun DetailPaneGallery(
@@ -31,44 +33,30 @@ fun DetailPaneGallery(
         title = stringResource(id = R.string.gallery),
         modifier = modifier
     ) {
-        Surface(
-            shape = RoundedCornerShape(28.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column {
-                ForceStopApp(Package.GALLERY)
-                SwitchItem(
-                    icon = ImageVector.vectorResource(id = R.drawable.photo_library),
-                    title = stringResource(id = R.string.supportAllGallerySettings_title),
-                    summary = stringResource(id = R.string.supportAllGallerySettings_summary),
-                    checked = uiState.supportAllGallerySettings,
-                    onCheckedChange = { onEvent(GalleryEvent.SupportAllGallerySettings(it)) }
-                )
-                HorizontalDivider(
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                    thickness = 0.5.dp,
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-                )
-                SwitchItem(
-                    icon = ImageVector.vectorResource(id = R.drawable.photo_library),
-                    title = stringResource(id = R.string.supportSharedAlbumsInHide_title),
-                    summary = stringResource(id = R.string.supportSharedAlbumsInHide_summary),
-                    checked = uiState.supportSharedAlbumsInHide,
-                    onCheckedChange = { onEvent(GalleryEvent.SupportSharedAlbumsInHide(it)) }
-                )
-                HorizontalDivider(
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                    thickness = 0.5.dp,
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-                )
-                SwitchItem(
-                    icon = ImageVector.vectorResource(id = R.drawable.photo_library),
-                    title = stringResource(id = R.string.hideVideoEditorStudio_title),
-                    checked = uiState.hideVideoEditorStudio,
-                    onCheckedChange = { onEvent(GalleryEvent.HideVideoEditorStudio(it)) }
-                )
-            }
+        OneUICard {
+            ForceStopApp(Package.GALLERY)
+            SwitchItem(
+                icon = ImageVector.vectorResource(id = R.drawable.photo_library),
+                title = stringResource(id = R.string.supportAllGallerySettings_title),
+                summary = stringResource(id = R.string.supportAllGallerySettings_summary),
+                checked = uiState.supportAllGallerySettings,
+                onCheckedChange = { onEvent(GalleryEvent.SupportAllGallerySettings(it)) }
+            )
+            OneUICardDivider()
+            SwitchItem(
+                icon = ImageVector.vectorResource(id = R.drawable.photo_library),
+                title = stringResource(id = R.string.supportSharedAlbumsInHide_title),
+                summary = stringResource(id = R.string.supportSharedAlbumsInHide_summary),
+                checked = uiState.supportSharedAlbumsInHide,
+                onCheckedChange = { onEvent(GalleryEvent.SupportSharedAlbumsInHide(it)) }
+            )
+            OneUICardDivider()
+            SwitchItem(
+                icon = ImageVector.vectorResource(id = R.drawable.photo_library),
+                title = stringResource(id = R.string.hideVideoEditorStudio_title),
+                checked = uiState.hideVideoEditorStudio,
+                onCheckedChange = { onEvent(GalleryEvent.HideVideoEditorStudio(it)) }
+            )
         }
     }
 }

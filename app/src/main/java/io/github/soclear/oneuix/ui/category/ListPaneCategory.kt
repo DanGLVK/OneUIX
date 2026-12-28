@@ -28,8 +28,11 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
+import io.github.soclear.oneuix.ui.component.OneUICardDivider
 import io.github.soclear.oneuix.R
 import io.github.soclear.oneuix.ui.component.OneUILayout
+import io.github.soclear.oneuix.ui.component.OneUICard
+import io.github.soclear.oneuix.ui.component.SettingsRow
 
 @Composable
 fun ListPaneCategory(
@@ -76,50 +79,40 @@ fun ListPaneCategory(
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.padding(start = 16.dp, bottom = 8.dp, top = 8.dp)
                 )
-                Surface(
-                    shape = RoundedCornerShape(28.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column {
-                        items.forEachIndexed { index, it ->
-                            CategoryRow(
-                                label = it.label,
-                                onClick = { onItemClick(it.category) },
-                                leadingContent = it.icon?.let { bitmap ->
-                                    {
-                                        Image(
-                                            bitmap = bitmap,
-                                            contentDescription = it.label,
-                                            modifier = Modifier
-                                                .size(40.dp)
-                                                .clip(RoundedCornerShape(10.dp)),
-                                            contentScale = ContentScale.Fit
-                                        )
-                                    }
-                                }
-                            )
-                            if (index < items.size - 1 || showOther) {
-                                HorizontalDivider(
-                                    modifier = Modifier.padding(horizontal = 16.dp),
-                                    thickness = 0.5.dp,
-                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-                                )
-                            }
-                        }
-                        if (showOther) {
-                            CategoryRow(
-                                label = stringResource(R.string.other),
-                                onClick = { onItemClick(Category.Other) },
-                                leadingContent = {
-                                    Icon(
-                                        imageVector = ImageVector.vectorResource(R.drawable.apps),
-                                        contentDescription = null,
-                                        modifier = Modifier.size(40.dp)
+                OneUICard {
+                    items.forEachIndexed { index, it ->
+                        CategoryRow(
+                            label = it.label,
+                            onClick = { onItemClick(it.category) },
+                            leadingContent = it.icon?.let { bitmap ->
+                                {
+                                    Image(
+                                        bitmap = bitmap,
+                                        contentDescription = it.label,
+                                        modifier = Modifier
+                                            .size(40.dp)
+                                            .clip(RoundedCornerShape(10.dp)),
+                                        contentScale = ContentScale.Fit
                                     )
                                 }
-                            )
+                            }
+                        )
+                        if (index < items.size - 1 || showOther) {
+                            OneUICardDivider()
                         }
+                    }
+                    if (showOther) {
+                        CategoryRow(
+                            label = stringResource(R.string.other),
+                            onClick = { onItemClick(Category.Other) },
+                            leadingContent = {
+                                Icon(
+                                    imageVector = ImageVector.vectorResource(R.drawable.apps),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(40.dp)
+                                )
+                            }
+                        )
                     }
                 }
                 Spacer(modifier = Modifier.height(16.dp))
@@ -128,6 +121,7 @@ fun ListPaneCategory(
     }
 }
 
+@SettingsRow
 @Composable
 private fun CategoryRow(
     label: String,

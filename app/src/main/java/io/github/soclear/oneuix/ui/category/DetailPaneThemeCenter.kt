@@ -18,6 +18,7 @@ import io.github.soclear.oneuix.ui.SettingViewModel
 import io.github.soclear.oneuix.ui.component.OneUILayout
 import io.github.soclear.oneuix.ui.component.ForceStopApp
 import io.github.soclear.oneuix.ui.component.SwitchItem
+import io.github.soclear.oneuix.ui.component.OneUICard
 
 @Composable
 fun DetailPaneThemeCenter(
@@ -29,20 +30,14 @@ fun DetailPaneThemeCenter(
         title = stringResource(id = R.string.theme_center),
         modifier = modifier
     ) {
-        Surface(
-            shape = RoundedCornerShape(28.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column {
-                ForceStopApp(Package.THEME_CENTER)
-                SwitchItem(
-                    icon = ImageVector.vectorResource(id = R.drawable.format_paint),
-                    title = stringResource(id = R.string.setThemeTrialNeverExpired_title),
-                    checked = uiState.setThemeTrialNeverExpired,
-                    onCheckedChange = { onEvent(ThemeCenterEvent.SetThemeTrialNeverExpired(it)) }
-                )
-            }
+        OneUICard {
+            ForceStopApp(Package.THEME_CENTER)
+            SwitchItem(
+                icon = ImageVector.vectorResource(id = R.drawable.format_paint),
+                title = stringResource(id = R.string.setThemeTrialNeverExpired_title),
+                checked = uiState.setThemeTrialNeverExpired,
+                onCheckedChange = { onEvent(ThemeCenterEvent.SetThemeTrialNeverExpired(it)) }
+            )
         }
     }
 }

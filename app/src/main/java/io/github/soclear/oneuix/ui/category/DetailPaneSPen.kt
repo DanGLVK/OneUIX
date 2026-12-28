@@ -18,6 +18,7 @@ import io.github.soclear.oneuix.ui.SettingViewModel
 import io.github.soclear.oneuix.ui.component.OneUILayout
 import io.github.soclear.oneuix.ui.component.ForceStopApp
 import io.github.soclear.oneuix.ui.component.SwitchItem
+import io.github.soclear.oneuix.ui.component.OneUICard
 
 @Composable
 fun DetailPaneSPen(
@@ -29,21 +30,15 @@ fun DetailPaneSPen(
         title = stringResource(id = R.string.spen),
         modifier = modifier
     ) {
-        Surface(
-            shape = RoundedCornerShape(28.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column {
-                ForceStopApp(Package.TRANSLATION)
-                SwitchItem(
-                    icon = ImageVector.vectorResource(id = R.drawable.spen),
-                    title = stringResource(id = R.string.useSPenGoogleTranslate_title),
-                    summary = stringResource(id = R.string.useSPenGoogleTranslate_summary),
-                    checked = uiState.useSPenGoogleTranslate,
-                    onCheckedChange = { onEvent(SPenEvent.UseSPenGoogleTranslate(it)) }
-                )
-            }
+        OneUICard {
+            ForceStopApp(Package.TRANSLATION)
+            SwitchItem(
+                icon = ImageVector.vectorResource(id = R.drawable.spen),
+                title = stringResource(id = R.string.useSPenGoogleTranslate_title),
+                summary = stringResource(id = R.string.useSPenGoogleTranslate_summary),
+                checked = uiState.useSPenGoogleTranslate,
+                onCheckedChange = { onEvent(SPenEvent.UseSPenGoogleTranslate(it)) }
+            )
         }
     }
 }

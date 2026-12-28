@@ -313,6 +313,11 @@
     <string name="launcher">Launcher</string>
     <string name="spen">S Pen</string>
     <string name="sketchbook">Sketchbook</string>
+    <string name="bixby">Bixby</string>
+    <string name="my_files">My Files</string>
+    <string name="samsung_health">Samsung Health</string>
+    <string name="theme_store">Theme Store</string>
+    <string name="nfc">NFC</string>
     <string name="disableMARsAdjustRestrictionMatch_title">Disable MARS restriction matching</string>
     <string name="disableMARsAdjustRestrictionMatch_summary">Neutralizes the MARS (Modernized App Resource Saver) restriction check that blocks background activities</string>
     <string name="whitelistGmsFromMARsAdjustRestrictionMatch_title">Whitelist GMS from MARS restrictions</string>

@@ -35,8 +35,13 @@ import androidx.compose.ui.unit.dp
 import io.github.soclear.oneuix.R
 import io.github.soclear.oneuix.common.Preference.SystemUI.StatusBar.NetWorkSpeed
 import io.github.soclear.oneuix.common.Preference
+import io.github.soclear.oneuix.ui.component.OneUICard
+import io.github.soclear.oneuix.ui.component.OneUICard
+import io.github.soclear.oneuix.ui.component.OneUICard
+import io.github.soclear.oneuix.ui.component.OneUICardDivider
 import io.github.soclear.oneuix.ui.component.SelectItem
 import io.github.soclear.oneuix.ui.component.SwitchItem
+import io.github.soclear.oneuix.ui.component.SettingsRow
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -71,8 +76,10 @@ fun ExtraPaneNetworkSpeed(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
+                .padding(16.dp)
                 .verticalScroll(rememberScrollState())
         ) {
+            OneUICard {
             SwitchItem(
                 title = stringResource(id = R.string.supportRealTimeNetworkSpeed_title),
                 summary = stringResource(id = R.string.supportRealTimeNetworkSpeed_summary),
@@ -82,6 +89,7 @@ fun ExtraPaneNetworkSpeed(
 
             AnimatedVisibility(visible = config.supportRealTime) {
                 Column {
+                    OneUICardDivider()
                     SelectItem(
                         title = stringResource(id = R.string.networkSpeedUnit_title),
                         entries = listOf(
@@ -245,9 +253,11 @@ fun ExtraPaneNetworkSpeed(
                 }
             }
         }
+            }
     }
 }
 
+@SettingsRow
 @Composable
 private fun SliderItem(
     title: String,

@@ -18,6 +18,7 @@ import io.github.soclear.oneuix.ui.SettingViewModel
 import io.github.soclear.oneuix.ui.component.OneUILayout
 import io.github.soclear.oneuix.ui.component.ForceStopApp
 import io.github.soclear.oneuix.ui.component.SwitchItem
+import io.github.soclear.oneuix.ui.component.OneUICard
 
 @Composable
 fun DetailPaneDualApp(
@@ -29,20 +30,14 @@ fun DetailPaneDualApp(
         title = stringResource(id = R.string.dual_app),
         modifier = modifier
     ) {
-        Surface(
-            shape = RoundedCornerShape(28.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column {
-                ForceStopApp(Package.DUAL_APP)
-                SwitchItem(
-                    icon = ImageVector.vectorResource(id = R.drawable.apk_document),
-                    title = stringResource(id = R.string.makeAllUserAppsAvailable_title),
-                    checked = uiState.makeAllUserAppsAvailable,
-                    onCheckedChange = { onEvent(DualAppEvent.MakeAllUserAppsAvailable(it)) }
-                )
-            }
+        OneUICard {
+            ForceStopApp(Package.DUAL_APP)
+            SwitchItem(
+                icon = ImageVector.vectorResource(id = R.drawable.apk_document),
+                title = stringResource(id = R.string.makeAllUserAppsAvailable_title),
+                checked = uiState.makeAllUserAppsAvailable,
+                onCheckedChange = { onEvent(DualAppEvent.MakeAllUserAppsAvailable(it)) }
+            )
         }
     }
 }

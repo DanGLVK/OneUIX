@@ -5,6 +5,10 @@ import android.nfc.NfcAdapter
 import android.provider.Settings
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.clickable
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -37,6 +41,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import io.github.soclear.oneuix.R
 import io.github.soclear.oneuix.common.Preference
+import io.github.soclear.oneuix.ui.component.OneUICardDivider
+import io.github.soclear.oneuix.ui.component.OneUICard
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -90,70 +96,92 @@ fun ExtraPaneNfcCards(
         },
         modifier = modifier
     ) { innerPadding ->
-        PackagePane(Modifier.padding(innerPadding)) {
-            Text(stringResource(R.string.nfc_filter_summary), Modifier.padding(16.dp))
-            listOf(R.string.nfc_mode_off, R.string.nfc_mode_blacklist, R.string.nfc_mode_whitelist)
-                .forEachIndexed { mode, label ->
-                    ListItem(
-                        leadingContent = { RadioButton(selected = uiState.nfcFilterMode == mode, onClick = null) },
-                        modifier = Modifier.clickable { onEvent(NFCEvent.FilterMode(mode)) }
-                    ) {
-                        Text(stringResource(label))
-                    }
-                }
-            Column(Modifier.padding(16.dp)) {
-                Text(stringResource(when {
-                    adapter == null -> R.string.nfc_unavailable
-                    !nfcEnabled -> R.string.nfc_disabled
-                    else -> R.string.nfc_scan_hint
-                }))
-                if (adapter != null && !nfcEnabled) {
-                    TextButton(onClick = { context.startActivity(Intent(Settings.ACTION_NFC_SETTINGS)) }) {
-                        Text(stringResource(R.string.nfc_settings))
-                    }
-                }
-                OutlinedTextField(
-                    value = uid,
-                    onValueChange = {
-                        uid = it.filterNot { c -> c.isWhitespace() || c == ':' || c == '-' }.uppercase()
-                    },
-                    label = { Text("UID") },
-                    singleLine = true,
-                    isError = uid.isNotEmpty() && !validUid,
-                    supportingText = if (uid.isNotEmpty() && !validUid) {
-                        { Text(stringResource(R.string.nfc_uid_invalid)) }
-                    } else null,
-                    modifier = Modifier.fillMaxWidth()
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(16.dp)
+                .verticalScroll(rememberScrollState())
+        ) {
+            OneUICard {
+                Text(
+                    text = stringResource(R.string.nfc_filter_summary),
+                    modifier = Modifier.padding(16.dp),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                OutlinedTextField(
-                    value = note,
-                    onValueChange = { note = it },
-                    label = { Text(stringResource(R.string.nfc_note)) },
-                    modifier = Modifier.fillMaxWidth()
-                )
-                Button(
-                    onClick = {
-                        onEvent(NFCEvent.Cards(cards + (uid to note)))
-                        uid = ""
-                        note = ""
-                    },
-                    enabled = validUid
-                ) { Text(stringResource(R.string.nfc_save)) }
-            }
-            uiState.nfcCards.forEach { (cardUid, cardNote) ->
-                ListItem(
-                    supportingContent = { Text(cardNote) },
-                    trailingContent = {
-                        TextButton(onClick = { onEvent(NFCEvent.Cards(cards - cardUid)) }) {
-                            Text(stringResource(R.string.nfc_delete))
+                listOf(R.string.nfc_mode_off, R.string.nfc_mode_blacklist, R.string.nfc_mode_whitelist)
+                    .forEachIndexed { mode, label ->
+                        ListItem(
+                            leadingContent = { RadioButton(selected = uiState.nfcFilterMode == mode, onClick = null) },
+                            modifier = Modifier.clickable { onEvent(NFCEvent.FilterMode(mode)) }
+                        ) {
+                            Text(stringResource(label))
                         }
-                    },
-                    modifier = Modifier.clickable {
-                        uid = cardUid
-                        note = cardNote
+                        if (mode < 2) OneUICardDivider()
                     }
-                ) {
-                    Text(cardUid)
+            }
+            OneUICard {
+                Column(Modifier.padding(16.dp)) {
+                    Text(stringResource(when {
+                        adapter == null -> R.string.nfc_unavailable
+                        !nfcEnabled -> R.string.nfc_disabled
+                        else -> R.string.nfc_scan_hint
+                    }))
+                    if (adapter != null && !nfcEnabled) {
+                        TextButton(onClick = { context.startActivity(Intent(Settings.ACTION_NFC_SETTINGS)) }) {
+                            Text(stringResource(R.string.nfc_settings))
+                        }
+                    }
+                    OutlinedTextField(
+                        value = uid,
+                        onValueChange = {
+                            uid = it.filterNot { c -> c.isWhitespace() || c == ':' || c == '-' }.uppercase()
+                        },
+                        label = { Text("UID") },
+                        singleLine = true,
+                        isError = uid.isNotEmpty() && !validUid,
+                        supportingText = if (uid.isNotEmpty() && !validUid) {
+                            { Text(stringResource(R.string.nfc_uid_invalid)) }
+                        } else null,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = note,
+                        onValueChange = { note = it },
+                        label = { Text(stringResource(R.string.nfc_note)) },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Button(
+                        onClick = {
+                            onEvent(NFCEvent.Cards(cards + (uid to note)))
+                            uid = ""
+                            note = ""
+                        },
+                        enabled = validUid
+                    ) { Text(stringResource(R.string.nfc_save)) }
+                }
+            }
+            if (uiState.nfcCards.isNotEmpty()) {
+                OneUICard {
+                    val entries = uiState.nfcCards.entries.toList()
+                    entries.forEachIndexed { index, (cardUid, cardNote) ->
+                        ListItem(
+                            supportingContent = { Text(cardNote) },
+                            trailingContent = {
+                                TextButton(onClick = { onEvent(NFCEvent.Cards(cards - cardUid)) }) {
+                                    Text(stringResource(R.string.nfc_delete))
+                                }
+                            },
+                            modifier = Modifier.clickable {
+                                uid = cardUid
+                                note = cardNote
+                            }
+                        ) {
+                            Text(cardUid)
+                        }
+                        if (index < entries.size - 1) OneUICardDivider()
+                    }
                 }
             }
         }

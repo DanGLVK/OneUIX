@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
+import io.github.soclear.oneuix.ui.component.OneUICardDivider
 import io.github.soclear.oneuix.R
 import io.github.soclear.oneuix.common.Package
 import io.github.soclear.oneuix.common.Preference
@@ -21,6 +22,7 @@ import io.github.soclear.oneuix.ui.component.OneUILayout
 import io.github.soclear.oneuix.ui.component.ForceStopApp
 import io.github.soclear.oneuix.ui.component.SwitchItem
 import java.text.Collator
+import io.github.soclear.oneuix.ui.component.OneUICard
 
 @Composable
 fun DetailPaneSettings(
@@ -33,111 +35,97 @@ fun DetailPaneSettings(
         title = stringResource(R.string.settings_app),
         modifier = modifier
     ) {
-        Surface(
-            shape = RoundedCornerShape(28.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column {
-                ForceStopApp(Package.SETTINGS, Package.SM_CN)
-                val items = mutableListOf<Pair<String, @Composable () -> Unit>>()
+        OneUICard {
+            ForceStopApp(Package.SETTINGS, Package.SM_CN)
+            val items = mutableListOf<Pair<String, @Composable () -> Unit>>()
 
-                items.add(stringResource(id = R.string.showForcePeakRefreshRatePreference_title) to {
-                    SwitchItem(
-                        title = stringResource(id = R.string.showForcePeakRefreshRatePreference_title),
-                        summary = stringResource(id = R.string.showForcePeakRefreshRatePreference_summary),
-                        icon = ImageVector.vectorResource(id = R.drawable.logo_dev),
-                        checked = uiState.showForcePeakRefreshRatePreference,
-                        onCheckedChange = { onEvent(SettingsEvent.ShowForcePeakRefreshRatePreference(it)) },
-                    )
-                })
-
-                items.add(stringResource(id = R.string.showMoreBatteryInfo_title) to {
-                    SwitchItem(
-                        icon = ImageVector.vectorResource(id = R.drawable.battery),
-                        title = stringResource(id = R.string.showMoreBatteryInfo_title),
-                        summary = stringResource(id = R.string.showMoreBatteryInfo_summary),
-                        checked = uiState.showMoreBatteryInfo,
-                        onCheckedChange = { onEvent(SettingsEvent.ShowMoreBatteryInfo(it)) }
-                    )
-                })
-
-                items.add(stringResource(id = R.string.showPackageInfo_title) to {
-                    SwitchItem(
-                        icon = ImageVector.vectorResource(id = R.drawable.apk_document),
-                        title = stringResource(id = R.string.showPackageInfo_title),
-                        summary = stringResource(id = R.string.showPackageInfo_summary),
-                        checked = uiState.showPackageInfo,
-                        onCheckedChange = { onEvent(SettingsEvent.ShowPackageInfo(it)) }
-                    )
-                })
-
-                items.add(stringResource(id = R.string.showWiFiLinkSpeed_title) to {
-                    SwitchItem(
-                        icon = ImageVector.vectorResource(id = R.drawable.wifi_link_speed),
-                        title = stringResource(id = R.string.showWiFiLinkSpeed_title),
-                        summary = stringResource(id = R.string.showWiFiLinkSpeed_summary),
-                        checked = uiState.showWiFiLinkSpeed,
-                        onCheckedChange = { onEvent(SettingsEvent.ShowWiFiLinkSpeed(it)) }
-                    )
-                })
-
-                items.add(stringResource(id = R.string.supportAnyFont_title) to {
-                    SwitchItem(
-                        icon = ImageVector.vectorResource(id = R.drawable.font),
-                        title = stringResource(id = R.string.supportAnyFont_title),
-                        checked = uiState.supportAnyFont,
-                        onCheckedChange = { onEvent(SettingsEvent.SupportAnyFont(it)) }
-                    )
-                })
-
-                items.add(stringResource(id = R.string.supportAutoPowerOnOff_title) to {
-                    SwitchItem(
-                        icon = ImageVector.vectorResource(id = R.drawable.power_settings_new),
-                        title = stringResource(id = R.string.supportAutoPowerOnOff_title),
-                        summary = stringResource(id = R.string.supportAutoPowerOnOff_summary),
-                        checked = uiState.supportAutoPowerOnOff,
-                        onCheckedChange = { onEvent(SettingsEvent.SupportAutoPowerOnOff(it)) }
-                    )
-                })
-
-                items.add(stringResource(id = R.string.supportOutdoorMode_title) to {
-                    SwitchItem(
-                        icon = ImageVector.vectorResource(id = R.drawable.light_mode),
-                        title = stringResource(id = R.string.supportOutdoorMode_title),
-                        checked = uiState.supportOutdoorMode,
-                        onCheckedChange = { onEvent(SettingsEvent.SupportOutdoorMode(it)) }
-                    )
-                })
-
-                items.add(stringResource(id = R.string.spoofPhoneStatusAsOfficial_title) to {
-                    SwitchItem(
-                        icon = ImageVector.vectorResource(id = R.drawable.mobile_screensaver),
-                        title = stringResource(id = R.string.spoofPhoneStatusAsOfficial_title),
-                        summary = stringResource(id = R.string.spoofPhoneStatusAsOfficial_summary),
-                        checked = uiState.spoofPhoneStatusAsOfficial,
-                        onCheckedChange = { onEvent(SettingsEvent.SpoofPhoneStatusAsOfficial(it)) }
-                    )
-                })
-
-                items.sortWith { a, b -> collator.compare(a.first, b.first) }
-                items.forEachIndexed { index, item ->
-                    item.second()
-                    if (index < items.size - 1) {
-                        HorizontalDivider(
-                            modifier = Modifier.padding(horizontal = 16.dp),
-                            thickness = 0.5.dp,
-                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-                        )
-                    }
-                }
-                HorizontalDivider(
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                    thickness = 0.5.dp,
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+            items.add(stringResource(id = R.string.showForcePeakRefreshRatePreference_title) to {
+                SwitchItem(
+                    title = stringResource(id = R.string.showForcePeakRefreshRatePreference_title),
+                    summary = stringResource(id = R.string.showForcePeakRefreshRatePreference_summary),
+                    icon = ImageVector.vectorResource(id = R.drawable.logo_dev),
+                    checked = uiState.showForcePeakRefreshRatePreference,
+                    onCheckedChange = { onEvent(SettingsEvent.ShowForcePeakRefreshRatePreference(it)) },
                 )
-                ChargingLimitItem()
+            })
+
+            items.add(stringResource(id = R.string.showMoreBatteryInfo_title) to {
+                SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.battery),
+                    title = stringResource(id = R.string.showMoreBatteryInfo_title),
+                    summary = stringResource(id = R.string.showMoreBatteryInfo_summary),
+                    checked = uiState.showMoreBatteryInfo,
+                    onCheckedChange = { onEvent(SettingsEvent.ShowMoreBatteryInfo(it)) }
+                )
+            })
+
+            items.add(stringResource(id = R.string.showPackageInfo_title) to {
+                SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.apk_document),
+                    title = stringResource(id = R.string.showPackageInfo_title),
+                    summary = stringResource(id = R.string.showPackageInfo_summary),
+                    checked = uiState.showPackageInfo,
+                    onCheckedChange = { onEvent(SettingsEvent.ShowPackageInfo(it)) }
+                )
+            })
+
+            items.add(stringResource(id = R.string.showWiFiLinkSpeed_title) to {
+                SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.wifi_link_speed),
+                    title = stringResource(id = R.string.showWiFiLinkSpeed_title),
+                    summary = stringResource(id = R.string.showWiFiLinkSpeed_summary),
+                    checked = uiState.showWiFiLinkSpeed,
+                    onCheckedChange = { onEvent(SettingsEvent.ShowWiFiLinkSpeed(it)) }
+                )
+            })
+
+            items.add(stringResource(id = R.string.supportAnyFont_title) to {
+                SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.font),
+                    title = stringResource(id = R.string.supportAnyFont_title),
+                    checked = uiState.supportAnyFont,
+                    onCheckedChange = { onEvent(SettingsEvent.SupportAnyFont(it)) }
+                )
+            })
+
+            items.add(stringResource(id = R.string.supportAutoPowerOnOff_title) to {
+                SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.power_settings_new),
+                    title = stringResource(id = R.string.supportAutoPowerOnOff_title),
+                    summary = stringResource(id = R.string.supportAutoPowerOnOff_summary),
+                    checked = uiState.supportAutoPowerOnOff,
+                    onCheckedChange = { onEvent(SettingsEvent.SupportAutoPowerOnOff(it)) }
+                )
+            })
+
+            items.add(stringResource(id = R.string.supportOutdoorMode_title) to {
+                SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.light_mode),
+                    title = stringResource(id = R.string.supportOutdoorMode_title),
+                    checked = uiState.supportOutdoorMode,
+                    onCheckedChange = { onEvent(SettingsEvent.SupportOutdoorMode(it)) }
+                )
+            })
+
+            items.add(stringResource(id = R.string.spoofPhoneStatusAsOfficial_title) to {
+                SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.mobile_screensaver),
+                    title = stringResource(id = R.string.spoofPhoneStatusAsOfficial_title),
+                    summary = stringResource(id = R.string.spoofPhoneStatusAsOfficial_summary),
+                    checked = uiState.spoofPhoneStatusAsOfficial,
+                    onCheckedChange = { onEvent(SettingsEvent.SpoofPhoneStatusAsOfficial(it)) }
+                )
+            })
+
+            items.sortWith { a, b -> collator.compare(a.first, b.first) }
+            items.forEachIndexed { index, item ->
+                item.second()
+                if (index < items.size - 1) {
+                    OneUICardDivider()
+                }
             }
+            OneUICardDivider()
+            ChargingLimitItem()
         }
     }
 }

@@ -8,6 +8,7 @@ import io.github.soclear.oneuix.common.Package
 import io.github.soclear.oneuix.common.Preference
 import io.github.soclear.oneuix.ui.SettingViewModel
 import io.github.soclear.oneuix.ui.component.ForceStopApp
+import io.github.soclear.oneuix.ui.component.OneUIPackagePane
 import io.github.soclear.oneuix.ui.component.SimOperatorItem
 
 @Composable
@@ -16,7 +17,10 @@ fun DetailPaneThemeStore(
     onEvent: (ThemeStoreEvent) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    PackagePane(modifier) {
+    OneUIPackagePane(
+        title = stringResource(id = R.string.theme_store),
+        modifier = modifier
+    ) {
         ForceStopApp(Package.THEME_STORE)
         SimOperatorItem(
             title = stringResource(R.string.themeStoreRegion_title),

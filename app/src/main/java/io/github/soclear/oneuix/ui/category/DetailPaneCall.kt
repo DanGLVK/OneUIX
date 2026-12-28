@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
+import io.github.soclear.oneuix.ui.component.OneUICardDivider
 import io.github.soclear.oneuix.R
 import io.github.soclear.oneuix.common.Package
 import io.github.soclear.oneuix.common.Preference
@@ -21,6 +22,7 @@ import io.github.soclear.oneuix.ui.component.ForceStopApp
 import io.github.soclear.oneuix.ui.component.OneUILayout
 import io.github.soclear.oneuix.ui.component.SwitchItem
 import java.text.Collator
+import io.github.soclear.oneuix.ui.component.OneUICard
 
 @Composable
 fun DetailPaneCall(
@@ -33,72 +35,62 @@ fun DetailPaneCall(
         title = stringResource(R.string.call_settings),
         modifier = modifier
     ) {
-        Surface(
-            shape = RoundedCornerShape(28.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column {
-                ForceStopApp(Package.DIALER, Package.INCALLUI, Package.TELEPHONYUI, Package.MDEC_SERVICE)
-                val items = mutableListOf<Pair<String, @Composable () -> Unit>>()
+        OneUICard {
+            ForceStopApp(Package.DIALER, Package.INCALLUI, Package.TELEPHONYUI, Package.MDEC_SERVICE)
+            val items = mutableListOf<Pair<String, @Composable () -> Unit>>()
 
-                items.add(stringResource(id = R.string.isOpStyleCHN_title) to {
-                    SwitchItem(
-                        icon = ImageVector.vectorResource(id = R.drawable.call_log),
-                        title = stringResource(id = R.string.isOpStyleCHN_title),
-                        checked = uiState.isOpStyleCHN,
-                        onCheckedChange = { onEvent(CallEvent.IsOpStyleCHN(it)) }
-                    )
-                })
+            items.add(stringResource(id = R.string.isOpStyleCHN_title) to {
+                SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.call_log),
+                    title = stringResource(id = R.string.isOpStyleCHN_title),
+                    checked = uiState.isOpStyleCHN,
+                    onCheckedChange = { onEvent(CallEvent.IsOpStyleCHN(it)) }
+                )
+            })
 
-                items.add(stringResource(id = R.string.preferRecordingButton_title) to {
-                    SwitchItem(
-                        icon = ImageVector.vectorResource(id = R.drawable.call_recording),
-                        title = stringResource(id = R.string.preferRecordingButton_title),
-                        checked = uiState.preferRecordingButton,
-                        onCheckedChange = { onEvent(CallEvent.PreferRecordingButton(it)) }
-                    )
-                })
+            items.add(stringResource(id = R.string.preferRecordingButton_title) to {
+                SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.call_recording),
+                    title = stringResource(id = R.string.preferRecordingButton_title),
+                    checked = uiState.preferRecordingButton,
+                    onCheckedChange = { onEvent(CallEvent.PreferRecordingButton(it)) }
+                )
+            })
 
-                items.add(stringResource(id = R.string.showGeocodedLocationInRecentCall_title) to {
-                    SwitchItem(
-                        icon = ImageVector.vectorResource(id = R.drawable.person_pin_circle),
-                        title = stringResource(id = R.string.showGeocodedLocationInRecentCall_title),
-                        checked = uiState.showGeocodedLocationInRecentCall,
-                        onCheckedChange = { onEvent(CallEvent.ShowGeocodedLocationInRecentCall(it)) }
-                    )
-                })
+            items.add(stringResource(id = R.string.showGeocodedLocationInRecentCall_title) to {
+                SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.person_pin_circle),
+                    title = stringResource(id = R.string.showGeocodedLocationInRecentCall_title),
+                    checked = uiState.showGeocodedLocationInRecentCall,
+                    onCheckedChange = { onEvent(CallEvent.ShowGeocodedLocationInRecentCall(it)) }
+                )
+            })
 
-                items.add(stringResource(id = R.string.supportCallAndTextOnOtherDevices_title) to {
-                    SwitchItem(
-                        icon = ImageVector.vectorResource(id = R.drawable.phone_forwarded),
-                        title = stringResource(id = R.string.supportCallAndTextOnOtherDevices_title),
-                        summary = stringResource(id = R.string.supportCallAndTextOnOtherDevices_summary),
-                        checked = uiState.supportCallAndTextOnOtherDevices,
-                        onCheckedChange = { onEvent(CallEvent.SupportCallAndTextOnOtherDevices(it)) }
-                    )
-                })
+            items.add(stringResource(id = R.string.supportCallAndTextOnOtherDevices_title) to {
+                SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.phone_forwarded),
+                    title = stringResource(id = R.string.supportCallAndTextOnOtherDevices_title),
+                    summary = stringResource(id = R.string.supportCallAndTextOnOtherDevices_summary),
+                    checked = uiState.supportCallAndTextOnOtherDevices,
+                    onCheckedChange = { onEvent(CallEvent.SupportCallAndTextOnOtherDevices(it)) }
+                )
+            })
 
-                items.add(stringResource(id = R.string.supportVoiceCallRecording_title) to {
-                    SwitchItem(
-                        icon = ImageVector.vectorResource(id = R.drawable.call_recording),
-                        title = stringResource(id = R.string.supportVoiceCallRecording_title),
-                        summary = stringResource(id = R.string.supportVoiceCallRecording_summary),
-                        checked = uiState.supportVoiceCallRecording,
-                        onCheckedChange = { onEvent(CallEvent.SupportVoiceCallRecording(it)) }
-                    )
-                })
+            items.add(stringResource(id = R.string.supportVoiceCallRecording_title) to {
+                SwitchItem(
+                    icon = ImageVector.vectorResource(id = R.drawable.call_recording),
+                    title = stringResource(id = R.string.supportVoiceCallRecording_title),
+                    summary = stringResource(id = R.string.supportVoiceCallRecording_summary),
+                    checked = uiState.supportVoiceCallRecording,
+                    onCheckedChange = { onEvent(CallEvent.SupportVoiceCallRecording(it)) }
+                )
+            })
 
-                items.sortWith { a, b -> collator.compare(a.first, b.first) }
-                items.forEachIndexed { index, item ->
-                    item.second()
-                    if (index < items.size - 1) {
-                        HorizontalDivider(
-                            modifier = Modifier.padding(horizontal = 16.dp),
-                            thickness = 0.5.dp,
-                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-                        )
-                    }
+            items.sortWith { a, b -> collator.compare(a.first, b.first) }
+            items.forEachIndexed { index, item ->
+                item.second()
+                if (index < items.size - 1) {
+                    OneUICardDivider()
                 }
             }
         }

@@ -128,3 +128,140 @@ dependencies {
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
 }
+
+// Enforces docs/ui-guidelines.md: every settings pane uses OneUI layout and
+// every settings row lives inside a OneUICard (directly, or via OneUISection /
+// OneUIPackagePane). Fails preBuild so new panes cannot drift.
+tasks.register("verifyOneUISettingsUi") {
+    group = "verification"
+    description = "Checks that settings panes use OneUICard/OneUISection/OneUIPackagePane."
+    val uiDir = layout.projectDirectory.dir("src/main/java/io/github/soclear/oneuix/ui/category")
+    inputs.dir(uiDir)
+    outputs.upToDateWhen { false }
+    doLast {
+        val itemCall = Regex("""\b(SwitchItem|SelectItem|SimOperatorItem|ForceStopApp|ChargingLimitItem|ListItem)\s*\(""")
+        val cardToken = Regex("""\b(OneUICard|OneUISection|OneUIPackagePane|Surface)\b""")
+        val violations = mutableListOf<String>()
+        val files = uiDir.asFile.listFiles { f -> f.isFile && f.name.endsWith(".kt") } ?: emptyArray()
+        for (file in files.sortedBy { it.name }) {
+            val isPane = file.name.startsWith("DetailPane") || file.name.startsWith("ExtraPane") || file.name == "ListPaneCategory.kt"
+            if (!isPane) continue
+            var text = file.readText()
+            if (file.name.startsWith("DetailPane") && !text.contains("OneUILayout(") && !text.contains("OneUIPackagePane(")) {
+                violations += "${file.name}: DetailPane must use OneUILayout or OneUIPackagePane"
+            }
+            if (Regex("""(?<!OneUI)\bPackagePane\(""").containsMatchIn(text)) {
+                violations += "${file.name}: PackagePane is removed; use OneUIPackagePane or OneUICard"
+            }
+            // Row-rendering helper composables marked @SettingsRow are hosted by a card at the call site.
+            var scanText = text
+            for (m in Regex("@SettingsRow").findAll(text)) {
+                val funIdx = text.indexOf("fun ", m.range.last + 1)
+                if (funIdx < 0) continue
+                val parenStart = text.indexOf('(', funIdx)
+                if (parenStart < 0) continue
+                var depth = 0
+                var j = parenStart
+                while (j < text.length) {
+                    if (text[j] == '(') depth++
+                    else if (text[j] == ')') { depth--; if (depth == 0) break }
+                    j++
+                }
+                val braceStart = text.indexOf('{', j)
+                if (braceStart < 0) continue
+                depth = 0
+                var k = braceStart
+                while (k < text.length) {
+                    if (text[k] == '{') depth++
+                    else if (text[k] == '}') { depth--; if (depth == 0) break }
+                    k++
+                }
+                if (k >= text.length) continue
+                val chars = scanText.toCharArray()
+                for (idx in braceStart..k) if (chars[idx] != '\n') chars[idx] = ' '
+                scanText = String(chars)
+            }
+            text = scanText
+            // Find the `{` that opens each card wrapper's trailing lambda.
+            val cardOpens = mutableSetOf<Int>()
+            for (m in cardToken.findAll(text)) {
+                var i = m.range.last + 1
+                while (i < text.length && text[i].isWhitespace()) i++
+                if (i < text.length && text[i] == '(') {
+                    var depth = 0
+                    var j = i
+                    while (j < text.length) {
+                        if (text[j] == '(') depth++
+                        else if (text[j] == ')') {
+                            depth--
+                            if (depth == 0) break
+                        }
+                        j++
+                    }
+                    i = j + 1
+                    while (i < text.length && text[i].isWhitespace()) i++
+                }
+                if (i < text.length && text[i] == '{') cardOpens += i
+            }
+            val stack = ArrayDeque<Boolean>()
+            var i = 0
+            var line = 1
+            while (i < text.length) {
+                val c = text[i]
+                if (c == '\n') { line++; i++; continue }
+                if (c == '/' && i + 1 < text.length && text[i + 1] == '/') {
+                    while (i < text.length && text[i] != '\n') i++
+                    continue
+                }
+                if (c == '/' && i + 1 < text.length && text[i + 1] == '*') {
+                    i += 2
+                    while (i + 1 < text.length && !(text[i] == '*' && text[i + 1] == '/')) {
+                        if (text[i] == '\n') line++
+                        i++
+                    }
+                    i += 2
+                    continue
+                }
+                if (c == '"') {
+                    val triple = text.startsWith("\"\"\"", i)
+                    i += if (triple) 3 else 1
+                    while (i < text.length) {
+                        if (text[i] == '\n') line++
+                        if (!triple && text[i] == '\\') { i += 2; continue }
+                        if (triple && text.startsWith("\"\"\"", i)) { i += 3; break }
+                        if (!triple && text[i] == '"') { i++; break }
+                        i++
+                    }
+                    continue
+                }
+                if (c == '\'') {
+                    i++
+                    while (i < text.length && text[i] != '\'') {
+                        if (text[i] == '\\') i++
+                        i++
+                    }
+                    i++
+                    continue
+                }
+                if (c == '{') { stack.addLast(i in cardOpens); i++; continue }
+                if (c == '}') { if (stack.isNotEmpty()) stack.removeLast(); i++; continue }
+                val m = itemCall.matchAt(text, i)
+                if (m != null && (i == 0 || !(text[i - 1].isLetterOrDigit() || text[i - 1] == '_'))) {
+                    if (!stack.contains(true)) {
+                        violations += "${file.name}:$line: ${m.groupValues[1]} is outside OneUICard/OneUISection/OneUIPackagePane"
+                    }
+                }
+                i++
+            }
+        }
+        if (violations.isNotEmpty()) {
+            throw GradleException(
+                "OneUI settings UI rule violated (docs/ui-guidelines.md):\n" + violations.joinToString("\n")
+            )
+        }
+    }
+}
+
+tasks.named("preBuild") {
+    dependsOn("verifyOneUISettingsUi")
+}

@@ -5,6 +5,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
+import io.github.soclear.oneuix.ui.component.OneUIPackagePane
 import io.github.soclear.oneuix.R
 import io.github.soclear.oneuix.common.Package
 import io.github.soclear.oneuix.common.Preference
@@ -18,7 +19,10 @@ fun DetailPaneMyFiles(
     onEvent: (MyFilesEvent) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    PackagePane(modifier) {
+    OneUIPackagePane(
+        title = stringResource(id = R.string.my_files),
+        modifier = modifier
+    ) {
         ForceStopApp(Package.MY_FILES)
         SwitchItem(
             icon = ImageVector.vectorResource(id = R.drawable.folder_managed),
