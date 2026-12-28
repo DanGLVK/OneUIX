@@ -58,6 +58,8 @@
     <string name="sim_slot_1">SIM 1</string>
     <string name="sim_slot_2">SIM 2</string>
     <string name="sim_slot_both">SIM 1 et SIM 2</string>
+    <string name="expandQsSlidersInLandscape_title">Curseurs de luminosité et de volume en pleine largeur en mode paysage</string>
+    <string name="expandQsSlidersInLandscape_summary">Prend effet après le retrait du lecteur multimédia des paramètres rapides</string>
     <string name="hideQsBarNearbyDevicesAndDeviceControl_title">Masquer la barre Appareils à proximité et Contrôle des appareils</string>
     <string name="hideQsBarMediaPlayer_title">Masquer la barre du lecteur multimédia dans les paramètres rapides</string>
     <string name="hideQsBarSecurityFooter_title">Masquer la barre d\'avertissement de sécurité dans les paramètres rapides</string>
@@ -205,6 +207,8 @@
     <string name="allowAllRotation_summary">Activer la rotation à 180° sur les téléphones (normalement disponible uniquement sur les tablettes)</string>
     <string name="liftFcmNetworkLimit_title">Lever la limite réseau FCM</string>
     <string name="liftFcmNetworkLimit_summary">Supprimer la restriction du firmware Chine (y compris Hong Kong) qui limite l\'accès réseau des notifications GMS/FCM</string>
+    <string name="disableSafeMediaVolume_title">Désactiver la protection du volume multimédia</string>
+    <string name="disableSafeMediaVolume_summary">Évite la baisse automatique du volume à la reconnexion Bluetooth et supprime la demande de confirmation. Un volume élevé peut endommager votre audition.</string>
     <string name="disableScreenWakeOnPowerUnplugged_title">Garder l\'écran éteint au débranchement</string>
     <string name="disableWritingToolkit_title">Désactiver les outils d\'écriture</string>
     <string name="disableWritingToolkit_summary">Ajoutez les applications sélectionnées à la portée du module et redémarrez-les pour retirer les outils d\'écriture Samsung de leurs menus de sélection de texte</string>
@@ -244,6 +248,8 @@
     <string name="nfc_delete">Supprimer</string>
     <string name="alignStatusBarContentToTop_title">Aligner le contenu de la barre d’état en haut</string>
     <string name="alignStatusBarContentToTop_summary">Mode portrait uniquement. Conserve la hauteur de la barre d’état et les marges des applications.</string>
+    <string name="reverseStatusBarLayout_title">Inverser la disposition de la barre d’état</string>
+    <string name="reverseStatusBarLayout_summary">Permuter les icônes de notification et les icônes système (batterie, réseau, etc.)</string>
     <string name="hideLockscreenEmergencyButton_title">Masquer le bouton d’appel d’urgence sur l’écran de verrouillage</string>
     <string name="hideLockscreenEmergencyButton_summary">Supprime le raccourci d’appel d’urgence de l’écran de déverrouillage et rend les appels d’urgence moins accessibles.</string>
     <string name="deferFaceUnlockUntilSwipe_title">Déverrouillage facial après balayage</string>

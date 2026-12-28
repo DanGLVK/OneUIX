@@ -58,6 +58,8 @@
     <string name="sim_slot_1">SIM 1</string>
     <string name="sim_slot_2">SIM 2</string>
     <string name="sim_slot_both">SIM 1 and SIM 2</string>
+    <string name="expandQsSlidersInLandscape_title">Full-width brightness and volume sliders in landscape</string>
+    <string name="expandQsSlidersInLandscape_summary">Takes effect when the media player is removed from Quick Settings</string>
     <string name="hideQsBarNearbyDevicesAndDeviceControl_title">Hide Nearby Devices and Device Control bar in QS panel</string>
     <string name="hideQsBarMediaPlayer_title">Hide Media Player bar in QS panel</string>
     <string name="hideQsBarSecurityFooter_title">Hide Security footer bar in QS panel</string>
@@ -205,6 +207,8 @@
     <string name="allowAllRotation_summary">Enable 180° rotation on phones (normally only available on tablets)</string>
     <string name="liftFcmNetworkLimit_title">Lift FCM network limit</string>
     <string name="liftFcmNetworkLimit_summary">Remove the China (including Hong Kong) firmware restriction that throttles GMS/FCM push network access</string>
+    <string name="disableSafeMediaVolume_title">Disable safe media volume</string>
+    <string name="disableSafeMediaVolume_summary">Prevent automatic volume reduction on Bluetooth reconnection and skip the high-volume prompt. High volume can damage your hearing.</string>
     <string name="disableScreenWakeOnPowerUnplugged_title">Keep screen off when unplugged</string>
     <string name="disableWritingToolkit_title">Disable Writing Toolkit</string>
     <string name="disableWritingToolkit_summary">Add the selected apps to the module scope and restart them to remove Samsung Writing Toolkit from their text selection menus</string>
@@ -244,6 +248,8 @@
     <string name="nfc_delete">Delete</string>
     <string name="alignStatusBarContentToTop_title">Align status bar content to the top</string>
     <string name="alignStatusBarContentToTop_summary">Portrait mode only. Keeps the original status bar height and app insets.</string>
+    <string name="reverseStatusBarLayout_title">Reverse status bar layout</string>
+    <string name="reverseStatusBarLayout_summary">Swap notification icons with system icons such as battery and signal</string>
     <string name="hideLockscreenEmergencyButton_title">Hide lock screen emergency call button</string>
     <string name="hideLockscreenEmergencyButton_summary">Removes the emergency call shortcut from the unlock screen. This makes emergency dialing less accessible.</string>
     <string name="deferFaceUnlockUntilSwipe_title">Defer face unlock until swipe</string>

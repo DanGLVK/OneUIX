@@ -58,6 +58,8 @@
     <string name="sim_slot_1">SIM 1</string>
     <string name="sim_slot_2">SIM 2</string>
     <string name="sim_slot_both">SIM 1 и SIM 2</string>
+    <string name="expandQsSlidersInLandscape_title">Ползунки яркости и громкости на всю ширину в альбомной ориентации</string>
+    <string name="expandQsSlidersInLandscape_summary">Действует после удаления медиаплеера с панели быстрых настроек</string>
     <string name="hideQsBarNearbyDevicesAndDeviceControl_title">Скрыть кнопки «Устройства поблизости» и «Упр. устройством»</string>
     <string name="hideQsBarMediaPlayer_title">Скрыть медиаплеер в панели быстрых настроек</string>
     <string name="hideQsBarSecurityFooter_title">Скрыть панель безопасности в быстрых настройках</string>
@@ -205,6 +207,8 @@
     <string name="allowAllRotation_summary">Включить поворот на 180° на телефонах (обычно доступно только на планшетах)</string>
     <string name="liftFcmNetworkLimit_title">Снять ограничение сети FCM</string>
     <string name="liftFcmNetworkLimit_summary">Убрать ограничение прошивки Китая (включая Гонконг), блокирующее сетевой доступ push GMS/FCM</string>
+    <string name="disableSafeMediaVolume_title">Отключить защиту от высокой громкости</string>
+    <string name="disableSafeMediaVolume_summary">Не снижать громкость при повторном подключении по Bluetooth и не запрашивать подтверждение при её повышении. Высокая громкость может повредить слух.</string>
     <string name="disableScreenWakeOnPowerUnplugged_title">Не включать экран при отключении зарядки</string>
     <string name="disableWritingToolkit_title">Отключить инструменты для письма</string>
     <string name="disableWritingToolkit_summary">Добавьте выбранные приложения в область действия модуля и перезапустите их, чтобы убрать инструменты для письма Samsung из меню выделения текста</string>
@@ -244,6 +248,8 @@
     <string name="nfc_delete">Удалить</string>
     <string name="alignStatusBarContentToTop_title">Выровнять содержимое строки состояния по верхнему краю</string>
     <string name="alignStatusBarContentToTop_summary">Только в портретном режиме. Высота строки состояния и отступы приложений сохраняются.</string>
+    <string name="reverseStatusBarLayout_title">Обратный порядок значков в строке состояния</string>
+    <string name="reverseStatusBarLayout_summary">Поменять местами значки уведомлений и системные индикаторы (заряд батареи, уровень сигнала и др.)</string>
     <string name="hideLockscreenEmergencyButton_title">Скрыть кнопку экстренного вызова на экране блокировки</string>
     <string name="hideLockscreenEmergencyButton_summary">Удаляет ярлык экстренного вызова с экрана разблокировки, затрудняя доступ к экстренному набору.</string>
     <string name="deferFaceUnlockUntilSwipe_title">Разблокировка лицом после свайпа</string>

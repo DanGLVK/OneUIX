@@ -32,7 +32,8 @@ data class Preference(
         val enableMARsAlarmLogging: Boolean = false,
         val disableLowBatteryDimming: Boolean = false,
         val disableFlagSecure: Boolean = false,
-                val removeAasaInstallRestriction: Boolean = false,
+        val removeAasaInstallRestriction: Boolean = false,
+        val disableSafeMediaVolume: Boolean = false,
     )
 
     @Serializable
@@ -58,6 +59,7 @@ data class Preference(
             val modifyStatusBarRightPadding: Boolean = false,
             val statusBarRightPaddingDp: Float = 0f,
             val alignStatusBarContentToTop: Boolean = false,
+            val reverseStatusBarLayout: Boolean = false,
             val setBatteryIconWidthScale: Boolean = false,
             val batteryIconWidthScale: Float = 1f,
             val setBatteryIconHeightScale: Boolean = false,
@@ -148,6 +150,7 @@ data class Preference(
             val hideAudioEraserBanner: Boolean = false,
             val turnOn5gQsTile: Boolean = false,
             val hideQsBarMediaPlayer: Boolean = false,
+            val expandQsSlidersInLandscape: Boolean = false,
             val hideQsBarNearbyDevicesAndDeviceControl: Boolean = false,
             val hideQsBarSecurityFooter: Boolean = false,
             val hideQsBarDataUsage: Boolean = false,
